@@ -1,0 +1,149 @@
+{
+ "beschreibung": "Ladefertige Dateien des Kursstands 2025",
+ "dateien": [
+  {
+   "system": "shop",
+   "tabelle": "bestellung",
+   "zeilen": 58110,
+   "dateien": 365,
+   "datei": "shop/bestellung.csv.gz",
+   "bytes": 760459,
+   "sha256": "cffe31420de0b0bac870bda339c57ba284079d445e0d58b6241bf200eecf030d"
+  },
+  {
+   "system": "shop",
+   "tabelle": "bestellposition",
+   "zeilen": 84310,
+   "dateien": 365,
+   "datei": "shop/bestellposition.csv.gz",
+   "bytes": 877588,
+   "sha256": "02b3e18a982bc41778abe96e7aafa1fd314542ac1ac22c1b7dd2b61b2924865c"
+  },
+  {
+   "system": "crm",
+   "tabelle": "kunde",
+   "zeilen": 262878,
+   "dateien": 3,
+   "datei": "crm/kunde.csv.gz",
+   "bytes": 6952587,
+   "sha256": "6b910044d33477c70e8977c3c0b7fc6e9e754bee9045823bc22215b010e32c5d"
+  },
+  {
+   "system": "pim",
+   "tabelle": "artikel",
+   "zeilen": 29120,
+   "dateien": 1,
+   "datei": "pim/artikel.csv.gz",
+   "bytes": 1391354,
+   "sha256": "0c61bfa55409594aa241295a527c0a3240fa07528a68c89515af14fe818adbc7"
+  },
+  {
+   "system": "pim",
+   "tabelle": "preishistorie",
+   "zeilen": 49429,
+   "dateien": 1,
+   "datei": "pim/preishistorie.csv.gz",
+   "bytes": 295298,
+   "sha256": "fd1f419dda95a1a3c5cf314555dd3231f8f4880911c335102cb07117da0c6c14"
+  },
+  {
+   "system": "lager",
+   "tabelle": "bestand",
+   "zeilen": 1782501,
+   "dateien": 12,
+   "datei": "lager/bestand.csv.gz",
+   "bytes": 7937471,
+   "sha256": "d6c2a060ff9b323f1e800785639a4f52c42dae6719ba371092a00f8d209929fc"
+  },
+  {
+   "system": "retoure",
+   "tabelle": "retoure",
+   "zeilen": 8581,
+   "dateien": 1,
+   "datei": "retoure/retoure.csv.gz",
+   "bytes": 142300,
+   "sha256": "9c6ef3b85038ee1f374894c0f2dfad0662162819cf59072a285b892df8380411"
+  },
+  {
+   "system": "altsystem",
+   "tabelle": "rechnungszeile",
+   "zeilen": 516384,
+   "dateien": 1,
+   "datei": "altsystem/rechnungszeile.csv.gz",
+   "bytes": 7201479,
+   "sha256": "78ebd2254f62b03eac4984460d324647b631b3162a0130e4b8fd7d65e0af6eb2"
+  },
+  {
+   "system": "web",
+   "tabelle": "event",
+   "zeilen": 830157,
+   "dateien": 76,
+   "datei": "web/event.jsonl.gz",
+   "bytes": 36567045,
+   "sha256": "3181fbff0167203b8472af94d7b0b3b89b146c9285fb319b99772032af563578"
+  },
+  {
+   "system": "altsystem",
+   "tabelle": "artikelcode",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "altsystem/artikelcode.csv",
+   "bytes": 136162,
+   "sha256": "ecfdc77737a206bc076a29d79777f852cdad81806520bade4ce9958373b20419"
+  },
+  {
+   "system": "referenz",
+   "tabelle": "lager",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "referenz/lager.csv",
+   "bytes": 406,
+   "sha256": "b8d72056c85a1cf9cf9f503569cd35a69109210d21295705cd6c34f4e5a774f6"
+  },
+  {
+   "system": "referenz",
+   "tabelle": "kanal",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "referenz/kanal.csv",
+   "bytes": 243,
+   "sha256": "72533fac2a4ecc8c666e61ba4efa0fc66495b34445354b24f984af2163026fb3"
+  },
+  {
+   "system": "referenz",
+   "tabelle": "retourengrund",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "referenz/retourengrund.csv",
+   "bytes": 218,
+   "sha256": "01ab505579000f9f7bdcef36800146c55f0fca1c2a56456e83d7ea535a15b0ec"
+  },
+  {
+   "system": "referenz",
+   "tabelle": "feiertage_ch_2025",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "referenz/feiertage_ch_2025.json",
+   "bytes": 9647,
+   "sha256": "7793ef802cff808c6acfe4802b0be298fd09d4b72aa0c680ff0237a6e9c4a16a"
+  },
+  {
+   "system": "referenz",
+   "tabelle": "feiertage_gb_2025",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "referenz/feiertage_gb_2025.json",
+   "bytes": 3144,
+   "sha256": "02f26bb85312d02a4e8ccae076555b32908ae069b3208c4adea1018bcb17e6f7"
+  },
+  {
+   "system": "referenz",
+   "tabelle": "wechselkurs_gbp_2025",
+   "zeilen": null,
+   "dateien": 1,
+   "datei": "referenz/wechselkurs_gbp_2025.json",
+   "bytes": 19488,
+   "sha256": "a74b497ea360a2968278a9f6442d48ab5092d7b020955ffa3d95639482156718"
+  }
+ ]
+}

@@ -216,3 +216,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# Kurs: eigene Ergebnisse, lokale Datenbanken, Zugangsdaten
+# ---------------------------------------------------------------
+ausgabe/
+**/ausgabe/
+*.duckdb
+*.duckdb.wal
+*.pem
+*.p8
+.DS_Store
+Thumbs.db

@@ -1,0 +1,44 @@
+#  instanzen.yml
+#  Liste der Snowflake-Instanzen des Kurses.
+#
+#  Diese Datei enthaelt KEINE Passwoerter. Zu jeder Instanz gehoert ein GitHub
+#  Secret mit dem Namen aus dem Feld secret; darin steht das Passwort des
+#  Administrationsbenutzers.
+#
+#  Ablauf fuer eine neue Instanz:
+#    1  Teilnehmerin legt unter signup.snowflake.com ein Trial-Konto an
+#    2  Sie meldet Kontokennung, Benutzername und Passwort
+#    3  Passwort als GitHub Secret hinterlegen, Name nach dem Muster
+#       SNOWFLAKE_PASSWORT_<KENNUNG in Grossbuchstaben, Bindestrich zu Unterstrich>
+#    4  Eintrag hier ergaenzen und pushen
+#    5  Der Workflow .github/workflows/snowflake-instanzen-einrichten.yml laeuft und
+#       richtet die Instanz ein. Eintraege mit der Kontokennung
+#       ORGKENNUNG-KONTOKENNUNG sind Platzhalter und werden uebersprungen.
+
+vorgaben:
+  warehouse: CAS_WH
+  warehouse_groesse: XSMALL
+  #  Kreditkontingent je Monat. Ein Trial startet mit 400 Dollar Guthaben,
+  #  ein Kredit kostet je nach Edition und Region rund 2 bis 4 Dollar.
+  kredit_kontingent: 60
+  benutzer_praefix: KURS
+  #  Das gemeinsame Passwort der zwanzig Kursbenutzer steht im Secret
+  #  KURS_PASSWORT und nicht hier.
+  #  Kursrepository. Die API-Integration erlaubt nur Verbindungen zu Adressen,
+  #  die mit git_praefix beginnen; hier ist das genau dieses Repository.
+  git_praefix: https://github.com/syX113/hzw-ada-data-setup
+  git_origin: https://github.com/syX113/hzw-ada-data-setup.git
+  git_benutzer: syX113
+
+instanzen:
+  - kennung: teilnehmer-01
+    konto: ORGKENNUNG-KONTOKENNUNG
+    benutzer: TIMGIGER
+    secret: SNOWFLAKE_PASSWORT_TEILNEHMER_01
+    bemerkung: Beispieleintrag, vor dem ersten Lauf ersetzen
+
+  - kennung: teilnehmer-02
+    konto: ORGKENNUNG-KONTOKENNUNG
+    benutzer: TIMGIGER
+    secret: SNOWFLAKE_PASSWORT_TEILNEHMER_02
+    bemerkung: Beispieleintrag, vor dem ersten Lauf ersetzen
