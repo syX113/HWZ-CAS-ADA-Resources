@@ -134,6 +134,11 @@ nachgetragene Ereignisse: 9'800
 | `fakt_lagerbestand` | Tag · Artikel · Lager | **1'782'501** | bestand, semi-additiv |
 | `fakt_retoure` | Tag · Kunde · Artikel · Grund · Lager | **8'581** | retourwert 523'656.97 |
 
+Die Lösungen der Tage 7 und 8 laden `fakt_bestellung` je Bestellposition (71'633
+Zeilen, gleicher Umsatz) und setzen Tag und Ladeschnitt in Europe/Zurich statt in
+UTC. Die Abweichungen zu den Abschnitten 4 und 5 stehen mit Begründung in
+[`tag08_datenplattform/README.md`](tag08_datenplattform/README.md#abweichungen-von-kontrollwertemd).
+
 ---
 
 *Erzeugt aus dem ausgelieferten Kursstand. Bei unveränderter Zufallssaat (20250101) reproduzierbar.*
