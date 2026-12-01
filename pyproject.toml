@@ -5,7 +5,7 @@ description = "Übungen, Lösungen und Datenbestand des CAS Applied Data Analyti
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "pandas>=2.2",
+    "pandas>=3.0",
     "pyarrow>=16.0",
     "matplotlib>=3.8",
     "duckdb>=1.1",
