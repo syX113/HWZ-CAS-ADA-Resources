@@ -1,0 +1,55 @@
+# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Lösung zu Aufgabe 1.5, Team B; Stand Ende Tag 8 (Version 1.1)
+object: mart.dim_artikel
+contract_version: "1.1"
+status: aktiv
+
+owner: Team B
+classification: intern               # kein Personenbezug; Einstandspreis bleibt draussen
+source_lineage: [core.artikel, core.preishistorie]
+freshness_slo: verfügbar bis 07.00 des Folgetags
+
+grain: eine Zeile je Artikel und Gültigkeitszeitraum des Listenpreises
+keys:
+  surrogate: artikel_sid             # NUMBER aus mart.seq_artikel, stabil über Ladeläufe
+  business: artikel_id               # A und fünf Ziffern
+placeholders:
+  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Fakt ohne artikel_id"}
+inferred_members:                    # seit 1.1
+  rule: "artikel_id aus dem Strom ohne Satz im PIM erhält einen eigenen Satz mit ist_inferred = TRUE"
+  values: "bezeichnung, marke, kategorie, abteilung 'unbekannt'; gueltig_ab 2025-01-01"
+  resolution: "liefert das PIM den Artikel nach, überschreibt der MERGE die Werte; der Surrogate Key bleibt"
+validity:
+  from: gueltig_ab                   # aus der Preishistorie
+  to: gueltig_bis                    # Beginn des nächsten Preisstands, halboffen, offenes Ende 9999-12-31
+  current_flag: ist_aktuell
+attributes:
+  - {name: bezeichnung, type: VARCHAR, scd: 1, description: "Stand des PIM"}
+  - {name: marke, type: VARCHAR, scd: 1, description: "Stand des PIM"}
+  - {name: kategorie, type: VARCHAR, scd: 1, description: "Stand des PIM; 60 Artikel ohne Kategorie"}
+  - {name: abteilung, type: VARCHAR, scd: 1, description: "Stand des PIM"}
+  - {name: listenpreis, type: "NUMBER(10, 2)", scd: 2, description: "Preis laut Preishistorie, CHF"}
+  - {name: ist_inferred, type: BOOLEAN, scd: 1, description: "seit 1.1: Satz aus dem Strom, im PIM noch unbekannt"}
+excluded:
+  - {name: einstandspreis, reason: "Einkaufskonditionen; die Spalte höbe die Einstufung auf vertraulich"}
+  - {name: sku, reason: "zweite Artikelnummer für die Logistik, keine Auswertung braucht sie"}
+  - {name: lager_id, reason: "Zuordnung zum Lager gehört zum Prozess Lagerbestand"}
+assertions:
+  - Surrogate Key eindeutig
+  - genau ein aktueller Satz je artikel_id
+  - keine Überschneidung der Zeiträume
+  - keine Lücke zwischen den Versionen einer artikel_id
+  - Platzhalter -1 vorhanden
+  - artikel_id im Format A und fünf Ziffern
+control_value: "49'432 Sätze, davon 29'123 aktuell, mit Platzhalter und zwei Inferred Members"
+commitments:
+  freshness: "ein neuer Preisstand ist bis 07.00 des Folgetags übernommen"
+  completeness: "jeder Preisstand der Preishistorie ist genau ein Satz"
+  stability: "ein bestehender Satz behält seinen artikel_sid bei jedem Ladelauf"
+change_policy:
+  compatible: "neues Attribut, neuer Kategoriewert"                        # 1.x wird 1.(x+1)
+  breaking: "Attribut fällt weg, listenpreis wird Type 1, Format von artikel_id ändert sich"   # 2.0
+  notice_period: "Ankündigung zwei Wochen vorher, alte Fassung läuft zwei Wochen parallel"
+history:
+  - {version: "1.0", sprint: "2b", change: "erste Fassung"}
+  - {version: "1.1", sprint: "3", change: "Spalte ist_inferred und Inferred Members, verträglich"}

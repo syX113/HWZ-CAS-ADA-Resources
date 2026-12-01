@@ -1,0 +1,32 @@
+# Team C: dim_lager, ohne Historisierung
+
+Aufgabe 4.1, Gerüst `tag08_datenplattform/sql/30_mart/team-c_dim_lager.sql`.
+
+<details>
+<summary>Tipp 1</summary>
+
+Die Vorgabe für Platzhalter steht in Teil 1: Surrogate Key, Business Key und
+Text sind festgelegt.
+
+</details>
+
+<details>
+<summary>Lösung</summary>
+
+| Lücke | Lösung | Begründung |
+|---|---|---|
+| 1 | `SELECT -1 AS lager_sid, 'UNBEKANNT' AS lager_id, 'UNBEKANNT' AS bezeichnung` | Vorgabe der Plattform; der feste Schlüssel ist bei allen Dimensionen gleich. |
+| 2 | `t.lager_id = s.lager_id` | Bei Type 1 gibt es je Verteilzentrum genau einen Satz. |
+| 3 | `bezeichnung = s.bezeichnung, breitengrad = s.breitengrad, laengengrad = s.laengengrad` | Eine neue Bezeichnung überschreibt die alte im bestehenden Satz. |
+
+Bei einer Umbenennung behält das Verteilzentrum seinen `lager_sid`. Alle
+Fakten, auch die vergangenen, zeigen danach den neuen Namen; der alte ist
+verloren. Das ist richtig, solange eine Umbenennung die Bedeutung nicht
+ändert.
+
+Ergebnisse: 11 Sätze (10 Verteilzentren und der Platzhalter); jede `lager_id`
+aus Bestand und Retouren findet ihren Satz (0 und 0).
+
+Lösungs-SQL: [team-c_dim_lager_loesung.sql](team-c_dim_lager_loesung.sql)
+
+</details>

@@ -1,0 +1,51 @@
+# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Lösung zu Aufgabe 1.5, Team A
+object: mart.dim_kunde
+contract_version: "1.0"
+status: aktiv
+
+owner: Team A
+classification: vertraulich          # Personenbezug: kunde_id mit Alter, Geschlecht und Ort
+source_lineage: [core.kunde_abzug]
+freshness_slo: verfügbar bis 07.00 des Folgetags nach einem Vollabzug
+
+grain: eine Zeile je Kunde und Gültigkeitszeitraum
+keys:
+  surrogate: kunde_sid               # NUMBER aus mart.seq_kunde, stabil über Ladeläufe
+  business: kunde_id                 # K und sechs Ziffern
+placeholders:
+  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Kundennummer ohne Stammsatz im CRM"}
+  - {sid: -2, business: "NICHT_ANGEMELDET", meaning: nicht angemeldet, use: "Ereignis ohne kunde_id"}
+validity:
+  from: gueltig_ab                   # erste Version ab erfasst_am, weitere ab Abzugsdatum
+  to: gueltig_bis                    # halboffen, offenes Ende 9999-12-31
+  current_flag: ist_aktuell
+attributes:
+  - {name: geschlecht, type: VARCHAR, scd: 1, description: "Stand des letzten Abzugs"}
+  - {name: alter_jahre, type: NUMBER, scd: 1, description: "Spalte alter der Quelle, Stand des letzten Abzugs"}
+  - {name: ort, type: VARCHAR, scd: 1, description: "letzter bekannter Ort; ein fehlender Ort ist kein Umzug"}
+  - {name: region, type: VARCHAR, scd: 1, description: "Stand des letzten Abzugs"}
+  - {name: land, type: VARCHAR, scd: 1, description: "vereinheitlicht: 16 Schreibweisen, 14 Länder"}
+  - {name: akquisitionskanal, type: VARCHAR, scd: 1, description: "Stand des letzten Abzugs"}
+  - {name: segment, type: VARCHAR, scd: 2, description: "neu, privat, geschaeft, grosskunde"}
+  - {name: erfasst_am, type: DATE, scd: 1, description: "Erfassung im CRM, Beginn der ersten Version"}
+excluded:                            # bleiben in core.kunde_abzug
+  - {name: name, reason: "keine Auswertung braucht ihn, Personenbezug"}
+  - {name: email, reason: "keine Auswertung braucht sie, Personenbezug"}
+  - {name: plz, reason: "Ort und Region genügen; die Postleitzahl erhöht die Wiedererkennbarkeit"}
+assertions:                          # sql/40_qualitaet/scd2_zusicherungen.sql, je 0
+  - Surrogate Key eindeutig
+  - genau ein aktueller Satz je kunde_id
+  - keine Überschneidung der Zeiträume
+  - keine Lücke zwischen den Versionen einer kunde_id
+  - Platzhalter -1 und -2 vorhanden
+  - kunde_id im Format K und sechs Ziffern
+control_value: "116'684 Sätze, davon 94'045 aktuell, je mit zwei Platzhaltern"
+commitments:
+  freshness: "ein neuer Vollabzug ist bis 07.00 des Folgetags übernommen"
+  completeness: "jede kunde_id des letzten Abzugs hat genau einen aktuellen Satz"
+  stability: "ein bestehender Satz behält seinen kunde_sid bei jedem Ladelauf"
+change_policy:
+  compatible: "neues Attribut, neuer Wert in segment"                      # 1.0 wird 1.1
+  breaking: "Attribut fällt weg, Historisierungstyp ändert sich, Format von kunde_id ändert sich"   # 1.x wird 2.0
+  notice_period: "Ankündigung zwei Wochen vorher, alte Fassung läuft zwei Wochen parallel"

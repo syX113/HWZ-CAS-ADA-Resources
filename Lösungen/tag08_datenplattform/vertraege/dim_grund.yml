@@ -1,0 +1,34 @@
+# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Lösung zu Aufgabe 1.5, Team D
+object: mart.dim_grund
+contract_version: "1.0"
+status: aktiv
+
+owner: Team D
+classification: intern
+source_lineage: [core.retourengrund]
+freshness_slo: bei Änderung, verfügbar am Folgetag
+
+grain: eine Zeile je Retourengrund
+keys:
+  surrogate: grund_sid               # NUMBER aus mart.seq_grund, stabil über Ladeläufe
+  business: grund_id                 # G und eine Ziffer
+placeholders:
+  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Retoure ohne bekannten Grund"}
+attributes:
+  - {name: bezeichnung, type: VARCHAR, scd: 1, description: "Text der Codeliste, Latin-1 korrekt dekodiert"}
+  - {name: obergruppe, type: VARCHAR, scd: 1, description: "Gruppe für Auswertungen"}
+assertions:
+  - Surrogate Key eindeutig
+  - grund_id eindeutig
+  - Platzhalter -1 vorhanden
+  - jede grund_id der Retouren hat einen Satz
+control_value: "7 Sätze: 6 Gründe und der Platzhalter"
+commitments:
+  freshness: "eine Änderung der Codeliste ist am Folgetag übernommen"
+  completeness: "jeder Grund der Codeliste hat genau einen Satz"
+  stability: "ein bestehender Satz behält seinen grund_sid bei jedem Ladelauf"
+change_policy:
+  compatible: "neuer Grund, neues Attribut"                               # 1.1
+  breaking: "obergruppe fällt weg, Codes werden neu vergeben"             # 2.0
+  notice_period: "Ankündigung zwei Wochen vorher, alte Fassung läuft zwei Wochen parallel"

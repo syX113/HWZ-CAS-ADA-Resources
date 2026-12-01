@@ -1,0 +1,35 @@
+# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Lösung zu Aufgabe 1.5, Team C
+object: mart.dim_lager
+contract_version: "1.0"
+status: aktiv
+
+owner: Team C
+classification: intern
+source_lineage: [core.lager]
+freshness_slo: bei Änderung, verfügbar am Folgetag
+
+grain: eine Zeile je Verteilzentrum
+keys:
+  surrogate: lager_sid               # NUMBER aus mart.seq_lager, stabil über Ladeläufe
+  business: lager_id
+placeholders:
+  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Fakt ohne bekanntes Verteilzentrum"}
+attributes:
+  - {name: bezeichnung, type: VARCHAR, scd: 1, description: "eine neue Bezeichnung überschreibt die alte"}
+  - {name: breitengrad, type: "NUMBER(9, 6)", scd: 1, description: "Koordinate des Standorts"}
+  - {name: laengengrad, type: "NUMBER(9, 6)", scd: 1, description: "Koordinate des Standorts"}
+assertions:
+  - Surrogate Key eindeutig
+  - lager_id eindeutig
+  - Platzhalter -1 vorhanden
+  - jede lager_id aus Bestand und Retouren hat einen Satz
+control_value: "11 Sätze: 10 Verteilzentren und der Platzhalter"
+commitments:
+  freshness: "eine Änderung der Stammliste ist am Folgetag übernommen"
+  completeness: "jedes Verteilzentrum der Stammliste hat genau einen Satz"
+  stability: "ein bestehender Satz behält seinen lager_sid bei jedem Ladelauf"
+change_policy:
+  compatible: "neues Attribut, etwa Kapazität; neues Verteilzentrum"      # 1.1
+  breaking: "Koordinaten fallen weg, bezeichnung wird Type 2 und ändert den Grain"   # 2.0
+  notice_period: "Ankündigung zwei Wochen vorher, alte Fassung läuft zwei Wochen parallel"
