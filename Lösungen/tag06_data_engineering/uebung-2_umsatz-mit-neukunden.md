@@ -31,6 +31,11 @@ Richtig aufgebaut hat die Historie nach drei Abzügen 116'922 Versionen für 94'
 Kunden, alle vier Zusicherungen sind erfüllt. Der Kunde `K085130` war vom 22.8.2021 bis
 15.7.2025 im Segment «neu», danach bis 15.11.2025 «privat», seither «geschaeft».
 
+Im Ort steht in 2'510 Abzugszeilen der Text `nan`, ein Überbleibsel eines Exports. Die
+Historie hier behandelt ihn als Wert. Die Tage 7 und 8 machen daraus `NULL`; dann
+zählen fünf Wechsel zwischen leerem Ort und `nan` nicht mehr als Änderung, und es
+entstehen 116'917 statt 116'922 Versionen.
+
 **Umsatz je Segment**
 
 | Segment | zum Bestellzeitpunkt | mit heutigem Segment |

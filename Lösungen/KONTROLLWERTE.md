@@ -33,8 +33,9 @@ Geschäftsjahr **1. Januar bis 31. Dezember 2025** (365 Tage) · Ladeschnitt **1
 - Positionen ohne gültige Bestellung: 141, davon 18 gesetzt, der Rest ist die Folge der leeren Tagesdatei
 - Bestellungen ohne Status: 25
 - Bestellungen mit Kundennummer ohne Stammsatz: 1'495, davon 30 gesetzt (`K9xxxxx`) und 1'465 **vorgefunden**: diese Kunden wurden nach dem letzten Vollabzug vom 15.11.2025 angelegt und stehen in keinem der drei Abzüge
-- Kunden ohne Ort: 220 Zeilen über alle drei Vollabzüge, also 75, 65 und 80
-  je Abzug; im letzten Stand je Kunde sind es 80
+- Kunden ohne Ort: 2'730 Zeilen über alle drei Vollabzüge, also 852, 900 und
+  978 je Abzug; davon 75, 65 und 80 mit leerem Feld und 777, 835 und 898 mit dem
+  Text `nan`. Im letzten Stand je Kunde sind es 977 (80 leer, 897 `nan`)
 - Ein Vollabzug enthält **alle** bis dahin angelegten Kunden, dieselbe Kundennummer in zwei Vollabzügen ist keine Dublette, sondern der Normalfall
 - Artikel ohne Kategorie: 60
 - Lagertage ohne Daten: 8 von 365
