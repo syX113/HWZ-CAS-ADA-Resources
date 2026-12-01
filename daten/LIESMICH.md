@@ -11,7 +11,7 @@ Dateien in Snowflake.
 ## Der Fall
 
 Ein international tätiger Onlinehändler für Bekleidung und Accessoires mit
-Konzernsitz in Zürich beliefert Kundschaft in 16 Ländern aus zehn
+Konzernsitz in Zürich beliefert Kundschaft in 14 Ländern aus zehn
 Verteilzentren. Berichtswährung ist der Schweizer Franken. Anfang 2025 wurde
 ein britischer Geschenkartikelhändler übernommen. Dessen Kassensystem läuft
 unverändert weiter: eigene Artikelnummern, Beträge in Pfund, kein Kundenstamm,
