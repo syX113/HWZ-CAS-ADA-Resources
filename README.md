@@ -18,7 +18,7 @@ für Bekleidung und Accessoires mit Sitz in Zürich, Geschäftsjahr 2025.
 | [`Lösungen/`](Lösungen/) | Tipps und Lösungen zu allen Aufgaben, Kontrollwerte | Markdown, Notebooks, SQL |
 | [`daten/`](daten/) | Datenbestand Geschäftsjahr 2025 in Originalform, Beschreibung in [`daten/LIESMICH.md`](daten/LIESMICH.md) | CSV, JSON Lines |
 | [`tools/`](tools/) | Lesefunktionen und Selbstkontrolle für die Notebooks | Python |
-| [`Snowflake Setup/`](Snowflake%20Setup/) | Einrichtung der Snowflake-Instanzen für Tag 7 und 8 | SQL, Python |
+| [`Snowflake Setup/`](Snowflake%20Setup/) | Snowflake-Konto für Tag 7 und 8 einrichten, ein Skript | SQL |
 
 Jeder Tagesordner hat ein eigenes `README.md` mit den Aufgaben, der Richtzeit
 und dem Einstieg.
@@ -56,11 +56,13 @@ ignoriert.
 
 ## Tage 7 und 8: Snowflake
 
-Die SQL-Aufgaben laufen in Snowflake. Die Instanzen werden vorab mit den
-Skripten in `Snowflake Setup/` eingerichtet; dort sind die Rohdaten bereits
-geladen (Datenbanken SHOP, CRM, PIM, LAGER, RETOURE, ALTSYSTEM, WEB, REFERENZ).
-Zugangsdaten verteilt die Kursleitung. Dieses Repository ist in Snowflake als
-Git-Repository eingebunden und lässt sich im Snowsight als Workspace öffnen.
+Die SQL-Aufgaben laufen in Snowflake. Vor Tag 7 richtet jede Person ihr
+Trial-Konto mit einem Skript ein, das die Rohdaten aus diesem Repository lädt
+(Datenbanken SHOP, CRM, PIM, LAGER, RETOURE, ALTSYSTEM, WEB, REFERENZ) und
+Snowflake mit diesem Repository verbindet; im Snowsight lässt es sich danach als
+Workspace öffnen. Anleitung: [`Snowflake Setup/README.md`](Snowflake%20Setup/README.md).
+An Tag 8 arbeiten alle Teams auf einer gemeinsamen Instanz; die Zugangsdaten
+dafür verteilt die Kursleitung.
 
 ## Datenbestand
 

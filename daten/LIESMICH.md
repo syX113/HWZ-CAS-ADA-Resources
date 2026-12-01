@@ -4,8 +4,9 @@
 
 Alle Übungen der Tage 3 bis 8 arbeiten mit diesem Bestand. Er liegt hier in
 der Form, in der die Quellsysteme ihn anliefern: Tagesdateien, Monatsdateien,
-Vollabzüge, Mikro-Batches. Dieselben Daten liegen ladefertig, je Tabelle eine
-Datei, unter `Snowflake Setup/daten/` und werden von dort in Snowflake geladen.
+Vollabzüge, Mikro-Batches. Für die Tage 7 und 8 lädt
+[`Snowflake Setup/setup.sql`](../Snowflake%20Setup/setup.sql) genau diese
+Dateien in Snowflake.
 
 ## Der Fall
 

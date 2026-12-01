@@ -1,182 +1,70 @@
-# CAS Applied Data Analytics, Snowflake-Instanzen
+# Snowflake Setup
 
-Dieser Ordner des Kursrepositorys enthält den ladefertigen Datenbestand und die
-Skripte, mit denen daraus N Snowflake-Instanzen eingerichtet werden. Jede
-Teilnehmerin und jeder Teilnehmer legt ein eigenes Trial-Konto an; eine GitHub
-Action richtet danach alle Instanzen gleich ein.
+Richtet ein Snowflake-Konto für die Tage 7 und 8 ein: Warehouse, acht
+Quelldatenbanken mit dem Datenbestand 2025 und eine Verbindung zu diesem
+Repository. Ein SQL-Skript, im Browser ausgeführt. Kein Python, keine GitHub
+Action, keine Passwörter im Repository.
 
-> **Nicht ausgeführt.** Die Skripte sind gegen die Snowflake-Dokumentation
-> geschrieben und die Erwartungswerte der Abnahme sind gegen den Datenbestand
-> verifiziert. Gegen ein echtes Snowflake-Konto sind sie nicht gelaufen. Der
-> erste Lauf gehört auf eine Wegwerf-Instanz, nicht auf zwanzig gleichzeitig.
+| Datei | Wer | Wann |
+|---|---|---|
+| [`setup.sql`](setup.sql) | alle, im eigenen Trial-Konto; Kursleitung auf der Kursinstanz | vor Tag 7 |
+| [`kursbenutzer.sql`](kursbenutzer.sql) | Kursleitung, nur auf der Kursinstanz | vor Tag 8 |
 
-## Was je Instanz entsteht
+## Vor Tag 7: alle Teilnehmenden
+
+1. Trial-Konto anlegen unter [signup.snowflake.com](https://signup.snowflake.com/).
+   Edition Enterprise; Cloud und Region sind frei wählbar.
+2. Im Snowsight ein leeres SQL-Arbeitsblatt öffnen.
+3. [`setup.sql`](setup.sql) hier auf GitHub öffnen, mit *Copy raw file*
+   kopieren und ins Arbeitsblatt einfügen.
+4. Alles ausführen: *Run All* beim Ausführen-Pfeil oben rechts, oder
+   Ctrl+Shift+Enter (Mac: Cmd+Shift+Return).
+
+Nach wenigen Minuten zeigt die letzte Abfrage 39 Kontrollwerte. In jeder Zeile
+steht `ok`.
+
+## Vor Tag 8: Kursleitung, einmal
+
+An Tag 8 arbeiten alle Teams auf derselben Instanz.
+
+1. Auf dieser Instanz `setup.sql` ausführen wie oben.
+2. [`kursbenutzer.sql`](kursbenutzer.sql) einfügen, in Zeile 27 ein
+   Startpasswort eintragen, alles ausführen. Es entstehen die Benutzer
+   `KURS01` bis `KURS20`. Jede Person setzt beim ersten Anmelden ein eigenes
+   Passwort.
+3. Die Plattform des Projekttags einrichten:
+   [`tag08_datenplattform/sql/00_setup/`](../tag08_datenplattform/sql/00_setup/).
+
+## Was entsteht
 
 | Objekt | Inhalt |
 |---|---|
-| Acht Datenbanken | SHOP, CRM, PIM, LAGER, RETOURE, ALTSYSTEM, WEB, REFERENZ, je mit Schema RAW |
-| 15 Tabellen | Der vollständige Datenbestand, 3,6 Millionen Zeilen |
-| Warehouse CAS_WH | XSMALL, Auto-Suspend nach 60 Sekunden |
-| Resource Monitor | 60 Kredite je Monat, Warehouse wird bei 90 Prozent angehalten |
-| 20 Benutzer | KURS01 bis KURS20, gemeinsames Passwort, ACCOUNTADMIN |
-| Rolle KURS | Leserecht auf allen acht Datenbanken |
-| Datenbank ARBEIT | Arbeitsbereich, Snowpark-Nachweise, Stage für eigene Pakete |
-| Datenbank WERKSTATT | API-Integration und Git-Repository für Workspaces |
+| Warehouse `CAS_WH` | XSMALL, hält nach 60 Sekunden ohne Abfrage an |
+| Resource Monitor `CAS_WH_RM` | stoppt das Warehouse bei 60 Credits im Monat |
+| `WERKSTATT.GIT.KURSREPOSITORY` | Verbindung zu diesem Repository, Integration `GITHUB_INTEGRATION` |
+| `SHOP`, `CRM`, `PIM`, `LAGER`, `RETOURE`, `ALTSYSTEM`, `WEB`, `REFERENZ` | je Quellsystem eine Datenbank mit Schema `RAW`; 15 Tabellen, 3.6 Mio. Zeilen |
+| `ARBEIT` | leer, für eigene Tabellen ab Tag 7 |
 
-## Ablauf
+Die Daten kommen aus dem Ordner [`daten/`](../daten/): Snowflake kopiert die
+Lieferdateien aus dem Repository in die interne Ablage
+`REFERENZ.RAW.ANLIEFERUNG` und lädt sie von dort mit `COPY INTO`. Tabellen aus
+mehreren Lieferdateien haben die Spalte `quelldatei`.
 
-### Einmalig vorbereiten
+Zwei Abweichungen gegenüber den Dateien:
 
-1. Secrets im Repository setzen (Settings, Secrets and variables, Actions):
-   - `KURS_PASSWORT`, das gemeinsame Passwort der zwanzig Kursbenutzer
-   - `GIT_TOKEN` und `GIT_BENUTZER`, nur bei privatem Repository
-2. `instanzen.yml` verweist unter `vorgaben` bereits auf dieses Repository
-   (`git_praefix`, `git_origin`). Bei einem Umzug dort anpassen.
+- Die Spalte `alter` heisst `alter_jahre`. `ALTER` ist in Snowflake ein
+  reserviertes Wort.
+- Der Ereignisstrom liegt unverändert als `VARIANT` in der Spalte `satz`,
+  Zugriff etwa mit `satz:event_id::VARCHAR`.
 
-### Je Teilnehmerin
+## Wenn etwas nicht klappt
 
-1. Trial-Konto anlegen unter `signup.snowflake.com`. Cloud und Region sind frei
-   wählbar; die Edition sollte Enterprise sein, damit Multi-Cluster-Warehouses
-   und Notebooks zur Verfügung stehen.
-2. Kontokennung, Benutzername und Passwort melden. Die Kontokennung steht im
-   Snowsight unten links im Kontomenü und hat die Form `ORGKENNUNG-KONTOKENNUNG`.
-3. Passwort als GitHub Secret hinterlegen, benannt wie im Feld `secret` des
-   Eintrags, etwa `SNOWFLAKE_PASSWORT_TEILNEHMER_01`.
-4. Eintrag in `Snowflake Setup/instanzen.yml` ergänzen und auf `main` pushen.
-   Der Push löst den Workflow `.github/workflows/snowflake-instanzen-einrichten.yml`
-   aus. Einträge mit der Kontokennung `ORGKENNUNG-KONTOKENNUNG` sind Platzhalter
-   und werden übersprungen. Von Hand startet der Workflow unter **Actions**,
-   wahlweise für eine einzelne Instanz oder nur für die Abnahme.
+| Beobachtung | Abhilfe |
+|---|---|
+| Meldung zu fehlenden Rechten | Oben links die Rolle `ACCOUNTADMIN` wählen und neu starten. |
+| Fehler beim Kopieren aus dem Repository | Verbindung prüfen: `LIST @WERKSTATT.GIT.KURSREPOSITORY/branches/main/daten/pim/;` muss zwei Dateien zeigen. |
+| Eine Zeile mit `ABWEICHUNG` | Skript nochmals ausführen. Es ist wiederholbar und lässt eigene Tabellen in `ARBEIT` stehen. |
 
-### Nach dem Lauf
-
-Ein manueller Schritt bleibt je Instanz: Für Python-Pakete aus dem
-Anaconda-Kanal muss ACCOUNTADMIN die Nutzungsbedingungen im Snowsight unter
-**Admin, Billing & Terms** einmalig bestätigen. Das lässt sich nicht per SQL
-auslösen. Ohne die Bestätigung schlägt jede Funktion mit einer `PACKAGES`-Angabe
-fehl, darunter die Prozedur `ARBEIT.SNOWPARK.PROBE_BESTELLUNGEN`.
-
-## Aufbau des Ordners
-
-```
-Snowflake Setup/
-├── instanzen.yml                Liste der Instanzen, ohne Passwörter
-├── daten/                       Ladefertiger Datenbestand, 62 MB
-│   ├── MANIFEST.json            Grösse und Prüfsumme je Datei
-│   ├── shop/ crm/ pim/ lager/ retoure/ altsystem/ web/ referenz/
-├── sql/
-│   ├── 00_konto.sql             Warehouse, Resource Monitor, Anmelderichtlinie
-│   ├── 10_datenbanken.sql       Datenbanken, Dateiformate, Stage, Tabellen
-│   ├── 20_laden.sql             COPY INTO je Tabelle
-│   ├── 30_benutzer.sql          Rolle KURS und zwanzig Benutzer
-│   ├── 40_snowpark.sql          Arbeitsdatenbank und zwei Nachweise
-│   ├── 50_git.sql               API-Integration und Git-Repository
-│   └── 90_abnahme.sql           37 Prüfungen gegen die Kontrollwerte
-├── werkzeug/
-│   ├── aufbereiten.py           Kursstand zu ladefertigen Dateien
-│   ├── einrichten.py            Richtet eine Instanz ein
-│   ├── manifest_pruefen.py      Prüft den Datenbestand vor dem Laden
-│   └── anforderungen.txt
-└── README.md
-
-.github/workflows/snowflake-instanzen-einrichten.yml   Matrix über alle Instanzen
-                                                     (im Wurzelordner des Repositorys)
-```
-
-## Der Datenbestand
-
-Die Dateien unter `daten/` sind aus dem Kursstand erzeugt. Aus 840 Einzeldateien
-wurde je Zieltabelle eine gepackte Datei; Tabellen mit mehreren Quelldateien
-tragen die zusätzliche Spalte `quelldatei`.
-
-| Tabelle | Zeilen | Datei |
-|---|---|---|
-| SHOP.RAW.BESTELLUNG | 58'110 | shop/bestellung.csv.gz |
-| SHOP.RAW.BESTELLPOSITION | 84'310 | shop/bestellposition.csv.gz |
-| CRM.RAW.KUNDE | 262'878 | crm/kunde.csv.gz |
-| PIM.RAW.ARTIKEL | 29'120 | pim/artikel.csv.gz |
-| PIM.RAW.PREISHISTORIE | 49'429 | pim/preishistorie.csv.gz |
-| LAGER.RAW.BESTAND | 1'782'501 | lager/bestand.csv.gz |
-| RETOURE.RAW.RETOURE | 8'581 | retoure/retoure.csv.gz |
-| ALTSYSTEM.RAW.RECHNUNGSZEILE | 516'384 | altsystem/rechnungszeile.csv.gz |
-| ALTSYSTEM.RAW.ARTIKELCODE | 3'955 | altsystem/artikelcode.csv |
-| WEB.RAW.EVENT | 830'157 | web/event.jsonl.gz |
-| REFERENZ.RAW.LAGER, KANAL, RETOURENGRUND | 10, 7, 6 | referenz/ |
-| REFERENZ.RAW.FEIERTAG, WECHSELKURS | 46, 1 | referenz/ |
-
-Der Kursstand in der ursprünglichen Form mit 365 Tagesdateien liegt im
-Wurzelordner des Repositorys unter `daten/`. Die Übungen arbeiten mit dieser
-Form, weil dort die Dateistruktur selbst Unterrichtsgegenstand ist. Die
-ladefertigen Dateien hier sind inhaltlich identisch und mit `aufbereiten.py`
-aus `daten/` erzeugt.
-
-### Zwei Abweichungen gegenüber dem Kursstand
-
-**Die Spalte `alter` heisst in Snowflake `alter_jahre`.** ALTER ist ein
-reserviertes Wort und müsste in jeder Abfrage in Anführungszeichen stehen.
-
-**Der Ereignisstrom liegt als VARIANT.** `WEB.RAW.EVENT` hat zwei Spalten:
-`quelldatei` und `satz`. Der Zugriff erfolgt über `satz:event_id::VARCHAR`. Das
-Auflösen in Spalten ist Aufgabe der Kernschicht und damit des Unterrichts.
-
-## Abnahme
-
-Nach jedem Lauf prüft `90_abnahme.sql` 37 Werte: Zeilenzahlen je Tabelle,
-Herkunft der Zeilen, inhaltliche Kontrollwerte, drei Summen, den Ereignisstrom
-und die Latin-1-Dekodierung. Weicht ein Wert ab, schlägt der Job fehl und nennt
-Prüfung, Erwartungswert und gemessenen Wert.
-
-Die Erwartungswerte sind gegen den Datenbestand verifiziert, nicht aus
-KONTROLLWERTE.md abgeschrieben.
-
-## Bekannte Risiken
-
-**Mehrfaktor-Anmeldung.** Snowflake führt die Pflicht zur MFA für
-Passwort-Anmeldungen schrittweise ein. Zwanzig Benutzer mit gemeinsamem Passwort
-funktionieren nur, solange die Anmelderichtlinie mit `MFA_ENROLLMENT = OPTIONAL`
-greift. Die Dokumentation bezeichnet diesen Wert als nur noch aus
-Kompatibilitätsgründen vorhanden. Fällt er weg, bleiben zwei Wege: Die
-Kursbenutzer richten MFA ein, oder sie werden auf Schlüsselpaare umgestellt.
-
-**Passwort der Administrationsverbindung.** Die Action meldet sich mit Passwort
-an. Verlangt Snowflake für diesen Benutzer MFA, schlägt der Lauf fehl. In diesem
-Fall ist für die Action ein Benutzer mit Schlüsselpaar anzulegen; der Connector
-unterstützt das über `private_key_file`.
-
-**Trial-Guthaben.** Ein Trial startet mit 400 Dollar. Der Resource Monitor
-begrenzt auf 60 Kredite je Monat und hält das Warehouse bei 90 Prozent an. Ein
-Ladelauf verbraucht nach Schätzung unter einem Kredit; die Schätzung ist nicht
-gemessen.
-
-**Laufzeit.** Der Ladelauf überträgt 62 MB je Instanz. Bei vier gleichzeitigen
-Jobs und zwölf Instanzen ist mit rund einer halben Stunde zu rechnen.
-
-## Einzelne Instanz von Hand einrichten
-
-```bash
-cd "Snowflake Setup"
-pip install -r werkzeug/anforderungen.txt
-export SNOWFLAKE_PASSWORT='...'      # Administrationsbenutzer der Instanz
-export KURS_PASSWORT='...'           # gemeinsames Passwort der 20 Kursbenutzer
-python3 werkzeug/einrichten.py --instanz teilnehmer-01 --laut
-```
-
-Nur prüfen, ohne etwas anzulegen:
-
-```bash
-python3 werkzeug/einrichten.py --instanz teilnehmer-01 --nur-abnahme
-```
-
-## Datenbestand neu erzeugen
-
-Nur nötig, wenn sich der Kursstand unter `daten/` im Wurzelordner ändert:
-
-```bash
-cd "Snowflake Setup"
-python3 werkzeug/aufbereiten.py --kursstand ../daten --ziel daten
-```
-
-Das Skript liest gepackte und ungepackte Quelldateien und schreibt
-`daten/MANIFEST.json` mit Grösse und Prüfsumme je Datei neu. Die gepackten
-Dateien entstehen ohne Zeitstempel: Ein Lauf auf unverändertem Kursstand
-erzeugt dieselben Prüfsummen.
+Die Skripte folgen der Snowflake-Dokumentation, die Kontrollwerte sind gegen
+den Datenbestand nachgerechnet. Vor dem Kurs einmal auf einem eigenen
+Trial-Konto durchlaufen lassen: Ein Lauf auf einem echten Konto fehlt noch.

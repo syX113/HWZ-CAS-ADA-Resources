@@ -1,2 +1,0 @@
-snowflake-connector-python[pandas]>=3.12
-PyYAML>=6.0
