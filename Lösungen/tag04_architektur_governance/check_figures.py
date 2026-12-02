@@ -1,8 +1,10 @@
 """Rechnet alle Zahlen der Aufgaben und Lösungen von Tag 4 nach.
 
+Dazu gehören die Zahlen der Kurzaufgaben, die nur auf den Folien stehen.
+
 Aufruf im Repository-Ordner:
     .venv/bin/python "Lösungen/tag04_architektur_governance/check_figures.py"
-Laufzeit rund eine Minute (Web-Events und Altsystem sind gross).
+Laufzeit unter einer Minute; Web-Events und Altsystem sind die grössten Dateien.
 """
 from __future__ import annotations
 
@@ -16,8 +18,10 @@ import pandas as pd  # noqa: E402
 from tools import paths  # noqa: E402
 from tools.checks import check, finish  # noqa: E402
 from tools.data import (read_articles, read_customers, read_events,  # noqa: E402
-                        read_legacy_invoices, read_order_lines, read_orders,
-                        read_price_history, read_stock, to_number)
+                        read_exchange_rates, read_legacy_invoices,
+                        read_legacy_item_codes, read_order_lines, read_orders,
+                        read_price_history, read_return_reasons, read_returns,
+                        read_stock, to_number)
 
 SNAPSHOTS = ["2025-03-15", "2025-07-15", "2025-11-15"]
 CUTOFF = pd.Timestamp("2026-01-01T00:00:00Z")
@@ -25,6 +29,11 @@ CUTOFF = pd.Timestamp("2026-01-01T00:00:00Z")
 
 def section(title: str) -> None:
     print(f"\n== {title} ==")
+
+
+def hm(ts: pd.Timestamp) -> str:
+    """Uhrzeit wie in den Aufgaben, etwa 5.37."""
+    return f"{ts.hour}.{ts.minute:02d}"
 
 
 # ---------------------------------------------------------------- Grundlagen
@@ -68,7 +77,15 @@ check("Bestellungen Nov", int((month == 11).sum()), 6820)
 check("ohne Stammsatz Nov", int((miss_month == 11).sum()), 147)
 check("Bestellungen Dez", int((month == 12).sum()), 8030)
 check("ohne Stammsatz Dez", int((miss_month == 12).sum()), 1325)
-check("Anteil Dez in %", round(1325 / 8030 * 100, 2), 16.50)
+
+
+def share(in_orders: pd.Series, in_missing: pd.Series) -> float:
+    return round(int(in_missing.sum()) / int(in_orders.sum()) * 100, 2)
+
+
+check("Anteil Jan bis Okt in %", share(month <= 10, miss_month <= 10), 0.05)
+check("Anteil Nov in %", share(month == 11, miss_month == 11), 2.16)
+check("Anteil Dez in %", share(month == 12, miss_month == 12), 16.50)
 
 articles = read_articles()
 no_cat = articles[articles["kategorie"].isna()]
@@ -83,6 +100,7 @@ check("Umsatz ohne Kategorie", round(nc_valid["revenue"].sum(), 2), 8376.48)
 stock = read_stock()
 check("Bestandszeilen", len(stock), 1782501)
 check("Artikel mit Bestand", stock["artikel_id"].nunique(), 4993)
+check("Anteil der Artikel mit Bestand in %", round(stock["artikel_id"].nunique() / len(articles) * 100, 1), 17.1)
 check("Tage mit Daten", stock["datum"].nunique(), 357)
 days_per_article = stock.groupby("artikel_id")["datum"].nunique()
 check("jeder Artikel an allen 357 Tagen", bool((days_per_article == 357).all()), True)
@@ -93,12 +111,21 @@ prices = read_price_history()
 per_article = prices.groupby("artikel_id").size().value_counts().sort_index()
 check("Preisstände", len(prices), 49429)
 check("Artikel mit 1/2/3 Preisständen", per_article.tolist(), [13106, 11719, 4295])
-check("Preisstände je Artikel im Mittel", round(len(prices) / len(articles), 2), 1.70)
+check("Artikel mit mindestens einem Preisstand", prices["artikel_id"].nunique(), 29120)
 check("gültige Positionen", len(valid), 71633)
 check("Umsatz ohne Stornierungen", round(valid["revenue"].sum(), 2), 4299423.38)
 fan = valid.merge(prices, on="artikel_id", how="inner")
 check("Zeilen nach Join nur über artikel_id", len(fan), 121521)
 check("Umsatz nach Join nur über artikel_id", round(fan["revenue"].sum(), 2), 7348742.74)
+check("Stornierungen", round(order_lines["revenue"].sum() - valid["revenue"].sum(), 2), 740262.21)
+stands = prices.assign(ab=pd.to_datetime(prices["gueltig_ab"])).sort_values(["artikel_id", "ab"])
+stands["bis"] = stands.groupby("artikel_id")["ab"].shift(-1)
+timed = valid.merge(stands, on="artikel_id", how="inner")
+timed = timed[(timed["day"] >= timed["ab"]) & (timed["bis"].isna() | (timed["day"] < timed["bis"]))]
+stands_per_line = timed.groupby(["bestell_id", "position_nr"]).size()
+check("Join über artikel_id und Datum: Zeilen", len(timed), 71633)
+check("jede Position trifft genau einen Preisstand", [len(stands_per_line), int(stands_per_line.max())], [71633, 1])
+check("Umsatz nach Join über artikel_id und Datum", round(timed["revenue"].sum(), 2), 4299423.38)
 
 # ------------------------------------------------------ Keys prüfen
 section("Keys prüfen")
@@ -112,6 +139,19 @@ check("Dubletten gleich bis auf Grossschreibung", int(same_but_case.duplicated(k
 check("Beispiel K000151", sorted(c11[c11["kunde_id"] == "K000151"]["name"]), ["KIMBERLY THOMAS", "Kimberly Thomas"])
 check("Dubletten je Abzug", [int(customers[s].duplicated("kunde_id").sum()) for s in SNAPSHOTS], [37, 38, 39])
 
+check("Preishistorie: verschiedene (artikel_id, gueltig_ab)",
+      len(prices.drop_duplicates(["artikel_id", "gueltig_ab"])), 49429)
+check("Preishistorie: verschiedene artikel_id", prices["artikel_id"].nunique(), 29120)
+check("Preishistorie: verschiedene gueltig_ab", prices["gueltig_ab"].nunique(), 361)
+check("Artikel mit mehr als einem Preisstand", int((prices.groupby("artikel_id").size() > 1).sum()), 16014)
+
+check("Lager: verschiedene Tripel", len(stock.drop_duplicates(["artikel_id", "lager_id", "datum"])), 1782501)
+check("Lager: verschiedene (artikel_id, datum)", len(stock.drop_duplicates(["artikel_id", "datum"])), 1782501)
+check("Lager: Kombinationen Artikel und Lager", len(stock.drop_duplicates(["artikel_id", "lager_id"])), 4993)
+article_warehouse = articles.set_index("artikel_id")["lager_id"]
+stock_warehouse = stock.drop_duplicates("artikel_id").set_index("artikel_id")["lager_id"]
+check("Lager wie im Artikelstamm", bool((stock_warehouse == article_warehouse.loc[stock_warehouse.index]).all()), True)
+
 legacy = read_legacy_invoices()
 check("Altsystem: Zeilen", len(legacy), 516384)
 pairs = legacy.groupby(["Invoice", "StockCode"]).size()
@@ -123,13 +163,8 @@ check("mehrfach auch ohne Kopien", int((dedup.groupby(["Invoice", "StockCode"]).
 ex = legacy[(legacy["Invoice"] == "536381") & (legacy["StockCode"] == "71270")]
 check("Beispiel 536381/71270 Mengen", sorted(ex["Quantity"].astype(int).tolist()), [1, 3])
 
-check("Lager: verschiedene Tripel", len(stock.drop_duplicates(["artikel_id", "lager_id", "datum"])), 1782501)
-check("Lager: verschiedene (artikel_id, datum)", len(stock.drop_duplicates(["artikel_id", "datum"])), 1782501)
-check("Lager: Kombinationen Artikel und Lager", len(stock.drop_duplicates(["artikel_id", "lager_id"])), 4993)
-article_warehouse = articles.set_index("artikel_id")["lager_id"]
-stock_warehouse = stock.drop_duplicates("artikel_id").set_index("artikel_id")["lager_id"]
-check("Lager wie im Artikelstamm", bool((stock_warehouse == article_warehouse.loc[stock_warehouse.index]).all()), True)
-
+# ---------------------------------------------------- Session definieren
+section("Session definieren")
 events_raw = read_events(include_late=True)
 check("Events roh", len(events_raw), 830157)
 check("verschiedene event_id", events_raw["event_id"].nunique(), 828657)
@@ -140,10 +175,11 @@ check("Kopien inhaltsgleich", len(dup_ev.drop_duplicates(content)), 1500)
 late = dup_ev.groupby("event_id")["quelldatei"].apply(lambda s: s.str.startswith("nachlieferung").sum())
 check("je Kopie genau einmal in einer Nachlieferung", bool((late == 1).all()), True)
 
-# ---------------------------------------------------- Session definieren
-section("Session definieren")
 ev = events_raw.drop_duplicates("event_id").copy()
 ev["ts"] = pd.to_datetime(ev["zeitpunkt_utc"], utc=True)
+january = ev[ev["ts"] >= CUTOFF]
+check("Events aus dem Januar 2026", len(january), 250)
+check("alle aus Nachlieferungen", bool(january["quelldatei"].str.startswith("nachlieferung").all()), True)
 ev = ev[ev["ts"] < CUTOFF].sort_values(["besucher_id", "ts", "event_id"])
 check("Events im Geschäftsjahr", len(ev), 828407)
 gap = ev.groupby("besucher_id")["ts"].diff()
@@ -158,22 +194,36 @@ gap_in_session = ev2.groupby("sitzung_id")["ts"].diff()
 after_gap = ev2[gap_in_session > pd.Timedelta("30min")]
 check("Event nach der Lücke ist immer kasse", after_gap["typ"].unique().tolist(), ["kasse"])
 hours = gap_in_session[gap_in_session > pd.Timedelta("30min")].dt.total_seconds() / 3600
-check("Lücke mindestens 24 Stunden", bool(hours.min() >= 24), True)
-check("Lücke höchstens 97 Stunden", bool(hours.max() < 97), True)
+check("Pause in Stunden, kürzeste und längste gerundet", [round(hours.min()), round(hours.max())], [24, 96])
 multi = ev.groupby("rule_session").agg(ids=("sitzung_id", "nunique"), channels=("kanal", "nunique"))
 check("Regel-Sessions mit mehreren sitzung_id", int((multi["ids"] > 1).sum()), 10141)
 check("zusätzliche sitzung_id darin", int((multi["ids"] - 1).sum()), 12381)
 check("darunter mit Kanalwechsel", int(((multi["ids"] > 1) & (multi["channels"] > 1)).sum()), 7351)
-check("Brücke 184'061 + 34'409 - 12'381", 184061 + 34409 - 12381, 206089)
+check("Überleitung von den sitzung_id zu den Sessions nach der Regel", 184061 + 34409 - 12381, 206089)
 ex1 = ev[ev["sitzung_id"] == "S0005d109af"]
 check("Beispiel V51b9cd1f: Events", len(ex1), 7)
 check("Beispiel V51b9cd1f: Regel-Sessions", int(ex1["rule_session"].nunique()), 2)
+ex1 = ex1.sort_values("ts")
+check("Beispiel V51b9cd1f: Abfolge", ex1["typ"].tolist(),
+      ["kategorie", "ansicht", "warenkorb", "kategorie", "ansicht", "warenkorb", "kasse"])
+check("Beispiel V51b9cd1f: Zeiten",
+      [str(ex1["ts"].iloc[0].date()), hm(ex1["ts"].iloc[0]), hm(ex1["ts"].iloc[5]),
+       str(ex1["ts"].iloc[6].date()), hm(ex1["ts"].iloc[6])],
+      ["2025-11-25", "22.50", "22.56", "2025-11-26", "22.56"])
 ex2 = ev[(ev["besucher_id"] == "V0015f087")
          & ev["ts"].between(pd.Timestamp("2025-05-23T05:30:00Z"), pd.Timestamp("2025-05-23T06:15:00Z"))]
 check("Beispiel V0015f087: Events", len(ex2), 25)
 check("Beispiel V0015f087: sitzung_id", ex2["sitzung_id"].nunique(), 2)
 check("Beispiel V0015f087: Regel-Sessions", int(ex2["rule_session"].nunique()), 1)
 check("Beispiel V0015f087: Kanäle", sorted(ex2["kanal"].unique()), ["Adwords", "Facebook"])
+parts = ex2.groupby("sitzung_id", sort=False).agg(n=("event_id", "size"), start=("ts", "min"), end=("ts", "max"),
+                                                  channel=("kanal", "first"), last_type=("typ", "last"))
+check("Beispiel V0015f087: beide Teile",
+      [[sid, row.n, hm(row.start), hm(row.end), row.channel] for sid, row in zip(parts.index, parts.itertuples())],
+      [["Sa7364ca459", 13, "5.37", "5.47", "Adwords"], ["S7506cefc1f", 12, "5.57", "6.12", "Facebook"]])
+check("Beispiel V0015f087: letztes Event des ersten Teils", parts["last_type"].iloc[0], "kasse")
+check("Beispiel V0015f087: Pause in Minuten",
+      round((parts["start"].iloc[1] - parts["end"].iloc[0]).total_seconds() / 60, 1), 9.9)
 check("Besucher", ev["besucher_id"].nunique(), 143698)
 search = int((orders["kanal"] == "Search").sum())
 check("Bestellungen Search", search, 40947)
@@ -185,9 +235,23 @@ section("Golden Record")
 k1 = all_customers[all_customers["kunde_id"] == "K035469"]
 check("K035469: Zeilen", len(k1), 6)
 check("K035469: Segmente je Abzug", k1.drop_duplicates("abzug")["segment"].tolist(), ["neu", "neu", "privat"])
+
+
+def rows(frame: pd.DataFrame, columns: list[str]) -> list[list[str]]:
+    return sorted(frame[columns].fillna("").astype(str).values.tolist())
+
+
+lg = ["Lawrence Gonzalez", "LAWRENCE GONZALEZ"]
+check("Fall 1: Tabelle", rows(k1, ["abzug", "name", "email", "alter", "ort", "segment"]),
+      sorted([[a, n, "lawrencegonzalez@example.com", "64", "Beijing", s]
+              for a, s in [("2025-03-15", "neu"), ("2025-07-15", "neu"), ("2025-11-15", "privat")] for n in lg]))
 k2 = all_customers[all_customers["kunde_id"] == "K009622"]
 check("K009622: Ort je Abzug", k2["ort"].fillna("").tolist(), ["Itingá do Pará", "Itingá do Pará", ""])
 check("K009622: PLZ unverändert", k2["plz"].nunique(), 1)
+check("Fall 2: Tabelle", rows(k2, ["abzug", "name", "ort", "plz", "region", "segment"]),
+      [["2025-03-15", "Benjamin Stewart", "Itingá do Pará", "68633-000", "Pará", "neu"],
+       ["2025-07-15", "Benjamin Stewart", "Itingá do Pará", "68633-000", "Pará", "privat"],
+       ["2025-11-15", "Benjamin Stewart", "", "68633-000", "Pará", "privat"]])
 places = all_customers.drop_duplicates(["kunde_id", "abzug"]).pivot_table(
     index="kunde_id", columns="abzug", values="ort", aggfunc="first")
 lost = places[places["2025-07-15"].notna() & places["2025-11-15"].isna()]
@@ -203,9 +267,13 @@ check("gleich in Name, E-Mail, Alter, Geschlecht", int((four > 1).sum()), 797)
 aaron_brown = latest[latest["email"] == "aaronbrown@example.com"]
 check("aaronbrown@example.com", sorted(aaron_brown["kunde_id"]), ["K054655", "K099718"])
 check("Länder der beiden", sorted(aaron_brown["land"]), ["China", "United States"])
+check("Fall 3: Tabelle",
+      rows(aaron_brown, ["kunde_id", "name", "email", "alter", "geschlecht", "ort", "land", "erfasst_am"]),
+      [["K054655", "Aaron Brown", "aaronbrown@example.com", "38", "M", "Denton", "United States", "2022-06-01"],
+       ["K099718", "Aaron Brown", "aaronbrown@example.com", "38", "M", "Taiyuan", "China", "2024-11-29"]])
 
-# ------------------------------------------------------ Vorfälle zuordnen
-section("Vorfälle zuordnen")
+# ------------------------------------------- Zuständigkeitstabelle prüfen
+section("Zuständigkeitstabelle prüfen")
 check("Umsatz gesamt", round(order_lines["revenue"].sum(), 2), 5039685.59)
 check("Bestellungen ohne Status", int(orders["status"].isna().sum()), 25)
 no_status = order_lines[order_lines["status"].isna()]["revenue"].sum()
@@ -216,6 +284,8 @@ check("Länderbezeichnungen im CRM", len(crm_countries), 16)
 check("Germany / Deutschland", [int(crm_countries["Germany"]), int(crm_countries["Deutschland"])], [3905, 2])
 check("Spain / España", [int(crm_countries["Spain"]), int(crm_countries["España"])], [3820, 2])
 check("Länderbezeichnungen im Altsystem", legacy["Country"].nunique(), 38)
+named = {"EIRE", "USA", "RSA", "Channel Islands", "European Community", "Unspecified"}
+check("Bezeichnungen aus V4 im Altsystem", sorted(named & set(legacy["Country"])), sorted(named))
 raw = (paths.REFERENCE / "retourengrund.csv").read_bytes()
 check("Retourengrund enthält Latin-1-Bytes", b"Gr\xf6\xdfe" in raw, True)
 check("als UTF-8 gelesen", "Gr��e passt nicht" in raw.decode("utf-8", errors="replace"), True)
@@ -235,6 +305,9 @@ check("Tagesanteil grösster Wert in %", round(hit.max() * 100, 2), 0.93)
 k9_month = missing[missing["k9"]].groupby(miss_month[missing["k9"]]).size()
 share_k9 = (k9_month / orders.groupby(month).size()).dropna()
 check("höchster Monatsanteil nur K9 in %", round(share_k9.max() * 100, 2), 0.09)
+check("Monat mit dem höchsten Anteil", int(share_k9.idxmax()), 7)
+check("Tage mit Bestellungen", len(per_day), 364)
+check("Tage mit weniger als 200 Bestellungen", int((per_day < 200).sum()), 292)
 
 # ------------------------------------------------------ Befunde einordnen
 section("Befunde einordnen")
@@ -250,12 +323,21 @@ check("Positionen ohne Bestellung", len(orphans), 141)
 check("davon B99", int(b99.sum()), 18)
 check("übrige", int((~b99).sum()), 123)
 check("übrige: Bestellungen", orphans[~b99]["bestell_id"].nunique(), 92)
+feb12 = read_order_lines("2025-02-12", "2025-02-12")
+check("Positionsdatei 12.2.: alle ohne Bestellung", bool((~feb12["bestell_id"].isin(orders["bestell_id"])).all()), True)
+feb12_regular = feb12[~feb12["bestell_id"].str.startswith("B99")]
+check("Positionsdatei 12.2. ohne B99: Positionen und Bestellungen",
+      [len(feb12_regular), feb12_regular["bestell_id"].nunique()], [123, 92])
+check("übrige verwaiste Positionen alle vom 12.2.",
+      bool(orphans[~b99]["bestell_id"].isin(feb12_regular["bestell_id"]).all()), True)
 check("Bestelldatei 12.2. leer", (paths.SHOP_ORDERS / "bestellung_2025-02-12.csv").stat().st_size, 0)
 check("höchste Bestellnummer", orders["bestell_id"].max(), "B0125224")
 comma = lines["einzelpreis"].str.contains(",", na=False)
 check("Einzelpreise mit Komma", int(comma.sum()), 12)
 kept = valid[~valid["einzelpreis"].str.contains(",", na=False)]
+check("Beispiel 19,67 unter den Kommazeilen", "19,67" in set(lines.loc[comma, "einzelpreis"]), True)
 check("Umsatz, wenn Kommazeilen verworfen", round(kept["revenue"].sum(), 2), 4298437.86)
+check("fehlender Umsatz", round(valid["revenue"].sum() - kept["revenue"].sum(), 2), 985.52)
 beijing = latest[latest["ort"] == "Beijing"]
 check("Kunden mit Ort Beijing", len(beijing), 2056)
 check("davon Region Beijing", int((beijing["region"] == "Beijing").sum()), 206)
@@ -274,6 +356,8 @@ check("Länder mit genau 1 Kundennummer", int((n_cust == 1).sum()), 9)
 check("Länder mit 2 bis 4", int(n_cust.between(2, 4).sum()), 9)
 check("Länder mit 5 oder mehr", int((n_cust >= 5).sum()), 19)
 check("Hong Kong ohne Kundennummer", int(n_cust["Hong Kong"]), 0)
+check("Hong Kong: Rechnungszeilen", int((legacy["Country"] == "Hong Kong").sum()), 288)
+check("Länder neben den zehn der Tabelle", legacy["Country"].nunique() - 10, 28)
 for country, cust, rev in [("United Kingdom", 3916, 8410475.87), ("Germany", 94, 220882.97),
                            ("France", 86, 202438.19), ("Netherlands", 9, 273718.32),
                            ("EIRE", 3, 276113.07), ("Singapore", 1, 21279.29),
@@ -288,5 +372,82 @@ top_share = (top / by_country.loc[top.index] * 100).round(1)
 check("Netherlands: Anteil des grössten Kunden in %", float(top_share["Netherlands"]), 98.1)
 check("Australia: Anteil des grössten Kunden in %", float(top_share["Australia"]), 90.2)
 check("Länder ab 5 Kunden mit Anteil über 85 %", sorted(top_share[(n_cust.loc[top_share.index] >= 5) & (top_share > 85)].index), ["Australia", "Netherlands"])
+
+
+# ======================================== Kurzaufgaben, nur auf den Folien
+section("Kurzaufgabe: Entitätstyp, Attribut oder Beziehung")
+caps = articles.set_index("artikel_id").loc[["A13842", "A13928"]]
+check("A13842 und A13928: Farbe der Twill Cap",
+      caps["bezeichnung"].str.extract(r"Twill Cap\W+(\w+)")[0].tolist(), ["Navy", "Putty"])
+check("A13842 und A13928: Listenpreis", caps["listenpreis"].tolist(), ["6.25", "5.95"])
+returns = read_returns()
+check("Rücksendungen", len(returns), 8581)
+check("davon mit Grund G1", int((returns["grund_id"] == "G1").sum()), 1440)
+reasons = read_return_reasons()
+check("Retourengründe", reasons["grund_id"].tolist(), ["G1", "G2", "G3", "G4", "G5", "G6"])
+check("Obergruppen", reasons["obergruppe"].nunique(), 5)
+check("Obergruppe von G1", reasons.set_index("grund_id").loc["G1", "obergruppe"], "Passform")
+check("jeder Artikel in genau einem Verteilzentrum",
+      bool(articles["artikel_id"].is_unique and articles["lager_id"].notna().all()), True)
+
+section("Kurzaufgabe: Aussagen zu Keys")
+same = lines[lines.duplicated(["bestell_id", "artikel_id"], keep=False)]
+check("Bestellungen mit demselben Artikel in zwei Positionen", same["bestell_id"].nunique(), 3)
+check("Beispiel B0011820", same.loc[same["bestell_id"] == "B0011820", "artikel_id"].tolist(), ["A21845", "A21845"])
+check("Status von B0011820", orders.loc[orders["bestell_id"] == "B0011820", "status"].tolist(), ["versandt"])
+history = all_customers[all_customers["kunde_id"] == "K000325"].drop_duplicates("abzug").sort_values("abzug")
+check("K000325: Segmente je Abzug", history["segment"].tolist(), ["neu", "privat", "geschaeft"])
+check("Bestellnummern im Shop eindeutig", bool(orders["bestell_id"].is_unique), True)
+check("B0005510 im Shop", int((orders["bestell_id"] == "B0005510").sum()), 1)
+
+section("Kurzaufgabe: Wer entscheidet über die britischen Daten")
+rates = pd.Series({pd.Timestamp(k): v["CHF"] for k, v in read_exchange_rates()["rates"].items()}).sort_index()
+uk = not_cancelled.assign(day=pd.to_datetime(not_cancelled["InvoiceDate"]).dt.normalize())
+calendar = pd.date_range(min(rates.index.min(), uk["day"].min()), max(rates.index.max(), uk["day"].max()))
+daily_rate = rates.reindex(calendar).ffill().bfill()   # Wochenende und Feiertag: letzter Kurs
+uk_chf = (uk["revenue"] * uk["day"].map(daily_rate)).sum()
+check("Altsystem: Umsatz in Mio. CHF zu Tageskursen", round(uk_chf / 1e6, 1), 10.9)
+check("Shop: Umsatz in Mio. CHF", round(valid["revenue"].sum() / 1e6, 1), 4.3)
+check("Verhältnis zum Shop", round(uk_chf / valid["revenue"].sum(), 2), 2.53)
+check("Kategorien im PIM", articles["kategorie"].nunique(), 26)
+check("Artikelnummern in den Rechnungszeilen", legacy["StockCode"].nunique(), 4067)
+item_codes = read_legacy_item_codes().set_index("StockCode")["Bezeichnung"].str.strip()
+check("Artikelcode 10002", item_codes["10002"], "INFLATABLE POLITICAL GLOBE")
+check("Artikelcode 85123A in den Rechnungszeilen",
+      "WHITE HANGING HEART T-LIGHT HOLDER" in set(legacy.loc[legacy["StockCode"] == "85123A", "Description"].str.strip()),
+      True)
+check("Rechnungszeilen ohne Kundennummer", int(legacy["CustomerID"].isna().sum()), 127216)
+check("Anteil in %", round(legacy["CustomerID"].isna().mean() * 100, 1), 24.6)
+
+section("Kurzaufgabe: Kundenauszug für eine Agentur")
+check("alle Kunden aus dem Abzug vom 15.11.", latest["abzug"].unique().tolist(), ["2025-11-15"])
+check("Werte von segment", latest["segment"].nunique(), 4)
+size_country = latest.groupby(["land", "alter", "geschlecht"])["kunde_id"].transform("size")
+check("allein in land, alter, geschlecht", int((size_country == 1).sum()), 63)
+check("davon je Land", latest[size_country == 1]["land"].value_counts().to_dict(),
+      {"Poland": 42, "Colombia": 15, "Austria": 2, "Deutschland": 2, "España": 2})
+size_zip = latest.groupby(["plz", "alter", "geschlecht"])["kunde_id"].transform("size")
+check("allein in plz, alter, geschlecht", int((size_zip == 1).sum()), 83131)
+check("Anteil in %", round((size_zip == 1).mean() * 100, 1), 88.4)
+extract = latest[["kunde_id", "land", "alter", "geschlecht", "segment"]].copy()
+order_count = orders.groupby("kunde_id").size()
+sales = (valid.merge(orders[["bestell_id", "kunde_id"]], on="bestell_id")
+         .groupby("kunde_id")["revenue"].sum())
+extract["orders_2025"] = extract["kunde_id"].map(order_count).fillna(0).astype(int)
+extract["sales_exact"] = extract["kunde_id"].map(sales).fillna(0).round(2)
+extract["sales_100"] = (extract["sales_exact"] / 100).round().astype(int) * 100
+attrs = ["land", "alter", "geschlecht", "segment", "orders_2025"]
+size_rounded = extract.groupby(attrs + ["sales_100"])["kunde_id"].transform("size")
+size_exact = extract.groupby(attrs + ["sales_exact"])["kunde_id"].transform("size")
+check("eindeutig mit Umsatz auf 100 gerundet", int((size_rounded == 1).sum()), 6533)
+check("Anteil in %", round((size_rounded == 1).mean() * 100, 1), 6.9)
+check("eindeutig mit Umsatz auf den Rappen", int((size_exact == 1).sum()), 36654)
+check("Anteil in %", round((size_exact == 1).mean() * 100, 1), 39.0)
+
+section("Kurzaufgabe: Einführungstext prüfen")
+check("Bestellungen am 11.2., 12.2. und 13.2.",
+      [int((orders["day"] == d).sum()) for d in ["2025-02-11", "2025-02-12", "2025-02-13"]], [107, 0, 100])
+check("12.2.2025 ist ein Mittwoch", pd.Timestamp("2025-02-12").day_name(), "Wednesday")
+check("Positionen mit Menge 0", int((lines["qty"] == 0).sum()), 6)
 
 finish()

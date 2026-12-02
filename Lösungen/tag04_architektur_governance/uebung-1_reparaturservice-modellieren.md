@@ -41,13 +41,13 @@ Prüfen Sie jedes Substantiv im Text: Müssen mehrere davon unterschieden werden
 
 Mehrdeutige Begriffe:
 
-| Begriff | Auslegung A | Auslegung B | nur mit B beantwortbar |
-|---|---|---|---|
-| Kleidungsstück | Artikel, etwa Jeans Modell X in Grösse 32 | das einzelne, eingebrachte Stück | F1 Reparaturhistorie |
-| Zeit | Arbeitszeit je Schritt | Durchlaufzeit des Auftrags | F2 Wartezeit auf Material |
-| Lieferdatum | Bestell- oder Versanddatum | Ablieferung an die Kundin | F3 Garantiefrist |
-| Material | Materialart, etwa Reissverschluss 20 cm | einzelnes Stück aus dem Lager | welches Stück verbaut wurde, selten nötig |
-| Garantie | vertragliche Zusage des Händlers | gesetzliche Gewährleistung | welche Frist rechtlich gilt |
+| Begriff | Zwei Auslegungen | Welche Frage welche Auslegung braucht |
+|---|---|---|
+| Kleidungsstück | Artikel, etwa Jeans Modell X in Grösse 32, oder das einzelne, eingebrachte Stück | F1 braucht das einzelne Stück. |
+| Zeit | Durchlaufzeit des Auftrags oder Arbeitszeit je Schritt | F2 braucht die Durchlaufzeit. |
+| Lieferdatum | Ablieferung an die Kundin oder Bestell- oder Versanddatum | F3 braucht die Ablieferung. |
+| Material | einzelnes Stück aus dem Lager oder Materialart, etwa Reissverschluss 20 cm | Für F1 bis F3 genügt die Materialart; das einzelne Stück braucht nur, wer wissen will, welches Stück verbaut wurde. |
+| Garantie | vertragliche Zusage des Händlers oder gesetzliche Gewährleistung | F3 meint die Zusage aus Satz 6 mit 24 Monaten; die Gewährleistung gilt daneben. |
 
 Erwartet sind mindestens Kleidungsstück und Zeit. Die gesetzliche Gewährleistung beträgt nach Art. 210 OR zwei Jahre ab Ablieferung. Die gewählte Auslegung gehört ins Business Glossary, sonst modelliert jede Gruppe etwas anderes.
 
@@ -123,9 +123,9 @@ Zählt man jeden Entitätstyp, dessen Key einen fremden enthält, sind es 5 stat
 
 #### Wege durch das Modell
 
-- **F1:** KLEIDUNGSSTÜCK zu AUFTRAG, Aufträge je Stücknummer zählen. Das geht nur, wenn das Stück ein eigener Entitätstyp mit eigener Nummer ist.
-- **F2:** AUFTRAG zu ZUSTANDSWECHSEL. Je Auftrag die Zeit vom Wechsel nach «wartet auf Material» bis zum nächsten Wechsel. Ein Attribut «Zustand» am Auftrag zeigt nur den aktuellen Zustand.
-- **F3:** Anmeldedatum (Zeitpunkt des Wechsels nach «angemeldet») gegen das Lieferdatum des Stücks, verstanden als Ablieferung. Bei Garantie belegt die Bestellung den Kauf.
+- F1: KLEIDUNGSSTÜCK zu AUFTRAG, Aufträge je Stücknummer zählen. Das geht nur, wenn das Stück ein eigener Entitätstyp mit eigener Nummer ist.
+- F2: AUFTRAG zu ZUSTANDSWECHSEL. Je Auftrag die Zeit vom Wechsel nach «wartet auf Material» bis zum nächsten Wechsel. Ein Attribut «Zustand» am Auftrag zeigt nur den aktuellen Zustand.
+- F3: Anmeldedatum (Zeitpunkt des Wechsels nach «angemeldet») gegen das Lieferdatum des Stücks, verstanden als Ablieferung. Bei Garantie belegt die Bestellung den Kauf.
 
 ### Begründung
 

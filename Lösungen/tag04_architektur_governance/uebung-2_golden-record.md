@@ -38,7 +38,7 @@ Die sechs Zeilen sind ein Kunde. Je Abzug stehen zwei Zeilen, die sich nur in de
 
 #### Fall 2: Ort «Itingá do Pará»
 
-Für den Ort gilt der jüngste gefüllte Wert (Most Complete: ein gefüllter Wert schlägt einen leeren; unter den gefüllten gilt der jüngste). Postleitzahl und Region sind am 15.11. unverändert; ein Umzug ist damit unwahrscheinlich, eine Lücke in der Lieferung wahrscheinlich. Für das Segment gilt weiter der jüngste Wert. Die Regeln unterscheiden sich je Attribut.
+Für den Ort gilt der jüngste gefüllte Wert, also Most Complete und unter den gefüllten Werten Most Recent. Die Regel «jüngster Wert» würde den leeren Ort vom 15.11. übernehmen. Postleitzahl und Region sind am 15.11. unverändert; ein Umzug ist damit unwahrscheinlich, eine Lücke in der Lieferung wahrscheinlich. Für das Segment gilt weiter der jüngste Wert. Die Regeln unterscheiden sich je Attribut.
 
 Frage an das CRM-Team: Bedeutet ein leeres Feld im Vollabzug «nicht geliefert» oder «bewusst gelöscht», etwa auf Wunsch des Kunden? Bei einer Löschung darf der alte Wert im Golden Record nicht weiterleben. Erst mit der Antwort gilt die Regel für alle 77 Fälle.
 
@@ -48,9 +48,7 @@ Gleich sind Name, E-Mail, Alter und Geschlecht. Verschieden sind Land, Ort und E
 
 Im Zweifel wird nicht zusammengeführt. Ein falsches Zusammenführen vermischt Bestellungen, Einwilligungen und Personendaten zweier Menschen und ist schwer rückgängig zu machen. Eine verpasste Dublette lässt nur einen doppelten Satz stehen.
 
-- Entscheid im Einzelfall: Data Steward Kunde.
-- Matching-Regel (welche Merkmale, welche Schwellen): genehmigt vom Data Owner Kunde.
-- Festgehalten: Paar mit «geprüft, keine Dublette» in der Liste der Dublettenkandidaten, damit es beim nächsten Lauf nicht erneut auftaucht.
+Über den Einzelfall entscheidet der Data Steward für die Kundendaten. Die Matching-Regel, also welche Merkmale mit welchen Schwellen verglichen werden, genehmigt der Data Owner für die Kundendaten. Festgehalten wird das Paar mit «geprüft, keine Dublette» in der Liste der Dublettenkandidaten, damit es beim nächsten Lauf nicht erneut auftaucht.
 
 ### Typische Denkfehler
 

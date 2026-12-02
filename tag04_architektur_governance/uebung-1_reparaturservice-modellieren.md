@@ -1,18 +1,16 @@
 # Reparaturservice modellieren
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Skizze, ER-Modell in Crow's-Foot-Notation | 25 Minuten | Dreiergruppen, Papier oder Whiteboard |
+Zu dritt, 25 Minuten, auf Papier oder am Whiteboard. Die Besprechung im Plenum folgt nach der zweiten Aufgabe der Übung A.
 
 ## Ausgangslage
 
-Der Händler plant einen Änderungs- und Reparaturservice für Bekleidung. Den Bereich gibt es im Kursstand noch nicht. Die künftige Leiterin des Service will vor der Wahl einer Software ein konzeptionelles Modell sehen. Es muss drei Fragen beantworten können:
+Der Händler plant einen Änderungs- und Reparaturservice für Bekleidung. Den Bereich gibt es im Datenbestand 2025 noch nicht. Die künftige Leiterin des Service holt Offerten von Softwareanbietern ein; die ersten treffen Ende Monat ein. Bis dahin will sie ein konzeptionelles Modell, an dem sie die Offerten prüfen kann. Es muss drei Fragen beantworten können:
 
-- **F1:** Wie oft wurde dieses Stück schon bei uns repariert?
-- **F2:** Wie lange warten Aufträge auf Material?
-- **F3:** War die Garantiefrist bei der Anmeldung eingehalten?
+- F1: Wie oft wurde dieses Stück schon bei uns repariert?
+- F2: Wie lange warten Aufträge auf Material?
+- F3: War die Garantiefrist bei der Anmeldung eingehalten?
 
-## Material
+## Unterlagen
 
 ### Anforderungstext
 
@@ -28,7 +26,7 @@ Der Service nimmt auch Kleidung an, die nicht beim Händler gekauft wurde. Kunde
 
 ### Vorlage für die Begriffe
 
-| Begriff | Definition in einem Satz | mehrdeutig? Auslegungen, betroffene Frage |
+| Begriff | Definition | Mehrdeutig? Auslegungen und betroffene Frage |
 |---|---|---|
 | Auftrag | | |
 | | | |
@@ -47,18 +45,14 @@ Gelesen vom anderen Entitätstyp her:
 
 ## Aufgabe
 
-1. Begriffe, 8 Minuten: Schreiben Sie acht Begriffe aus dem Text heraus und definieren Sie jeden in einem Satz. Mindestens zwei Begriffe sind mehrdeutig. Notieren Sie für diese je zwei Auslegungen und welche der Fragen F1 bis F3 nur mit einer davon beantwortbar ist.
-2. Modell, 17 Minuten: Zeichnen Sie das Modell in Crow's-Foot-Notation mit Entitätstypen, Beziehungen, Kardinalität und Optionalität.
-   - Beziehungen, die eigene Attribute tragen, lösen Sie in einen eigenen Entitätstyp auf.
+1. Schreiben Sie acht Begriffe aus dem Text heraus und definieren Sie jeden kurz. Mindestens zwei Begriffe sind mehrdeutig. Notieren Sie für diese zwei Auslegungen und welche der Fragen F1 bis F3 nur mit einer davon beantwortbar ist.
+2. Zeichnen Sie das Modell in Crow's-Foot-Notation mit Entitätstypen, Beziehungen, Kardinalität und Optionalität.
+   - Beziehungen, die eigene Attribute haben, lösen Sie in einen eigenen Entitätstyp auf.
    - Die rekursive Beziehung erhält Rollennamen.
    - Schwache Entitätstypen markieren Sie und notieren ihren Key.
-3. Zeigen Sie zum Schluss für F1 bis F3 je den Weg durch Ihr Modell.
+3. Zeigen Sie zum Schluss für F1, F2 und F3 den Weg durch Ihr Modell.
 
-## Ergebnis
-
-- Begriffstabelle mit acht Zeilen, zwei mehrdeutige Begriffe markiert
-- ER-Diagramm, schwache Entitätstypen mit Key
-- je Frage F1 bis F3 ein Weg durch das Modell
+Am Ende liegen eine Begriffstabelle mit acht Zeilen, das ER-Diagramm und die drei Wege vor.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-1_reparaturservice-modellieren.md](../Lösungen/tag04_architektur_governance/uebung-1_reparaturservice-modellieren.md)

@@ -1,14 +1,12 @@
 # Zwei Entwürfe vergleichen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| zwei Lösungen vergleichen, Entscheidung mit Begründung | 10 Minuten | Dreiergruppen |
+Zu dritt, 10 Minuten, danach 10 Minuten im Plenum für beide Aufgaben der Übung A.
 
 ## Ausgangslage
 
-Für den Änderungs- und Reparaturservice legen zwei Softwareanbieter je ein Datenmodell vor. Die Leiterin des Service will einen Entwurf als Basis wählen und wissen, welche Korrekturen nötig sind.
+Für den Änderungs- und Reparaturservice liegen die Offerten von zwei Softwareanbietern vor, jede mit einem Datenmodell. Die Leiterin des Service entscheidet nächste Woche, welche Offerte sie weiterverfolgt. Sie will wissen, welcher Entwurf die bessere Basis ist und welche Korrekturen sie vom Anbieter verlangen muss.
 
-## Material
+## Unterlagen
 
 ### Anforderungen
 
@@ -27,30 +25,6 @@ Für den Änderungs- und Reparaturservice legen zwei Softwareanbieter je ein Dat
 </details>
 
 ### Entwurf A
-
-```mermaid
-erDiagram
-    KUNDE ||..o{ AUFTRAG : "erteilt"
-    BESTELLUNG ||..o{ AUFTRAG : "belegt"
-    "KLEIDUNGSSTÜCK" ||..|{ ANMELDUNG : "wird angemeldet"
-    ANMELDUNG ||..|| AUFTRAG : "wird zu"
-    ATELIER ||..o{ AUFTRAG : "bearbeitet"
-    AUFTRAG ||--|{ ARBEITSSCHRITT : "umfasst"
-    SCHNEIDERIN ||..o{ ARBEITSSCHRITT : "führt aus"
-    QUALIFIKATION ||..o{ ARBEITSSCHRITT : "wird vorausgesetzt"
-    SCHNEIDERIN ||--o{ QUALIFIKATIONSNACHWEIS : "besitzt"
-    QUALIFIKATION ||--o{ QUALIFIKATIONSNACHWEIS : "ist belegt durch"
-    ARBEITSSCHRITT ||--o{ MATERIALVERBRAUCH : "verbraucht"
-    MATERIAL ||--o{ MATERIALVERBRAUCH : "wird verbraucht"
-    MATERIAL |o..o{ MATERIAL : "Set enthält"
-    AUFTRAG {
-        text auftrag_nr PK
-        text zustand "aktueller Zustand"
-        text art "Garantie oder Rechnung"
-    }
-```
-
-### Entwurf B
 
 ```mermaid
 erDiagram
@@ -80,6 +54,30 @@ erDiagram
     }
 ```
 
+### Entwurf B
+
+```mermaid
+erDiagram
+    KUNDE ||..o{ AUFTRAG : "erteilt"
+    BESTELLUNG ||..o{ AUFTRAG : "belegt"
+    "KLEIDUNGSSTÜCK" ||..|{ ANMELDUNG : "wird angemeldet"
+    ANMELDUNG ||..|| AUFTRAG : "wird zu"
+    ATELIER ||..o{ AUFTRAG : "bearbeitet"
+    AUFTRAG ||--|{ ARBEITSSCHRITT : "umfasst"
+    SCHNEIDERIN ||..o{ ARBEITSSCHRITT : "führt aus"
+    QUALIFIKATION ||..o{ ARBEITSSCHRITT : "wird vorausgesetzt"
+    SCHNEIDERIN ||--o{ QUALIFIKATIONSNACHWEIS : "besitzt"
+    QUALIFIKATION ||--o{ QUALIFIKATIONSNACHWEIS : "ist belegt durch"
+    ARBEITSSCHRITT ||--o{ MATERIALVERBRAUCH : "verbraucht"
+    MATERIAL ||--o{ MATERIALVERBRAUCH : "wird verbraucht"
+    MATERIAL |o..o{ MATERIAL : "Set enthält"
+    AUFTRAG {
+        text auftrag_nr PK
+        text zustand "aktueller Zustand"
+        text art "Garantie oder Rechnung"
+    }
+```
+
 ### Lesehilfe
 
 `||` genau eins, `|o` keins oder eins, `|{` eins oder mehrere, `o{` keins, eins oder mehrere. Durchgezogene Linie: Der Key des abhängigen Entitätstyps enthält den des anderen. Gestrichelte Linie: einfacher Verweis.
@@ -96,14 +94,13 @@ erDiagram
 
 ## Aufgabe
 
-1. Prüfen Sie beide Entwürfe an den fünf Fragen der Leiterin. Notieren Sie je Entwurf «ja» oder «nein» und ein Stichwort.
-2. Welche Unterschiede sind Fehler, welcher ist vertretbar?
-3. Welchen Entwurf empfehlen Sie als Basis, mit welchen Korrekturen?
-4. Formulieren Sie die Regel «Nur wer die Qualifikation besitzt, führt den Arbeitsschritt aus» als vollständigen Satz mit Reaktion. In welchem Entwurf kann das Modell selbst die Regel durchsetzen?
+1. Prüfen Sie beide Entwürfe an den fünf Fragen der Leiterin. Notieren Sie für jeden Entwurf «ja» oder «nein» und ein Stichwort.
+2. Welche Unterschiede sind Fehler, und welcher ist vertretbar?
+3. Welchen Entwurf empfehlen Sie als Basis, und welche Korrekturen verlangen Sie vom Anbieter?
+4. Formulieren Sie die Regel «Nur wer die Qualifikation besitzt, führt den Arbeitsschritt aus» als vollständigen Satz mit Reaktion.
+5. In welchem Entwurf kann das Modell selbst die Regel durchsetzen?
 
-## Ergebnis
-
-Ausgefüllte Tabelle, Liste der Fehler, Empfehlung in zwei Sätzen, Regel als Satz.
+Fassen Sie Ihre Empfehlung an die Leiterin in zwei bis drei Sätzen zusammen.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-1_zwei-entwuerfe-vergleichen.md](../Lösungen/tag04_architektur_governance/uebung-1_zwei-entwuerfe-vergleichen.md)

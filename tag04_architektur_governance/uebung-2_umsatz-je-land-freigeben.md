@@ -1,16 +1,14 @@
 # Umsatz je Land freigeben
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Fall mit Entscheidung | 8 Minuten | Zweiergruppen |
+Zu zweit, 8 Minuten.
 
 ## Ausgangslage
 
-Das Controlling will den Umsatz 2025 des britischen Altsystems je Land im Intranet veröffentlichen, sichtbar für alle Mitarbeitenden. Die Tabelle hat 38 Zeilen. Bevor sie online geht, prüft die Datenschutzstelle mit Ihnen, ob sie in dieser Form freigegeben werden kann.
+Das Controlling will Ende Januar den Umsatz 2025 des britischen Altsystems je Land im Intranet veröffentlichen, sichtbar für alle Mitarbeitenden. Die Tabelle hat 38 Zeilen. Bevor sie online geht, prüft die Datenschutzstelle mit Ihnen, ob sie in dieser Form freigegeben werden kann.
 
-## Material
+## Unterlagen
 
-Ausschnitt, Umsatz in GBP ohne Stornozeilen:
+Ausschnitt aus der Tabelle, Umsatz in GBP ohne Stornozeilen:
 
 | Land | Kundennummern | Umsatz GBP |
 |---|---:|---:|
@@ -26,17 +24,21 @@ Ausschnitt, Umsatz in GBP ohne Stornozeilen:
 | European Community | 1 | 1'300.25 |
 | 28 weitere Länder | | |
 
-Verteilung über alle 38 Zeilen: 9 Länder mit genau einer Kundennummer, 9 mit zwei bis vier, 19 mit fünf oder mehr. Hong Kong hat 288 Rechnungszeilen, keine davon mit Kundennummer.
+Was die Datenschutzstelle dazu notiert hat:
+
+- In 9 der 38 Zeilen steht genau eine Kundennummer.
+- Hong Kong hat 288 Rechnungszeilen, keine davon mit Kundennummer.
+- In Netherlands entfallen 98.1 % des Umsatzes auf eine einzige Kundennummer.
+- Vorschlag für die Freigabe: Ein Land wird nur einzeln ausgewiesen, wenn mindestens 5 Kundennummern dahinterstehen. Die übrigen Länder kommen in eine Zeile «übrige Länder».
 
 ## Aufgabe
 
-1. Stufen Sie die Tabelle in dieser Form ein: öffentlich, intern, vertraulich oder streng vertraulich. Begründen Sie mit der empfindlichsten Zeile.
-2. Vorschlag: Ein Land wird nur ausgewiesen, wenn mindestens 5 Kundennummern dahinterstehen; die übrigen werden zusammengefasst. Wie viele Zeilen hat die Tabelle danach? Was geschieht mit Hong Kong, Unspecified und European Community?
-3. Wer genehmigt die Regel, wer setzt sie um, wo wird sie festgehalten?
+1. Stufen Sie die Tabelle in der heutigen Form ein: öffentlich, intern, vertraulich oder streng vertraulich. Welche Zeile bestimmt die Stufe?
+2. Was geschieht nach dem Vorschlag mit EIRE, Hong Kong und Netherlands?
+3. Schützt der Vorschlag die Kunden in jeder Zeile, die einzeln bleibt? Wenn nicht: Wie ergänzen Sie die Regel?
+4. Wer genehmigt die Regel, wer setzt sie um, und wo wird sie festgehalten?
 
-## Ergebnis
-
-Eine Stufe mit Begründung, die Zahl der Zeilen nach der Regel, drei Rollen mit Aufgabe.
+Notieren Sie die Stufe mit Begründung, Ihre Entscheidung zu den drei Ländern, allenfalls eine zweite Regel und die drei Rollen.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-2_umsatz-je-land-freigeben.md](../Lösungen/tag04_architektur_governance/uebung-2_umsatz-je-land-freigeben.md)
