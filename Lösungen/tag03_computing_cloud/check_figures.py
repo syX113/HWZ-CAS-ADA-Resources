@@ -385,9 +385,9 @@ check("Positionen ohne Bestellung insgesamt",
 check("Positionen mit Dezimalkomma", int(lines["einzelpreis"].str.contains(",", regex=False).sum()), 12)
 
 events = read_events(include_late=True)
-check("Ereignisdubletten", int(events["event_id"].duplicated().sum()), 1_500)
+check("Event-Dubletten", int(events["event_id"].duplicated().sum()), 1_500)
 unique_events = events.drop_duplicates("event_id")
-check("Ereignisse nach dem Ladeschnitt", int((unique_events["zeitpunkt_utc"] >= "2026-01-01").sum()), 250)
+check("Events nach dem Ladeschnitt", int((unique_events["zeitpunkt_utc"] >= "2026-01-01").sum()), 250)
 
 known_customers = set(read_customers()["kunde_id"])
 missing = orders[~orders["kunde_id"].isin(known_customers)].copy()
@@ -426,16 +426,17 @@ check("CRM-Abzüge, Zeilen", crm_rows, [81_232, 87_564, 94_082])
 check("Artikel im PIM", len(read_articles()), 29_120)
 check("Preiseinträge", len(read_price_history()), 49_429)
 check("Retouren", len(returns), 8_581)
+check("Retouren nach dem Ladeschnitt", int((returns["retourdatum"] >= "2026-01-01").sum()), 224)
 
 first = [f for f in event_files(include_late=False)]
 late_files = [f for f in event_files(include_late=True) if f not in first]
 first_events = events[~events["quelldatei"].str.startswith("nachlieferung")]
-check("Mikro-Batches", len(first), 73)
-check("Ereignisse der Erstlieferung", len(first_events), 818_607)
+check("Micro-Batches", len(first), 73)
+check("Events der Erstlieferung", len(first_events), 818_607)
 days_per_batch = first_events.groupby("quelldatei")["zeitpunkt_utc"].apply(lambda s: s.str[:10].nunique())
-check("Tage je Mikro-Batch", (days_per_batch.min(), days_per_batch.max()), (5, 5))
-check("Ereignisse der Nachlieferungen", len(events) - len(first_events), 11_550)
-check("Web-Mikro-Batches entpackt, MB", round(sum(unpacked_size(f) for f in first) / MB, 1), 225.0)
+check("Tage je Micro-Batch", (int(days_per_batch.min()), int(days_per_batch.max())), (5, 5))
+check("Events der Nachlieferungen", len(events) - len(first_events), 11_550)
+check("Web-Micro-Batches entpackt, MB", round(sum(unpacked_size(f) for f in first) / MB, 1), 225.0)
 
 delivery_files = [f for f in paths.DATA.rglob("*") if f.is_file() and f.name != "LIESMICH.md"]
 check("alle Lieferungen gespeichert, MB", round(sum(f.stat().st_size for f in delivery_files) / MB, 1), 69.5)

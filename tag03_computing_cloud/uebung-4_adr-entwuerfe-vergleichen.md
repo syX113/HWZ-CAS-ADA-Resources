@@ -1,18 +1,22 @@
 # ADR-Entwürfe vergleichen
 
-Vergleich zweier Lösungen · 10 Minuten in den Gruppen der Skizze
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Vergleich zweier Lösungen | 10 Minuten | in den Gruppen der Skizze |
 
-## Situation
+## Ausgangslage
 
-Für die Zone Silber muss das Format festgelegt werden. Zwei Teammitglieder
-haben je einen Entwurf für den Architecture Decision Record (ADR)
-geschrieben. Die Leiterin Datenplattform will einen davon übernehmen und
-fragt Ihre Gruppe nach einer Empfehlung.
+Für die Zone Silver muss das Format festgelegt werden. Zwei Teammitglieder haben
+je einen Entwurf für den Architecture Decision Record (ADR) geschrieben. Die
+Leiterin Datenplattform will einen davon übernehmen und fragt Ihre Gruppe nach
+einer Empfehlung.
 
-## Entwurf A
+## Material
 
-```
-ADR 012: Format der Zone Silber
+### Entwurf A
+
+```text
+ADR 012: Format der Zone Silver
 
 Kontext       Wir brauchen ein modernes Format.
 Optionen      Parquet mit Iceberg.
@@ -21,12 +25,12 @@ Entscheidung  Parquet mit Iceberg. Parquet ist splittbar, deshalb können
 Konsequenzen  keine
 ```
 
-## Entwurf B
+### Entwurf B
 
-```
-ADR 012: Format der Zone Silber
+```text
+ADR 012: Format der Zone Silver
 
-Kontext       Silber hält die bereinigten Daten aller Quellen. Grösste
+Kontext       Silver hält die bereinigten Daten aller Quellen. Grösste
               Tabelle: Lagerbestand mit 1'782'501 Zeilen. Auswertungen
               lesen meist wenige Spalten über lange Zeiträume.
               Kundendaten werden korrigiert, Löschbegehren nach DSG
@@ -34,14 +38,14 @@ Kontext       Silber hält die bereinigten Daten aller Quellen. Grösste
 Optionen      1  CSV mit gzip
               2  Parquet-Dateien
               3  Parquet mit Table Format (Delta Lake oder Iceberg)
-              4  internes Tabellenformat des Warehouse-Anbieters
+              4  internes Table Format des Warehouse-Anbieters
 Entscheidung  Option 1, CSV mit gzip, weil alle Werkzeuge CSV lesen.
-Konsequenzen  Abfragen lesen nur die benötigten Spalten und überspringen
+Konsequenzen  Queries lesen nur die benötigten Spalten und überspringen
               Row Groups. Einzelne Zeilen lassen sich transaktional
               löschen.
 ```
 
-## Ihre Aufgabe
+## Aufgabe
 
 1. Welcher Entwurf ist für eine Nachfolgerin in zwei Jahren nützlicher?
    Begründen Sie mit den vier Teilen eines ADR.
@@ -53,5 +57,8 @@ Konsequenzen  Abfragen lesen nur die benötigten Spalten und überspringen
 
 ## Ergebnis
 
-Empfehlung mit Begründung, der Widerspruch in einem Satz, ein Satz zu
-Entwurf A, neue Entscheidung und Konsequenzen.
+Empfehlung mit Begründung, der Widerspruch in einem Satz, ein Satz zu Entwurf A,
+neue Entscheidung und Konsequenzen.
+
+> [!TIP]
+> Tipps und Lösung: [Lösungen/tag03_computing_cloud/uebung-4_adr-entwuerfe-vergleichen.md](../Lösungen/tag03_computing_cloud/uebung-4_adr-entwuerfe-vergleichen.md)
