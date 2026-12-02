@@ -1,16 +1,15 @@
 # Zielarchitektur skizzieren
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Skizze mit Begründung | 30 Minuten, danach Vergleich im Plenum | Gruppen zu drei |
+Zu dritt, 30 Minuten, danach 10 Minuten im Plenum.
 
 ## Ausgangslage
 
 Die Geschäftsleitung des Onlinehändlers will vier neue Fähigkeiten. Das
 Datenteam soll dafür eine analytische Zielarchitektur vorschlagen. Ihre Gruppe
-skizziert den Entwurf auf einem A3-Blatt.
+skizziert den Entwurf auf einem A3-Blatt und vergleicht ihn danach im Plenum mit
+den Entwürfen der anderen Gruppen.
 
-## Material
+## Unterlagen
 
 ### Anforderungen
 
@@ -27,7 +26,7 @@ skizziert den Entwurf auf einem A3-Blatt.
 - Das Altsystem des übernommenen britischen Händlers wird in zwei Jahren
   abgelöst.
 
-### Quellen im Kursstand 2025
+### Quellen im Datenbestand 2025
 
 | Quelle | Lieferung heute | Menge 2025 |
 |---|---|---|
@@ -39,7 +38,7 @@ skizziert den Entwurf auf einem A3-Blatt.
 | Web-Events | JSON Lines gzip, Micro-Batches | 818'607 Events |
 | Altsystem UK | CSV gzip, Vollexport | 516'384 Rechnungszeilen in GBP |
 | Kurs-API GBP/CHF | API-Abruf, JSON | 255 Kurse |
-| Produkt- und Garantiedokumente | Dateien in der Ablage des Produktmanagements | nicht im Kursstand |
+| Produkt- und Garantiedokumente | Dateien in der Ablage des Produktmanagements | nicht im Datenbestand |
 
 - Shop: 83 bis 304 Bestellungen je Tag.
 - CRM: Abzüge vom 15.3., 15.7. und 15.11.
@@ -70,8 +69,8 @@ QUELLEN           PLATTFORM                                              NUTZUNG
 ### Pfeiltabelle
 
 Nummerieren Sie die Pfeile in der Skizze und beschriften Sie jeden Pfeil in
-einer Zeile der Tabelle. Weg ist einer der Verarbeitungswege Batch, Micro-Batch,
-CDC oder Streaming.
+einer Zeile der Tabelle. Als Weg kommen Batch, Micro-Batch, CDC oder Streaming
+in Frage.
 
 | Pfeil | von | nach | Weg | nötige Aktualität | Begründung |
 |---:|---|---|---|---|---|
@@ -84,19 +83,18 @@ CDC oder Streaming.
 1. Legen Sie die Zonen fest: Name, Regel, Storage und File Format, Owner.
 2. Zeichnen Sie die Pfeile von den Quellen bis zu den Nutzungen und füllen Sie
    die Pfeiltabelle aus.
-3. Eine Anforderung gehört nicht auf die analytische Plattform. Welche, und
-   warum?
-4. Für den Assistenten: Welcher Baustein kommt dazu, wie bleibt er aktuell, und
+3. Eine Anforderung gehört nicht auf die analytische Plattform. Welche ist es,
+   und warum?
+4. Welcher Baustein kommt für den Assistenten dazu? Wie bleibt er aktuell, und
    wie bleiben die Zugriffsrechte gewahrt?
 5. Prüfen Sie den Entwurf an den mentalen Modellen aus Teil 1: Reicht eine
    Maschine? Wo zählt Latenz, wo Throughput? Wonach partitionieren Sie die
    grösste Tabelle?
 
-## Ergebnis
-
-Beschriftete Skizze auf A3, ausgefüllte Pfeiltabelle, je zwei bis drei Sätze zu
-3 bis 5. Bewahren Sie die Skizze auf: An Tag 8 bauen Sie eine Datenplattform
-für denselben Händler und können sie mit Ihrem Entwurf vergleichen.
+Am Ende liegen die beschriftete Skizze und die ausgefüllte Pfeiltabelle vor,
+dazu zwei bis drei Sätze zu jeder der Fragen 3 bis 5. Bewahren Sie die Skizze
+auf: An Tag 8 bauen Sie eine Datenplattform für denselben Händler und können sie
+mit Ihrem Entwurf vergleichen.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag03_computing_cloud/uebung-4_zielarchitektur-skizzieren.md](../Lösungen/tag03_computing_cloud/uebung-4_zielarchitektur-skizzieren.md)

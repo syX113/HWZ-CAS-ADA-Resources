@@ -5,10 +5,10 @@ Aufgabe: [tag03_computing_cloud/uebung-2_vorfaelle-zuordnen.md](../../tag03_comp
 <details>
 <summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Der Anbieter verantwortet die Sicherheit der Cloud, der Kunde die Sicherheit in
-der Cloud. Fragen Sie je Vorfall: Wer hat die Einstellung oder den
-Schreibvorgang ausgelöst, der den Schaden verursacht hat? Bei A und B
-entscheidet das Service Model.
+Der Anbieter sichert die Cloud, der Kunde sichert, was er darin betreibt. Fragen
+Sie bei jedem Vorfall: Wer hat die Einstellung oder den Schreibvorgang
+ausgelöst, der den Schaden verursacht hat? Bei B und C entscheidet das Service
+Model.
 
 </details>
 
@@ -17,9 +17,9 @@ entscheidet das Service Model.
 
 Daten & Zugriffsrechte und die Konfiguration liegen in jedem Service Model beim
 Kunden. Ein Vorfall passt in keinen Layer des Modells, weil er die Rechtsordnung
-betrifft. Festlegungen der Landing Zone, die hier helfen: Policy für erlaubte
-Regionen, getrennte Subscriptions für Dev und Prod, Schreibrechte je Zone,
-Pflicht-Tags, Key Management.
+betrifft. Hilfreiche Festlegungen der Landing Zone sind etwa eine Policy für
+erlaubte Regionen, getrennte Subscriptions für Dev und Prod, Schreibrechte je
+Zone, Pflicht-Tags und Key Management.
 
 </details>
 
@@ -30,45 +30,47 @@ Pflicht-Tags, Key Management.
 
 | Nr. | verantwortlich | Layer | Festlegung der Landing Zone |
 |---|---|---|---|
-| A | Anbieter | Runtime | Sicherheitsmeldungen erreichen die Verantwortlichen; Tags |
-| B | Kunde | Runtime, auf der eigenen VM | Update-Verwaltung per Policy |
-| C | Kunde | Daten & Zugriffsrechte | Policy «erlaubte Regionen: Schweiz» |
-| D | Kunde | Daten | Bronze nur anfügen, Versionierung, Backup |
-| E | Kunde | Konfiguration | Pflicht-Tags, Budget mit Alarm |
-| F | geteilt | kein Layer des Modells: Rechtsordnung | External Key Management |
+| A | Kunde | Daten & Zugriffsrechte | Policy «erlaubte Regionen: Schweiz» |
+| B | Anbieter | Runtime | Sicherheitsmeldungen erreichen die Verantwortlichen; Tags |
+| C | Kunde | Runtime, auf der eigenen VM | Update-Verwaltung per Policy |
+| D | geteilt | kein Layer des Modells, Rechtsordnung | External Key Management |
+| E | Kunde | Daten & Zugriffsrechte | Bronze nur anfügen, Versionierung, Backup |
+| F | Kunde | Konfiguration | Pflicht-Tags, Budget mit Alarm |
 
 ### Begründung
 
-- **A**: Der Anbieter patcht. Die Landing Zone sorgt dafür, dass
-  Sicherheitsmeldungen des Anbieters bei den Verantwortlichen ankommen und
-  bekannt ist, welche Services wo laufen (Tags).
-- **B**: Dieselbe Lücke im selben Layer wie A, aber auf einer eigenen VM: Bei
-  IaaS verantwortet der Kunde Betriebssystem und Runtime. Update-Verwaltung als
-  Pflicht für jede VM, durchgesetzt per Policy; kein öffentlicher Endpoint.
-  Grundsatz: Managed Services vor eigenen VMs, wo das Team klein ist.
-- **C**: Policy «erlaubte Regionen: Schweiz» auf oberster Ebene, an alle
-  Subscriptions vererbt. Prod-Daten nur in der Prod-Subscription,
-  Entwicklerinnen ohne Leserecht darauf. Tests mit anonymisierten Daten. Die
-  Kopie in die US-Region ist eine Bekanntgabe von Personendaten ins Ausland. Sie
-  wäre auch dann ein Vorfall, wenn der Storage Account gut gesichert ist.
-- **D**: Bronze nimmt nur neue Dateien an, Überschreiben ist gesperrt;
-  Versionierung oder Soft Delete im Storage Account; Backup. Die
-  Verfügbarkeitszusage des Anbieters schützt nicht vor fehlerhaften
-  Schreibvorgängen.
-- **E**: Pflicht-Tags für Domäne und Environment, Ressourcen ohne Tag werden
-  abgewiesen; eigene Subscription je Environment, Budget mit Alarm, eigene
-  Compute-Ressourcen je Domäne.
-- **F**: Der US CLOUD Act verpflichtet US-Anbieter unabhängig vom Speicherort.
+- **A**: Die Policy «erlaubte Regionen: Schweiz» gilt auf oberster Ebene und
+  wird an alle Subscriptions vererbt. Produktive Daten liegen nur in der
+  Prod-Subscription, Entwicklerinnen haben darauf kein Leserecht, getestet wird
+  mit anonymisierten Daten. Die Kopie in die US-Region ist eine Bekanntgabe von
+  Personendaten ins Ausland. Sie wäre auch dann ein Vorfall, wenn der Storage
+  Account gut gesichert ist.
+- **B**: Der Anbieter patcht. Die Landing Zone sorgt dafür, dass seine
+  Sicherheitsmeldungen bei den Verantwortlichen ankommen und dass bekannt ist,
+  welche Services wo laufen (Tags).
+- **C**: Dieselbe Lücke im selben Layer wie B, aber auf einer eigenen VM. Bei
+  IaaS verantwortet der Kunde Betriebssystem und Runtime. Die Update-Verwaltung
+  ist für jede VM Pflicht und wird per Policy durchgesetzt; die VM hat keinen
+  öffentlichen Endpoint. Für ein kleines Team gilt: Managed Services vor eigenen
+  VMs.
+- **D**: Der US CLOUD Act verpflichtet US-Anbieter unabhängig vom Speicherort.
   Die Region regelt den Ort (Data Residency), nicht die Kontrolle
-  (Souveränität). Begrenzen kann External Key Management: Die Keys liegen
-  ausserhalb des Anbieters, herausgegeben würden nur verschlüsselte Daten.
-  Customer-Managed Keys beim Anbieter genügen dafür nicht. Adressat der
-  Anordnung ist der Anbieter. Der Kunde verantwortet die Wahl des Anbieters, den
-  Vertrag und die Verschlüsselung. Deshalb geteilt.
+  (Souveränität). Begrenzen lässt sich der Schaden mit External Key Management:
+  Die Keys liegen ausserhalb des Anbieters, herausgegeben würden nur
+  verschlüsselte Daten. Customer-Managed Keys beim Anbieter genügen dafür nicht.
+  Die Anordnung richtet sich an den Anbieter, der Kunde verantwortet die Wahl
+  des Anbieters, den Vertrag und die Verschlüsselung. Deshalb geteilt.
+- **E**: Bronze nimmt nur neue Dateien an, Überschreiben ist gesperrt. Dazu
+  Versionierung oder Soft Delete im Storage Account und ein Backup. Die
+  Verfügbarkeitszusage des Anbieters schützt nicht vor fehlerhaften
+  Schreibvorgängen des Kunden.
+- **F**: Pflicht-Tags für Domäne und Environment; Ressourcen ohne Tag werden
+  abgewiesen. Dazu eine eigene Subscription je Environment, ein Budget mit Alarm
+  und eigene Compute-Ressourcen je Domäne.
 
 ### Typische Denkfehler
 
-- «In der Cloud ist der Anbieter verantwortlich.» C, D und E passieren in der
+- «In der Cloud ist der Anbieter verantwortlich.» A, E und F geschehen in der
   Cloud, verantwortlich ist der Kunde.
 - «Region Schweiz heisst Schutz vor ausländischem Zugriff.» Die Region bestimmt
   den Ort, nicht das anwendbare Recht.

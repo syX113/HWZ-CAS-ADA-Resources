@@ -14,10 +14,10 @@ der heutigen Lieferung. Wo passt beides nicht zusammen?
 <details>
 <summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
-- Anforderung 3 fragt einzelne Werte sofort ab, viele Male am Tag. Welches
-  Zugriffsprofil ist das, operativ oder analytisch?
+- Anforderung 3 fragt einzelne Werte sofort ab, viele Male am Tag. Ist das ein
+  operativer oder ein analytischer Zugriff?
 - Anforderung 2 ist wöchentlich, das CRM liefert dreimal im Jahr.
-- Das Altsystem wird abgelöst. Welche Zone schützt Berichte vor einer neuen
+- Das Altsystem wird abgelöst. Welche Zone schützt die Berichte vor einer neuen
   Quellstruktur?
 - Ein Vector Index ist eine Ableitung der Dokumente, kein Original.
 - 358.9 MB entpackt für ein ganzes Jahr: Passt das in das Memory einer Maschine?
@@ -29,9 +29,9 @@ der heutigen Lieferung. Wo passt beides nicht zusammen?
 
 ### Mögliche Lösungen
 
-Ein möglicher Entwurf. Andere Entwürfe sind richtig, wenn jede Zone eine Regel
-und einen Owner hat und jeder Pfeil eine begründete Aktualität. Die Zahlen an
-den Pfeilen verweisen auf die Pfeiltabelle unten.
+Unten steht ein möglicher Entwurf. Andere Entwürfe sind ebenso richtig, wenn
+jede Zone eine Regel und einen Owner hat und jeder Pfeil eine begründete
+Aktualität. Die Zahlen an den Pfeilen verweisen auf die Pfeiltabelle.
 
 ```mermaid
 flowchart LR
@@ -67,15 +67,17 @@ flowchart LR
 | Silver | bereinigt, konformiert, in CHF | Parquet mit Table Format | Datenteam |
 | Gold | je Zweck verdichtet, keine Bereinigung | Parquet mit Table Format oder Tabellen im Warehouse | fachlich die Nutzer, technisch das Datenteam |
 
-- Bronze: Lieferungen unverändert, mit Herkunft; nur anfügen, nie überschreiben.
-  Format wie geliefert: CSV, JSON Lines, gzip. Schreibrecht nur für den
-  Ladeprozess.
-- Silver: bereinigt, typisiert, dedupliziert, in CHF umgerechnet, Ladeschnitt
-  angewendet; Keys konformiert; Modell unabhängig von der Struktur der Quellen.
-  Table Format (Delta Lake oder Iceberg) wegen Korrekturen und Löschbegehren.
-  Fachliche Regeln mit den Fachbereichen abgestimmt.
-- Gold: verdichtet je Zweck, keine Bereinigung; Kennzahlen einmal definiert.
-  Fachlich gehört Gold den Nutzern, etwa Finanzen und Marketing.
+- Bronze hält die Lieferungen unverändert und mit Herkunft; es wird nur
+  angefügt, nie überschrieben. Das Format bleibt wie geliefert: CSV, JSON Lines,
+  gzip. Schreiben darf nur der Ladeprozess.
+- Silver ist bereinigt, typisiert, dedupliziert und in CHF umgerechnet, der
+  Ladeschnitt ist angewendet, die Keys sind konformiert. Das Modell hängt nicht
+  an der Struktur der Quellen. Ein Table Format wie Delta Lake oder Iceberg
+  erleichtert Korrekturen und Löschbegehren. Fachliche Regeln stimmt das
+  Datenteam mit den Fachbereichen ab.
+- Gold ist je Zweck verdichtet, ohne eigene Bereinigung; jede Kennzahl ist
+  einmal definiert. Fachlich gehört Gold den Nutzern, etwa Finanzen und
+  Marketing.
 
 #### 2. Pfeile
 
@@ -98,60 +100,65 @@ flowchart LR
 | 15 | Vector Index | Assistent | auf Anfrage | Sekunden | Anforderung 4 |
 
 - Pfeil 1: Der Bericht ist monatlich, die Selektion wöchentlich. Tagesdateien,
-  nachts geladen, genügen für beides.
-- Pfeil 2: 1'465 Bestellungen vom 17.11. bis 31.12. tragen Kundennummern, die in
+  die nachts geladen werden, genügen für beides.
+- Pfeil 2: 1'465 Bestellungen vom 17.11. bis 31.12. haben Kundennummern, die in
   keinem Abzug stehen. Für Anforderung 2 muss das CRM mindestens wöchentlich
   liefern.
-- Pfeil 5: Die Zuordnung der Artikelcodes geschieht in Silver.
+- Pfeil 5: Die Artikelcodes des Altsystems werden in Silver zugeordnet.
 - Pfeil 7: Keine der vier Anforderungen braucht die Events. Sie enthalten
-  Personendaten; aufgenommen werden sie erst mit festgelegtem Zweck.
+  Personendaten und werden deshalb erst aufgenommen, wenn ein Zweck festgelegt
+  ist.
 
 Batch genügt überall auf der Plattform. Streaming würde ein Team von zwei
 Personen binden, ohne dass eine Anforderung es verlangt.
 
 #### 3. Anforderung ausserhalb der Plattform
 
-Anforderung 3, der verfügbare Lagerbestand im Webshop. Das ist ein operativer
-Zugriff: einzelne Werte, sofort, sehr oft. Er gehört an das Quellsystem. Die
-Plattform erhält den Bestand als Monatsdatei, also bis zu einem Monat alt;
-selbst mit nächtlichem Batch wäre er einen Tag alt.
+Anforderung 3, der verfügbare Lagerbestand im Webshop, gehört nicht auf die
+Plattform. Das ist ein operativer Zugriff: einzelne Werte, sofort und sehr oft.
+Er gehört an das Quellsystem. Die Plattform erhält den Bestand als Monatsdatei,
+also bis zu einem Monat alt; selbst mit einem nächtlichen Batch wäre er einen
+Tag alt.
 
 #### 4. Baustein für den Assistenten
 
-- Vector Index: Abschnitte der Dokumente mit Embeddings, eine Ableitung, kein
-  Original.
-- Aktualisierung: bei jeder Änderung eines Dokuments neu erzeugen, dazu ein
-  regelmässiger Vollabgleich. Gültigkeitsdatum je Garantiebedingung als
-  Metadatum; alte Fassungen entfernen. Ohne Regel beantwortet der Assistent
-  Fragen mit veralteten Bedingungen.
-- Zugriffsrechte: Freigabestufe je Dokument als Metadatum im Index, ausgewertet
-  beim Abruf nach der Rolle der fragenden Person. Interne Unterlagen wie
-  Einkaufskonditionen erreichen den Kundendienst so nicht. Frage, verwendete
-  Abschnitte und Modellversion protokollieren. Keine Kundendaten in den Index.
+- Der Vector Index enthält Abschnitte der Dokumente mit ihren Embeddings. Er ist
+  eine Ableitung, kein Original.
+- Aktualisiert wird er bei jeder Änderung eines Dokuments, dazu kommt ein
+  regelmässiger Vollabgleich. Jede Garantiebedingung trägt ihr Gültigkeitsdatum
+  als Metadatum, alte Fassungen werden entfernt. Ohne diese Regel beantwortet
+  der Assistent Fragen mit veralteten Bedingungen.
+- Für die Zugriffsrechte trägt jedes Dokument seine Freigabestufe als Metadatum
+  im Index. Beim Abruf wird sie gegen die Rolle der fragenden Person geprüft,
+  sodass interne Unterlagen wie Einkaufskonditionen den Kundendienst nicht
+  erreichen. Frage, verwendete Abschnitte und Modellversion werden
+  protokolliert. Kundendaten gehören nicht in den Index.
 
 #### 5. Prüfung an den mentalen Modellen
 
 - Ressource und Skalierung: 358.9 MB entpackt für das ganze Jahr passen in das
   Memory einer Maschine. Scale-up genügt; ein Cluster wäre Betriebsaufwand für
   zwei Personen ohne Nutzen.
-- Latenz: nur bei Anforderung 3 (am Quellsystem) und beim Assistenten (Antwort
-  in Sekunden). Throughput zählt bei den nächtlichen Ladeläufen.
+- Latenz zählt nur bei Anforderung 3, am Quellsystem, und beim Assistenten, der
+  in Sekunden antworten soll. Throughput zählt bei den nächtlichen Ladeläufen.
 - Partitionierung: Die grösste Tabelle nach Zeilen ist der Lagerbestand mit
-  1'782'501 Zeilen. Nach Monat partitionieren: zwölf Teile mit 129'818 bis
-  154'783 Zeilen, kein Skew. Nicht nach Lager (6.2 % bis 13.4 % je Lager), nicht
-  nach Tag (viele kleine Dateien). Nach Bytes am grössten sind die Web-Events:
-  73 Micro-Batches mit 225.0 MB entpackt. Auch sie nach Monat.
+  1'782'501 Zeilen. Nach Monat partitioniert ergibt er zwölf Teile mit 129'818
+  bis 154'783 Zeilen, ohne Skew. Nach Lager wären die Teile ungleich (6.2 % bis
+  13.4 % je Lager), nach Tag entstünden viele kleine Dateien. Nach Bytes am
+  grössten sind die Web-Events mit 73 Micro-Batches und 225.0 MB entpackt. Auch
+  sie werden nach Monat partitioniert.
 
 #### Randbedingungen im Entwurf
 
-- DSG: Region Schweiz; Personendaten nur, wo eine Anforderung sie braucht;
-  Kundenliste in Gold mit eingeschränktem Zugriff; Löschbegehren über das Table
-  Format in Silver.
+- DSG: Region Schweiz; Personendaten nur dort, wo eine Anforderung sie braucht;
+  die Kundenliste in Gold mit eingeschränktem Zugriff; Löschbegehren über das
+  Table Format in Silver.
 - Zwei Personen: Managed Services, Batch statt Streaming, wenige Werkzeuge. Data
-  Mesh passt nicht; übernommen wird der Data Contract mit den Lieferanten der
-  Quellen.
-- Ablösung des Altsystems: Silver entkoppelt. Kommt das neue System, ändert sich
-  nur die Verarbeitung von Bronze nach Silver; Gold und Berichte bleiben.
+  Mesh passt nicht; übernommen wird aber der Data Contract mit den Lieferanten
+  der Quellen.
+- Ablösung des Altsystems: Silver entkoppelt die Berichte von den Quellen. Kommt
+  das neue System, ändert sich nur die Verarbeitung von Bronze nach Silver; Gold
+  und Berichte bleiben.
 
 #### Varianten und ihre Folgen
 
@@ -159,8 +166,8 @@ selbst mit nächtlichem Batch wäre er einen Tag alt.
   Team braucht Zugriff auf das Log der CRM-Datenbank und betreibt eine weitere
   Strecke. Für eine wöchentliche Selektion genügt der Vollabzug.
 - Gold als Tabellen im Warehouse statt als Parquet mit Table Format: bequem für
-  Berichte, aber eine Bindung auf der Datenebene an den Anbieter. Mit offenem
-  Table Format bleibt sie klein.
+  Berichte, aber eine Bindung an den Anbieter auf der Ebene der Daten. Mit einem
+  offenen Table Format bleibt sie klein.
 - Web-Events gar nicht aufnehmen statt in Bronze wie geliefert: keine
   Personendaten ohne Zweck, dafür fehlt die Historie, wenn später ein Zweck
   festgelegt wird. Beide Wege sind vertretbar, wenn die Entscheidung
@@ -183,7 +190,7 @@ selbst mit nächtlichem Batch wäre er einen Tag alt.
 ### Typische Denkfehler
 
 - Den Lagerbestand für den Webshop über die Plattform führen.
-- Den Vector Index ohne Aktualisierungsregel und ohne Rechte zeichnen.
+- Den Vector Index ohne Regel für die Aktualisierung und ohne Rechte zeichnen.
 - «Wir skalieren horizontal» ohne Begründung. Bei 358.9 MB und zwei Personen ist
   eine grössere Maschine die erste Antwort.
 - Pfeile ohne Aktualität. Erst die nötige Aktualität begründet Batch,

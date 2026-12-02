@@ -1,21 +1,20 @@
 # Löschbegehren umsetzen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Fall mit Entscheidung, Reihenfolge | 15 Minuten (10 zu zweit, 5 Auswertung) | zu zweit |
+Zu zweit, 10 Minuten, danach 5 Minuten im Plenum.
 
 ## Ausgangslage
 
 Kunde K099502 verlangt, dass seine Personendaten gelöscht werden. Die
-Datenschutzberaterin fragt das Datenteam, wo seine Daten überall liegen und wie
-die Löschung technisch abläuft. Aufbewahrungspflichten für Buchungsbelege
-bleiben in dieser Aufgabe ausgeklammert.
+Datenschutzberaterin will vom Datenteam wissen, wo seine Daten überall liegen,
+wie die Löschung technisch abläuft und ab wann sie dem Kunden die Löschung
+bestätigen kann. Aufbewahrungspflichten für Buchungsbelege lassen Sie in dieser
+Aufgabe beiseite.
 
-## Material
+## Unterlagen
 
 ### Fundstellen in Bronze
 
-Bronze enthält die Dateien wie geliefert.
+Bronze enthält die Dateien so, wie sie geliefert wurden.
 
 | Quelle | Dateien | Zeilen des Kunden | Zeilen gesamt | Grösse KB |
 |---|---:|---:|---:|---:|
@@ -26,9 +25,8 @@ Bronze enthält die Dateien wie geliefert.
 | Web-Events, Micro-Batches, gzip | 5 | 67 | 62'909 | 2'724 |
 | Total | 17 | 82 | 336'023 | 9'995 |
 
-Zeilen gesamt und Grösse gelten für die Dateien, in denen der Kunde vorkommt.
-1 KB = 1'000 Byte. Objekte im Object Storage werden immer als Ganzes
-geschrieben.
+Zeilen gesamt und Grösse gelten für die Dateien, in denen der Kunde vorkommt. 1
+KB = 1'000 Byte. Objekte im Object Storage werden immer als Ganzes geschrieben.
 
 ### Variante A
 
@@ -39,32 +37,28 @@ Storage ist die Versionierung eingeschaltet.
 ### Variante B
 
 Silver wird als Tabelle in einem Table Format geführt, mit Parquet-Dateien und
-Transaction Log. Die Löschung läuft dort als Befehl `DELETE` auf der Tabelle.
-Bronze wird gesondert behandelt.
+Transaction Log. Gelöscht wird dort mit einem `DELETE` auf der Tabelle. Bronze
+behandelt das Team getrennt davon (Frage 3).
 
 ## Aufgabe
 
-1. Variante A: Was sieht eine Query, die läuft, während das Skript arbeitet? Was
-   bleibt nach dem Skript im Object Storage zurück?
-2. Variante B: Bringen Sie die Schritte in eine sinnvolle Reihenfolge. Ein
-   Schritt ist technisch nicht möglich. Streichen Sie ihn und begründen Sie.
+1. Variante A hat zwei Probleme. Was sieht eine Query, die läuft, während das
+   Skript arbeitet? Und was bleibt nach dem Skript im Object Storage zurück?
+2. Bringen Sie die Schritte von Variante B für Silver in eine sinnvolle
+   Reihenfolge. Ein Schritt ist technisch nicht möglich. Streichen Sie ihn und
+   begründen Sie, warum.
    - (a) alte Dateien nach Ablauf der Aufbewahrungsfrist physisch entfernen
      (`VACUUM`)
-   - (b) die betroffenen Parquet-Dateien bestimmen, über Log und Statistiken
-   - (c) die Zeile des Kunden in der Parquet-Datei an Ort und Stelle
+   - (b) die betroffenen Parquet-Dateien über Log und Statistiken bestimmen
+   - (c) die Zeilen des Kunden in der Parquet-Datei an Ort und Stelle
      überschreiben
    - (d) die betroffenen Dateien ohne die Zeilen des Kunden neu schreiben
    - (e) im Transaction Log eine neue Version eintragen, die auf die neuen
      Dateien zeigt
-   - (f) die Löschung in Bronze, in Gold und in Backups nachziehen und
-     protokollieren
+   - (f) der Datenschutzberaterin bestätigen, dass die Daten in Silver gelöscht
+     sind
 3. Das Datenteam hat als Prinzip beschlossen: «Gelieferte Dateien werden nie
-   verändert.» Wie lösen Sie den Widerspruch zum Löschbegehren?
-
-## Ergebnis
-
-Zwei bis drei Sätze zu Variante A, die geordnete Schrittfolge mit dem
-gestrichenen Schritt, ein Vorschlag zum Widerspruch.
+   verändert.» Wie lösen Sie den Widerspruch zum Löschbegehren in Bronze?
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag03_computing_cloud/uebung-3_loeschbegehren.md](../Lösungen/tag03_computing_cloud/uebung-3_loeschbegehren.md)

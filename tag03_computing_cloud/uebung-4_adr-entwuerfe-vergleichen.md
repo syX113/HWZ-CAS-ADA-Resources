@@ -1,31 +1,17 @@
 # ADR-Entwürfe vergleichen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vergleich zweier Lösungen | 10 Minuten | in den Gruppen der Skizze |
+Zu dritt, in denselben Gruppen wie bei der Skizze, 10 Minuten.
 
 ## Ausgangslage
 
 Für die Zone Silver muss das Format festgelegt werden. Zwei Teammitglieder haben
 je einen Entwurf für den Architecture Decision Record (ADR) geschrieben. Die
-Leiterin Datenplattform will einen davon übernehmen und fragt Ihre Gruppe nach
-einer Empfehlung.
+Leiterin Datenplattform will einen davon übernehmen und bittet Ihre Gruppe um
+eine Empfehlung.
 
-## Material
+## Unterlagen
 
 ### Entwurf A
-
-```text
-ADR 012: Format der Zone Silver
-
-Kontext       Wir brauchen ein modernes Format.
-Optionen      Parquet mit Iceberg.
-Entscheidung  Parquet mit Iceberg. Parquet ist splittbar, deshalb können
-              wir die Ladeläufe auf 20 Rechner verteilen.
-Konsequenzen  keine
-```
-
-### Entwurf B
 
 ```text
 ADR 012: Format der Zone Silver
@@ -45,20 +31,26 @@ Konsequenzen  Queries lesen nur die benötigten Spalten und überspringen
               löschen.
 ```
 
+### Entwurf B
+
+```text
+ADR 012: Format der Zone Silver
+
+Kontext       Wir brauchen ein modernes Format.
+Optionen      Parquet mit Iceberg.
+Entscheidung  Parquet mit Iceberg. Parquet ist splittbar, deshalb können
+              wir die Ladeläufe auf 20 Rechner verteilen.
+Konsequenzen  keine
+```
+
 ## Aufgabe
 
 1. Welcher Entwurf ist für eine Nachfolgerin in zwei Jahren nützlicher?
    Begründen Sie mit den vier Teilen eines ADR.
-2. Entwurf B widerspricht sich selbst. Wo?
-3. Prüfen Sie die Begründung in Entwurf A an den mentalen Modellen. Alle
-   Lieferungen 2025 zusammen sind entpackt 358.9 MB gross.
-4. Schreiben Sie Entscheidung und Konsequenzen für Entwurf B neu, in
-   Stichworten.
-
-## Ergebnis
-
-Empfehlung mit Begründung, der Widerspruch in einem Satz, ein Satz zu Entwurf A,
-neue Entscheidung und Konsequenzen.
+2. Entwurf A widerspricht sich selbst. Wo?
+3. Prüfen Sie die Begründung in Entwurf B an den mentalen Modellen aus Teil 1.
+   Alle Lieferungen 2025 zusammen sind entpackt 358.9 MB gross.
+4. Schreiben Sie Entscheidung und Konsequenzen von Entwurf A in Stichworten neu.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag03_computing_cloud/uebung-4_adr-entwuerfe-vergleichen.md](../Lösungen/tag03_computing_cloud/uebung-4_adr-entwuerfe-vergleichen.md)

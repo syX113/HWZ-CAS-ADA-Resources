@@ -6,8 +6,11 @@ Repositorys:
 
     uv run python "Lösungen/tag03_computing_cloud/check_figures.py"
 
-Die Parquet-Datei für «Leseweg vorhersagen» entsteht in einem temporären
-Ordner und wird am Ende wieder gelöscht.
+Die Parquet-Dateien für «Lagerbestand sortieren» entstehen in einem
+temporären Ordner und werden am Ende wieder gelöscht. Die Dauern im
+Laufprotokoll von «Monatsbericht beschleunigen» sind keine Messung, sondern
+folgen aus 0.05 s Wartezeit je Zugriff und 100 MB/s Übertragung; geprüft
+wird, dass Zugriffe, Mengen und Dauern zueinander passen.
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ import math
 import sys
 import tempfile
 import time
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -46,6 +49,8 @@ from tools.data import (  # noqa: E402
 
 KB = 1_000
 MB = 1_000_000
+WAIT = 0.05          # Sekunden Wartezeit je Zugriff über das Network
+BANDWIDTH = 100      # MB je Sekunde
 SNAPSHOTS = ["2025-03-15", "2025-07-15", "2025-11-15"]
 CUSTOMER = "K099502"
 
@@ -60,20 +65,6 @@ def unpacked_size(path: Path) -> int:
         with gzip.open(path, "rb") as file:
             return len(file.read())
     return path.stat().st_size
-
-
-def read_lines(path: Path) -> list[str]:
-    """Zeilen einer Datei, gepackt oder ungepackt."""
-    if path.suffix == ".gz":
-        with gzip.open(path, "rt", encoding="utf-8") as file:
-            return file.read().splitlines()
-    return path.read_text(encoding="utf-8").splitlines()
-
-
-def data_rows(path: Path) -> int:
-    """Datenzeilen einer Datei: CSV ohne Kopfzeile, JSON Lines alle."""
-    lines = [line for line in read_lines(path) if line.strip()]
-    return len(lines) - 1 if ".csv" in path.name else len(lines)
 
 
 def pct(part: float, whole: float) -> float:
@@ -96,19 +87,26 @@ comma = not_cancelled["einzelpreis"].str.contains(",", regex=False)
 revenue_without_comma = round(not_cancelled.loc[~comma, "amount"].sum(), 2)
 
 # ---------------------------------------------------------------------------
-section("Cluster-Vorschlag prüfen")
+section("Monatsbericht beschleunigen")
 # ---------------------------------------------------------------------------
 order_files = sorted(paths.SHOP_ORDERS.glob("*.csv"))
 line_files = sorted(paths.SHOP_ORDER_LINES.glob("*.csv"))
 shop_bytes = sum(f.stat().st_size for f in order_files + line_files)
 check("Tagesdateien Bestellung und Position", len(order_files) + len(line_files), 730)
 check("Tagesdateien zusammen, MB", round(shop_bytes / MB, 1), 6.4)
+months = {f.name.split("_", 1)[1][:7] for f in order_files + line_files}
+check("Monatsdateien statt Tagesdateien", 2 * len(months), 24)
 
 legacy_path = paths.LEGACY / "rechnungszeile.csv.gz"
+start = time.perf_counter()
 legacy = read_legacy_invoices()
-check("Altsystem gepackt, MB", round(legacy_path.stat().st_size / MB, 1), 7.2)
-check("Altsystem entpackt, MB", round(unpacked_size(legacy_path) / MB, 1), 45.0)
+legacy_read = time.perf_counter() - start
+legacy_packed = legacy_path.stat().st_size
+legacy_unpacked = unpacked_size(legacy_path)
+check("Altsystem gepackt, MB", round(legacy_packed / MB, 1), 7.2)
+check("Altsystem entpackt, MB", round(legacy_unpacked / MB, 1), 45.0)
 check("Rechnungszeilen Altsystem", len(legacy), 516_384)
+check("Export lesen und entpacken, unter 2 s", legacy_read < 2.0, True)
 
 shares = legacy["Country"].value_counts(normalize=True) * 100
 check("Länderangaben im Altsystem", legacy["Country"].nunique(), 38)
@@ -120,28 +118,21 @@ rest = 100 - shares[["United Kingdom", "Germany", "France", "EIRE"]].sum()
 check("übrige 34 Länderangaben, %", round(rest, 1), 3.8)
 check("Gewinn bei Aufteilung nach Ländern höchstens", round(100 / shares["United Kingdom"], 1), 1.1)
 
-rates = read_exchange_rates()["rates"]
-rates_2025 = sorted(d for d in rates if d.startswith("2025"))
-check("Kurse für 2025", len(rates_2025), 255)
-
 start = time.perf_counter()
 legacy_amount = to_number(legacy["Quantity"]) * to_number(legacy["Price"])
-legacy_month = legacy["InvoiceDate"].str[:7]
-legacy_amount.groupby(legacy_month).sum()
+legacy_amount.groupby(legacy["InvoiceDate"].str[:7]).sum()
 not_cancelled.groupby(not_cancelled["bestelldatum"].str[:7])["amount"].sum()
-elapsed = time.perf_counter() - start
-check("Rechnen allein unter 1 s", elapsed < 1.0, True)
+check("Monatswerte berechnen, unter 1 s", time.perf_counter() - start < 1.0, True)
 
-accesses = 730 + 365 + 1
-check("Zugriffe heute", accesses, 1_096)
-check("Warten heute, s", round(accesses * 0.05, 1), 54.8)
-check("Datenmenge Shop und Altsystem, MB",
-      round((shop_bytes + legacy_path.stat().st_size) / MB, 1), 13.6)
-check("Übertragung bei 100 MB/s, s",
-      round((shop_bytes + legacy_path.stat().st_size) / MB / 100, 2), 0.14)
-check("Zugriffe mit Monatsdateien", 24 + 1 + 1, 26)
-check("Warten mit Monatsdateien, s", round(26 * 0.05, 1), 1.3)
-check("Runden bei 20 gleichzeitigen Zugriffen", math.ceil(730 / 20), 37)
+daily_files = round(730 * WAIT + shop_bytes / MB / BANDWIDTH)
+rate_calls = round(365 * WAIT)
+check("Protokoll: Tagesdateien lesen, s", daily_files, 37)
+check("Protokoll: Kurse abfragen, s", rate_calls, 18)
+check("Protokoll: Zugriffe total", 730 + 365 + 1, 1_096)
+check("Tagesdateien und Kurse zusammen, s", daily_files + rate_calls, 55)
+check("Protokoll: Total rund, s", daily_files + rate_calls + 1 + 1, 57)
+check("Daten des Berichts entpackt, MB", round((shop_bytes + legacy_unpacked) / MB), 51)
+check("20 Dateien gleichzeitig, s", round(math.ceil(730 / 20) * WAIT), 2)
 
 # ---------------------------------------------------------------------------
 section("Beschlüsse einordnen")
@@ -152,7 +143,7 @@ check("Zeilen Lagerbestand", len(stock), 1_782_501)
 check("Artikel im Lagerbestand", stock["artikel_id"].nunique(), 4_993)
 check("Lager", stock["lager_id"].nunique(), 10)
 check("Lager je Artikel höchstens", stock.groupby("artikel_id")["lager_id"].nunique().max(), 1)
-check("Lagertage", stock["datum"].nunique(), 357)
+check("Tage mit Bestand", stock["datum"].nunique(), 357)
 rows_per_month = stock["month"].value_counts()
 check("Zeilen im Februar", rows_per_month["2025-02"], 129_818)
 check("Zeilen je Monat, kleinster Wert", rows_per_month.min(), 129_818)
@@ -163,7 +154,6 @@ check("kleinster Lageranteil, %", round(warehouse_share.min(), 1), 6.2)
 check("Lager mit grösstem Anteil", warehouse_share.idxmax(), "L01")
 check("grösster Lageranteil, %", round(warehouse_share.max(), 1), 13.4)
 check("L01 gut doppelt so gross wie L10", warehouse_share.max() / warehouse_share.min() > 2, True)
-check("Tagesdateien bei Ablage je Tag", stock["datum"].nunique(), 357)
 check("Zeilen je Tag", int(stock.groupby("datum").size().unique()[0]), 4_993)
 
 check("Umsatz mit Stornos, CHF", revenue_all, 5_039_685.59)
@@ -177,48 +167,51 @@ section("Dashboard vorberechnen")
 orders_nc = orders[orders["status"].ne("storniert")].copy()
 orders_nc["month"] = orders_nc["bestelldatum"].str[:7]
 not_cancelled = not_cancelled.assign(month=not_cancelled["bestelldatum"].str[:7])
+order_value = not_cancelled.groupby(["month", "bestell_id"])["amount"].sum()
 monthly = pd.DataFrame({
     "revenue": not_cancelled.groupby("month")["amount"].sum().round(2),
     "orders": orders_nc.groupby("month").size(),
+    "largest": order_value.groupby(level="month").max().round(2),
     "customers": orders_nc.groupby("month")["kunde_id"].nunique(),
 })
 monthly["avg_order"] = (monthly["revenue"] / monthly["orders"]).round(2)
-expected_monthly = {
-    "2025-01": (238_499.51, 2_822, 2_773, 84.51),
-    "2025-02": (223_031.47, 2_586, 2_549, 86.25),
-    "2025-03": (277_673.41, 3_158, 3_102, 87.93),
-    "2025-04": (267_887.86, 3_215, 3_144, 83.32),
-    "2025-05": (289_718.90, 3_390, 3_309, 85.46),
-    "2025-06": (308_897.70, 3_633, 3_522, 85.03),
-    "2025-07": (356_169.55, 4_035, 3_921, 88.27),
-    "2025-08": (372_726.39, 4_197, 4_074, 88.81),
-    "2025-09": (411_079.66, 4_565, 4_431, 90.05),
-    "2025-10": (464_444.43, 5_119, 4_926, 90.73),
-    "2025-11": (489_942.67, 5_819, 5_505, 84.20),
-    "2025-12": (599_351.83, 6_914, 6_398, 86.69),
+expected_monthly = {  # Umsatz, Bestellungen, Ø Bestellwert, grösste Bestellung, Kunden
+    "2025-01": (238_499.51, 2_822, 84.51, 1_001.00, 2_773),
+    "2025-02": (223_031.47, 2_586, 86.25, 1_094.00, 2_549),
+    "2025-03": (277_673.41, 3_158, 87.93, 1_275.33, 3_102),
+    "2025-04": (267_887.86, 3_215, 83.32, 955.00, 3_144),
+    "2025-05": (289_718.90, 3_390, 85.46, 973.46, 3_309),
+    "2025-06": (308_897.70, 3_633, 85.03, 1_115.74, 3_522),
+    "2025-07": (356_169.55, 4_035, 88.27, 1_228.99, 3_921),
+    "2025-08": (372_726.39, 4_197, 88.81, 1_004.49, 4_074),
+    "2025-09": (411_079.66, 4_565, 90.05, 1_283.49, 4_431),
+    "2025-10": (464_444.43, 5_119, 90.73, 1_341.49, 4_926),
+    "2025-11": (489_942.67, 5_819, 84.20, 1_054.98, 5_505),
+    "2025-12": (599_351.83, 6_914, 86.69, 1_347.29, 6_398),
 }
-for month, (rev, n_orders, n_customers, avg) in expected_monthly.items():
+for month, (rev, n_orders, avg, largest, n_customers) in expected_monthly.items():
     row = monthly.loc[month]
     check(f"{month} Umsatz", round(row["revenue"], 2), rev)
     check(f"{month} Bestellungen", int(row["orders"]), n_orders)
-    check(f"{month} verschiedene Kunden", int(row["customers"]), n_customers)
     check(f"{month} Ø Bestellwert", round(row["avg_order"], 2), avg)
+    check(f"{month} grösste Bestellung", round(row["largest"], 2), largest)
+    check(f"{month} verschiedene Kunden", int(row["customers"]), n_customers)
 
 check("Jahreszeile Umsatz", round(monthly["revenue"].sum(), 2), 4_299_423.38)
 check("Jahreszeile Bestellungen", int(monthly["orders"].sum()), 49_453)
-check("Jahreszeile Kunden (Summe der Monate)", int(monthly["customers"].sum()), 47_654)
 check("Jahreszeile Ø Bestellwert (Mittel der Monate)", round(monthly["avg_order"].mean(), 2), 86.77)
+check("Jahreszeile grösste Bestellung (grösster Monatswert)", round(monthly["largest"].max(), 2), 1_347.29)
+check("Jahreszeile Kunden (Summe der Monate)", int(monthly["customers"].sum()), 47_654)
+check("grösste Bestellung des Jahres", round(order_value.max(), 2), 1_347.29)
+check("grösste Bestellung im Dezember", monthly["largest"].idxmax(), "2025-12")
 customers_year = orders_nc["kunde_id"].nunique()
 check("verschiedene Kunden im Jahr", customers_year, 38_847)
 check("Mehrfachzählungen", int(monthly["customers"].sum()) - customers_year, 8_807)
-check("Mehrfachzählungen, %", pct(int(monthly["customers"].sum()) - customers_year, customers_year), 22.7)
+check("Mehrfachzählungen, % des richtigen Werts",
+      pct(int(monthly["customers"].sum()) - customers_year, customers_year), 22.7)
 check("Ø Bestellwert im Jahr", round(revenue / len(orders_nc), 2), 86.94)
 check("Dezember mehr als doppelt so viele Bestellungen wie Januar",
       monthly.loc["2025-12", "orders"] > 2 * monthly.loc["2025-01", "orders"], True)
-check("Rechenzeit je Aufruf, s", 45 * 21 * 30, 28_350)
-check("Rechenzeit je Aufruf, h", round(45 * 21 * 30 / 3600, 1), 7.9)
-check("Rechenzeit Vorberechnung, s", 30 * 30, 900)
-check("Faktor", round(28_350 / 900, 1), 31.5)
 
 # ---------------------------------------------------------------------------
 section("Vorfälle zuordnen")
@@ -283,94 +276,110 @@ check("Fundstellen: Grösse, KB", round(sum(e[4] for e in footprint) / KB), 9_99
 check("Fundstellen: Grösse, MB", round(sum(e[4] for e in footprint) / MB), 10)
 
 # ---------------------------------------------------------------------------
-section("Leseweg vorhersagen")
+section("Lagerbestand sortieren")
 # ---------------------------------------------------------------------------
 stock_files = sorted(paths.STOCK.glob("bestand_*.csv.gz"))
 schema = pa.schema([("datum", pa.date32()), ("artikel_id", pa.string()),
                     ("lager_id", pa.string()), ("bestand", pa.int32())])
 convert = pacsv.ConvertOptions(column_types={field.name: field.type for field in schema})
 parse = pacsv.ParseOptions(delimiter=";")
+columns = ["datum", "artikel_id", "lager_id", "bestand"]
 
 check("CSV nach Datum und Artikel sortiert",
       stock[["datum", "artikel_id"]].equals(
           stock[["datum", "artikel_id"]].sort_values(["datum", "artikel_id"]).reset_index(drop=True)),
       True)
+check("Zeilen je Artikel", int(stock.groupby("artikel_id").size().unique()[0]), 357)
+dates_per_month = stock.groupby("month")["datum"].nunique()
+check("Daten je Row Group, kleinster Wert", dates_per_month.min(), 26)
+check("Daten je Row Group, grösster Wert", dates_per_month.max(), 31)
+
+
+def column_sizes(meta) -> dict[str, int]:
+    """Byte je Spalte über alle Row Groups."""
+    sizes = dict.fromkeys(columns, 0)
+    for rg in range(meta.num_row_groups):
+        group = meta.row_group(rg)
+        for i in range(group.num_columns):
+            sizes[group.column(i).path_in_schema] += group.column(i).total_compressed_size
+    return sizes
+
+
+def row_groups_with(meta, column: str, value) -> int:
+    """Row Groups, deren Bereich in der Spalte den Wert enthalten kann."""
+    hits = 0
+    for rg in range(meta.num_row_groups):
+        group = meta.row_group(rg)
+        stats = {group.column(i).path_in_schema: group.column(i).statistics for i in range(4)}
+        if stats[column].min <= value <= stats[column].max:
+            hits += 1
+    return hits
+
 
 with tempfile.TemporaryDirectory() as tmp:
-    parquet_path = Path(tmp) / "bestand_2025.parquet"
-    writer = pq.ParquetWriter(parquet_path, schema)  # Snappy, Statistiken
+    # Datei wie in der Aufgabe: eine Row Group je Monat, nach Datum und Artikel sortiert
+    by_date = Path(tmp) / "bestand_2025.parquet"
+    writer = pq.ParquetWriter(by_date, schema)  # Snappy, Statistiken
     for path in stock_files:
         writer.write_table(pacsv.read_csv(path, parse_options=parse, convert_options=convert).cast(schema))
     writer.close()
 
-    meta = pq.ParquetFile(parquet_path).metadata
-    file_size = parquet_path.stat().st_size
+    meta = pq.ParquetFile(by_date).metadata
+    file_size = by_date.stat().st_size
     check("Parquet-Datei, KB", round(file_size / KB), 5_280)
     check("Parquet-Zeilen", meta.num_rows, 1_782_501)
     check("Row Groups", meta.num_row_groups, 12)
-    check("Footer, KB", round(meta.serialized_size / KB, 1), 5.5)
 
-    columns = ["datum", "artikel_id", "lager_id", "bestand"]
-    chunk_bytes = {c: [] for c in columns}
-    expected_rg = [  # Zeilen, KB datum, artikel_id, lager_id, bestand
-        (154_783, 0.7, 274.6, 78.2, 97.7), (129_818, 0.6, 233.9, 65.6, 82.0),
-        (149_790, 0.7, 266.4, 75.7, 94.6), (144_797, 0.7, 258.3, 73.2, 91.5),
-        (154_783, 0.7, 274.6, 78.2, 97.7), (149_790, 0.7, 266.4, 75.7, 94.6),
-        (149_790, 0.7, 266.4, 75.7, 94.6), (154_783, 0.7, 274.6, 78.2, 97.7),
-        (144_797, 0.7, 258.3, 73.2, 109.6), (154_783, 0.7, 274.6, 78.2, 112.1),
-        (144_797, 0.7, 258.3, 73.2, 107.1), (149_790, 0.7, 266.4, 75.7, 113.3),
-    ]
+    expected_rows = [154_783, 129_818, 149_790, 144_797, 154_783, 149_790,
+                     149_790, 154_783, 144_797, 154_783, 144_797, 149_790]
     month_ends = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     for rg in range(meta.num_row_groups):
         group = meta.row_group(rg)
-        exp_rows, *exp_kb = expected_rg[rg]
-        check(f"RG {rg + 1} Zeilen", group.num_rows, exp_rows)
         stats = {group.column(i).path_in_schema: group.column(i).statistics for i in range(4)}
+        check(f"RG {rg + 1} Zeilen", group.num_rows, expected_rows[rg])
         check(f"RG {rg + 1} datum von bis", (stats["datum"].min, stats["datum"].max),
               (date(2025, rg + 1, 1), date(2025, rg + 1, month_ends[rg])))
         check(f"RG {rg + 1} artikel_id von bis", (stats["artikel_id"].min, stats["artikel_id"].max),
               ("A00005", "A29120"))
         check(f"RG {rg + 1} lager_id von bis", (stats["lager_id"].min, stats["lager_id"].max),
               ("L01", "L10"))
-        for i, column in enumerate(columns):
-            size = group.column(i).total_compressed_size
-            chunk_bytes[column].append(size)
-            check(f"RG {rg + 1} {column}, KB", round(size / KB, 1), exp_kb[i])
-    totals = {c: sum(v) for c, v in chunk_bytes.items()}
-    check("Total datum, KB", round(totals["datum"] / KB, 1), 8.6)
-    check("Total artikel_id, KB", round(totals["artikel_id"] / KB, 1), 3_172.8)
-    check("Total lager_id, KB", round(totals["lager_id"] / KB, 1), 900.5)
-    check("Total bestand, KB", round(totals["bestand"] / KB, 1), 1_192.5)
 
-    q1 = chunk_bytes["datum"][11] + chunk_bytes["lager_id"][11] + chunk_bytes["bestand"][11]
-    q2 = totals["datum"] + totals["artikel_id"] + totals["bestand"]
+    sizes = column_sizes(meta)
+    check("Spalte datum, KB", round(sizes["datum"] / KB, 1), 8.6)
+    check("Spalte artikel_id, KB", round(sizes["artikel_id"] / KB, 1), 3_172.8)
+    check("Spalte lager_id, KB", round(sizes["lager_id"] / KB, 1), 900.5)
+    check("Spalte bestand, KB", round(sizes["bestand"] / KB, 1), 1_192.5)
+
+    december = meta.row_group(11)
+    q1 = sum(december.column(i).total_compressed_size for i in range(4)
+             if december.column(i).path_in_schema in ("datum", "lager_id", "bestand"))
+    q2 = sizes["datum"] + sizes["artikel_id"] + sizes["bestand"]
+    check("Q1 Row Groups", row_groups_with(meta, "datum", date(2025, 12, 31)), 1)
+    check("Q2 Row Groups", row_groups_with(meta, "artikel_id", "A00005"), 12)
     check("Q1 liest, KB", round(q1 / KB), 190)
     check("Q1 Anteil, %", pct(q1, file_size), 3.6)
     check("Q2 liest, KB", round(q2 / KB), 4_374)
     check("Q2 Anteil, %", pct(q2, file_size), 82.8)
 
-    q1_table = pq.read_table(parquet_path, columns=["datum", "lager_id", "bestand"],
+    q1_table = pq.read_table(by_date, columns=["datum", "lager_id", "bestand"],
                              filters=[("datum", "=", date(2025, 12, 31))]).to_pandas()
-    q1_result = q1_table.groupby("lager_id")["bestand"].sum()
-    check("Q1 Ergebniszeilen", len(q1_result), 10)
-    check("Q1 Bestand total", int(q1_result.sum()), 79_024)
-    q2_table = pq.read_table(parquet_path, columns=["datum", "artikel_id", "bestand"],
+    check("Q1 Ergebniszeilen", q1_table["lager_id"].nunique(), 10)
+    q2_table = pq.read_table(by_date, columns=["datum", "artikel_id", "bestand"],
                              filters=[("artikel_id", "=", "A00005")]).to_pandas()
     check("Q2 Ergebniszeilen", len(q2_table), 357)
 
-    dates_per_rg = stock.groupby("month")["datum"].nunique()
-    check("Daten je Row Group, kleinster Wert", dates_per_rg.min(), 26)
-    check("Daten je Row Group, grösster Wert", dates_per_rg.max(), 31)
-    check("Bit je Artikelnummer", math.ceil(math.log2(4_993)), 13)
-    check("Bit je Lagernummer", math.ceil(math.log2(10)), 4)
-    check("154'783 × 13 Bit, KB", round(154_783 * 13 / 8 / KB), 252)
-    check("154'783 × 4 Bit, KB", round(154_783 * 4 / 8 / KB), 77)
-
-december = paths.STOCK / "bestand_2025-12.csv.gz"
-check("CSV Dezember gepackt, KB", round(december.stat().st_size / KB), 652)
-check("CSV Dezember entpackt, KB", round(unpacked_size(december) / KB), 3_735)
-check("CSV Jahr gepackt, KB", round(sum(f.stat().st_size for f in stock_files) / KB), 7_691)
-check("CSV Jahr entpackt, KB", round(sum(unpacked_size(f) for f in stock_files) / KB), 44_299)
+    # Vorschläge A und B: dieselben Zeilen nach Artikel und Datum sortiert, zwölf Row Groups
+    by_article = Path(tmp) / "bestand_2025_artikel.parquet"
+    table = pq.read_table(by_date).sort_by([("artikel_id", "ascending"), ("datum", "ascending")])
+    pq.write_table(table, by_article, row_group_size=math.ceil(table.num_rows / 12))
+    meta_a = pq.ParquetFile(by_article).metadata
+    sizes_a = column_sizes(meta_a)
+    check("nach Artikel: Row Groups", meta_a.num_row_groups, 12)
+    check("nach Artikel: Q2 liest Row Groups", row_groups_with(meta_a, "artikel_id", "A00005"), 1)
+    check("nach Artikel: Q1 liest Row Groups", row_groups_with(meta_a, "datum", date(2025, 12, 31)), 12)
+    check("nach Artikel: Datei, KB", round(by_article.stat().st_size / KB), 772)
+    check("nach Artikel: Spalte artikel_id rund, KB", round(sizes_a["artikel_id"] / KB), 46)
+    check("nach Artikel: Spalte datum rund, KB", round(sizes_a["datum"] / KB, -1), 480)
 
 # ---------------------------------------------------------------------------
 section("Zonenplan prüfen")
@@ -380,8 +389,6 @@ check("leere Tagesdatei", empty, ["bestellung_2025-02-12.csv"])
 lines_0212 = pd.read_csv(paths.SHOP_ORDER_LINES / "bestellposition_2025-02-12.csv", sep=";", dtype=str)
 check("Positionen am 12.2.", len(lines_0212), 124)
 check("davon ohne Bestellung", int((~lines_0212["bestell_id"].isin(orders["bestell_id"])).sum()), 124)
-check("Positionen ohne Bestellung insgesamt",
-      int((~lines["bestell_id"].isin(orders["bestell_id"])).sum()), 141)
 check("Positionen mit Dezimalkomma", int(lines["einzelpreis"].str.contains(",", regex=False).sum()), 12)
 
 events = read_events(include_late=True)
@@ -399,22 +406,12 @@ check("Nummern ausserhalb des Nummernkreises", int(outside.sum()), 30)
 late = missing[~outside]
 check("übrige Bestellungen ohne Stammsatz", len(late), 1_465)
 check("diese vom 17.11. bis 31.12.", (late["day"].min(), late["day"].max()), ("2025-11-17", "2025-12-31"))
-check("verschiedene Kundennummern dieser Bestellungen", late["kunde_id"].nunique(), 1_134)
-
-all_days = [date(2025, 1, 1) + timedelta(days=i) for i in range(365)]
-no_rate = [d for d in all_days if d.isoformat() not in rates]
-weekend = [d for d in no_rate if d.weekday() >= 5]
-weekdays = [d.isoformat() for d in no_rate if d.weekday() < 5]
-check("Tage ohne Kurs", len(no_rate), 110)
-check("davon an Wochenenden", len(weekend), 104)
-check("übrige Tage ohne Kurs", weekdays,
-      ["2025-01-01", "2025-04-18", "2025-04-21", "2025-05-01", "2025-12-25", "2025-12-26"])
 
 check("Umsatzbericht ohne Kommazeilen, CHF", revenue_without_comma, 4_298_437.86)
 check("Differenz, CHF", round(revenue - revenue_without_comma, 2), 985.52)
 
 # ---------------------------------------------------------------------------
-section("Zielarchitektur skizzieren und ADR-Entwürfe")
+section("Zielarchitektur skizzieren und ADR-Entwürfe vergleichen")
 # ---------------------------------------------------------------------------
 check("Bestellungen", len(orders), 58_110)
 check("Bestellpositionen", len(lines), 84_310)
@@ -427,9 +424,10 @@ check("Artikel im PIM", len(read_articles()), 29_120)
 check("Preiseinträge", len(read_price_history()), 49_429)
 check("Retouren", len(returns), 8_581)
 check("Retouren nach dem Ladeschnitt", int((returns["retourdatum"] >= "2026-01-01").sum()), 224)
+rates_2025 = [d for d in read_exchange_rates()["rates"] if d.startswith("2025")]
+check("Kurse GBP/CHF 2025", len(rates_2025), 255)
 
-first = [f for f in event_files(include_late=False)]
-late_files = [f for f in event_files(include_late=True) if f not in first]
+first = list(event_files(include_late=False))
 first_events = events[~events["quelldatei"].str.startswith("nachlieferung")]
 check("Micro-Batches", len(first), 73)
 check("Events der Erstlieferung", len(first_events), 818_607)
