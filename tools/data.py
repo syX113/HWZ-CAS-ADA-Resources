@@ -106,12 +106,12 @@ def read_legacy_invoices() -> pd.DataFrame:
 
 
 def read_legacy_item_codes() -> pd.DataFrame:
-    """Artikelcodes des Altsystems. Kodierung Latin-1, nicht UTF-8."""
+    """Artikelcodes des Altsystems. Encoding Latin-1, nicht UTF-8."""
     return pd.read_csv(paths.LEGACY / "artikelcode.csv", sep=";", dtype=str, encoding="latin-1")
 
 
 def read_return_reasons() -> pd.DataFrame:
-    """Retourengründe. Kodierung Latin-1, nicht UTF-8."""
+    """Retourengründe. Encoding Latin-1, nicht UTF-8."""
     return pd.read_csv(paths.REFERENCE / "retourengrund.csv", sep=";", dtype=str, encoding="latin-1")
 
 
@@ -126,9 +126,9 @@ def read_warehouses() -> pd.DataFrame:
 
 
 def event_files(include_late: bool = True) -> list[Path]:
-    """Dateien des Ereignisstroms in Lieferreihenfolge.
+    """Dateien des Event Streams in Lieferreihenfolge.
 
-    Zuerst die 73 Mikro-Batches der Erstlieferung, danach die drei
+    Zuerst die 73 Micro-Batches der Erstlieferung, danach die drei
     Nachlieferungen, sofern include_late gesetzt ist.
     """
     files = sorted((paths.WEB / "erstlieferung").glob("events_*.jsonl*"))
@@ -138,13 +138,13 @@ def event_files(include_late: bool = True) -> list[Path]:
 
 
 def read_event_file(path: Path) -> list[dict]:
-    """Liest eine Datei des Ereignisstroms als Liste von Wörterbüchern."""
+    """Liest eine Datei des Event Streams als Liste von Dictionaries."""
     with _open_text(path) as file:
         return [json.loads(line) for line in file if line.strip()]
 
 
 def read_events(include_late: bool = True) -> pd.DataFrame:
-    """Ganzer Ereignisstrom als DataFrame, unsortiert und mit Dubletten.
+    """Ganzer Event Stream als DataFrame, unsortiert und mit Dubletten.
 
     Deduplizieren und der Ladeschnitt sind Teil der Übungen und geschehen
     hier nicht. Die Spalte quelldatei nennt die Herkunft jeder Zeile.

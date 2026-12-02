@@ -5,18 +5,27 @@ Analytics an der HWZ Hochschule für Wirtschaft Zürich. Alle Tage arbeiten mit
 demselben Fall und demselben Datenbestand: Kursstand 2025 eines Onlinehändlers
 für Bekleidung und Accessoires mit Sitz in Zürich, Geschäftsjahr 2025.
 
+```mermaid
+flowchart LR
+    D["daten/<br/>Geschäftsjahr 2025"] --> T34["Tag 3 und 4<br/>Papierübungen"]
+    D --> T56["Tag 5 und 6<br/>Python, lokal"]
+    D --> S["Snowflake Setup<br/>setup.sql"]
+    S --> T7["Tag 7<br/>SQL"]
+    T7 --> T8["Tag 8<br/>Datenplattform"]
+```
+
 ## Inhalt
 
 | Ordner | Inhalt | Format |
 |---|---|---|
-| [`tag03_computing_cloud/`](tag03_computing_cloud/) | Tag 3, Computing und Cloud Fundamentals | Markdown, Skizzenvorlagen |
-| [`tag04_architektur_governance/`](tag04_architektur_governance/) | Tag 4, Data Architecture und Governance | Markdown, Skizzenvorlagen |
+| [`tag03_computing_cloud/`](tag03_computing_cloud/) | Tag 3, Computing & Cloud Fundamentals | Markdown, Skizzenvorlagen |
+| [`tag04_architektur_governance/`](tag04_architektur_governance/) | Tag 4, Data Architecture & Governance | Markdown |
 | [`tag05_python/`](tag05_python/) | Tag 5, Python Basics für Analysten | Jupyter-Notebooks |
 | [`tag06_data_engineering/`](tag06_data_engineering/) | Tag 6, Data Engineering mit Python | Jupyter-Notebooks |
 | [`tag07_sql/`](tag07_sql/) | Tag 7, SQL Basics für Analysten | SQL (Snowflake) |
 | [`tag08_datenplattform/`](tag08_datenplattform/) | Tag 8, Building a Data Platform | SQL (Snowflake), Vorlagen |
-| [`Lösungen/`](Lösungen/) | Tipps und Lösungen zu allen Aufgaben, Kontrollwerte | Markdown, Notebooks, SQL |
-| [`daten/`](daten/) | Datenbestand Geschäftsjahr 2025 in Originalform, Beschreibung in [`daten/LIESMICH.md`](daten/LIESMICH.md) | CSV, JSON Lines |
+| [`Lösungen/`](Lösungen/) | Tipps und Lösungen zu allen Aufgaben, [Kontrollwerte](Lösungen/KONTROLLWERTE.md) | Markdown, Notebooks, SQL |
+| [`daten/`](daten/) | Datenbestand Geschäftsjahr 2025 in Originalform, beschrieben in [`daten/LIESMICH.md`](daten/LIESMICH.md) | CSV, JSON Lines |
 | [`tools/`](tools/) | Lesefunktionen und Selbstkontrolle für die Notebooks | Python |
 | [`Snowflake Setup/`](Snowflake%20Setup/) | Snowflake-Konto für Tag 7 und 8 einrichten, ein Skript | SQL |
 
@@ -26,24 +35,32 @@ und dem Einstieg.
 ## Arbeiten mit Lösungen
 
 Zu jeder Aufgabe gibt es unter `Lösungen/` eine Datei mit demselben Namen. Die
-Hilfen sind gestuft und aufklappbar: zuerst **Tipp 1** (Denkanstoss), dann
-**Tipp 2** (konkreter Hinweis), zuletzt die **Lösung** mit Begründung. Wer nur
-so weit aufklappt wie nötig, lernt am meisten.
+Hilfen sind gestuft und aufklappbar:
+
+1. **Tipp 1**: ein Denkanstoss
+2. **Tipp 2**: ein konkreter Hinweis
+3. **Lösung**: mit Begründung und typischen Denkfehlern
+
+> [!TIP]
+> Nur so weit aufklappen wie nötig. Wer erst nach dem eigenen Versuch
+> nachsieht, lernt am meisten.
 
 ## Einrichten für die Tage 5 und 6
 
-Voraussetzungen: [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/)
-und [Visual Studio Code](https://code.visualstudio.com/) mit den Erweiterungen
-Python und Jupyter.
+Voraussetzungen: [Git](https://git-scm.com/downloads),
+[uv](https://docs.astral.sh/uv/getting-started/installation/) und
+[Visual Studio Code](https://code.visualstudio.com/) mit den Extensions Python
+und Jupyter.
 
 ```bash
 git clone https://github.com/syX113/hzw-ada-data-setup.git
 cd hzw-ada-data-setup
-uv sync                 # legt .venv an und installiert pandas, DuckDB und weitere Pakete
+uv sync                 # legt das Virtual Environment .venv an und installiert pandas, DuckDB und weitere Packages
 ```
 
-Danach ein Notebook in VS Code öffnen und oben rechts als Kernel die Umgebung
-`.venv` wählen. Die Lesefunktionen stehen in jedem Notebook bereit:
+Danach ein Notebook in VS Code öffnen und oben rechts als Kernel das Virtual
+Environment `.venv` wählen. Die Lesefunktionen stehen in jedem Notebook
+bereit:
 
 ```python
 from tools.data import read_orders
@@ -51,22 +68,25 @@ orders = read_orders()
 len(orders)             # 58110
 ```
 
-Eigene Ergebnisse gehören in einen Ordner `ausgabe/`; er wird von Git
-ignoriert.
+Eigene Ergebnisse gehören in einen Ordner `ausgabe/`; Git ignoriert ihn.
 
 ## Tage 7 und 8: Snowflake
 
 Die SQL-Aufgaben laufen in Snowflake. Vor Tag 7 richtet jede Person ihr
-Trial-Konto mit einem Skript ein, das die Rohdaten aus diesem Repository lädt
-(Datenbanken SHOP, CRM, PIM, LAGER, RETOURE, ALTSYSTEM, WEB, REFERENZ) und
-Snowflake mit diesem Repository verbindet; im Snowsight lässt es sich danach als
-Workspace öffnen. Anleitung: [`Snowflake Setup/README.md`](Snowflake%20Setup/README.md).
-An Tag 8 arbeiten alle Teams auf einer gemeinsamen Instanz; die Zugangsdaten
+Trial-Konto mit einem Skript ein. Es lädt die Rohdaten aus diesem Repository
+in die Datenbanken `SHOP`, `CRM`, `PIM`, `LAGER`, `RETOURE`, `ALTSYSTEM`, `WEB`
+und `REFERENZ` und verbindet Snowflake mit dem Repository; in Snowsight lässt es
+sich danach als Workspace öffnen. Anleitung:
+[`Snowflake Setup/README.md`](Snowflake%20Setup/README.md).
+
+An Tag 8 arbeiten alle Teams auf einer gemeinsamen Instanz. Die Zugangsdaten
 dafür verteilt die Kursleitung.
 
 ## Datenbestand
 
-Der Bestand ist synthetisch und enthält keine echten Personendaten. Er enthält
-absichtlich Unregelmässigkeiten (leere Tagesdatei, Dubletten, fehlende
-Stammsätze, Zeitzonen), die Teil des Lehrstoffs sind. Aufbau, Konventionen
-und Herkunft: [`daten/LIESMICH.md`](daten/LIESMICH.md).
+Shop, CRM, PIM, Lager, Retouren und Web-Tracking sind synthetisch erzeugt, das
+Altsystem stammt aus einem öffentlichen Datensatz mit echten Transaktionen.
+Echte Personendaten enthält der Bestand nicht. Er enthält absichtlich
+Unregelmässigkeiten (leere Tagesdatei, Dubletten, fehlende Stammsätze,
+Zeitzonen), die Teil des Lehrstoffs sind. Aufbau, Konventionen und Herkunft:
+[`daten/LIESMICH.md`](daten/LIESMICH.md).

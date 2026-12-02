@@ -10,9 +10,9 @@
 --      speichern und nicht ins Repository übernehmen.
 --   2  «Run All».
 --   3  Jeder Person ihren Benutzernamen und das Startpasswort geben. Beim
---      ersten Anmelden setzt sie ein eigenes Passwort; je nach Kontoeinstellung
---      verlangt Snowflake zusätzlich eine Mehrfaktor-Anmeldung (App auf dem
---      Telefon). Deshalb hat jede Person ihren eigenen Benutzer.
+--      ersten Anmelden setzt sie ein eigenes Passwort. Ausser in einem
+--      Trial-Konto verlangt Snowflake seit 2026 zusätzlich Multi-Factor
+--      Authentication (MFA, App auf dem Telefon): ein Benutzer je Person.
 --
 -- Ein zweiter Lauf legt nur fehlende Benutzer an und lässt bestehende
 -- Passwörter unverändert. Die Kursbenutzer erhalten ACCOUNTADMIN: In einem

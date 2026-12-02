@@ -21,10 +21,10 @@ def check(label: str, actual, expected, tolerance: float = 0) -> bool:
     else:
         ok = actual == expected
     if ok:
-        print(f"✓ {label}: {actual}")
+        print(f"OK         {label}: {actual}")
     else:
         _failures.append(label)
-        print(f"✗ {label}: erhalten {actual}, erwartet {expected}")
+        print(f"Abweichung {label}: erhalten {actual}, erwartet {expected}")
     return ok
 
 

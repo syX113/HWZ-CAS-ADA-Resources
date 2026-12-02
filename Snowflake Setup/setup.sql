@@ -2,8 +2,8 @@
 -- CAS Applied Data Analytics · Snowflake einrichten
 -- =============================================================================
 -- Einmal je Snowflake-Konto, vor Tag 7.
--- Im Snowsight ein leeres SQL-Arbeitsblatt öffnen, diesen ganzen Text
--- einfügen und alles ausführen: «Run All» beim Ausführen-Pfeil oben rechts,
+-- In Snowsight ein leeres SQL Worksheet öffnen, diesen ganzen Text einfügen
+-- und alles ausführen: «Run All» im Menü neben dem Run-Button oben rechts,
 -- oder Ctrl+Shift+Enter (Mac: Cmd+Shift+Return).
 -- Rolle ACCOUNTADMIN; in einem neuen Trial-Konto ist sie voreingestellt.
 --
@@ -17,7 +17,7 @@
 --                       eine Datenbank je Quellsystem, Schema RAW, Daten 2025
 --   ARBEIT              leer, für eigene Tabellen ab Tag 7
 --
--- Die letzte Abfrage vergleicht 39 Kontrollwerte. Erwartet: in jeder Zeile ok.
+-- Die letzte Query vergleicht 39 Kontrollwerte. Erwartet: in jeder Zeile ok.
 -- =============================================================================
 
 USE ROLE ACCOUNTADMIN;
@@ -26,8 +26,11 @@ USE ROLE ACCOUNTADMIN;
 -- -----------------------------------------------------------------------------
 -- 1  Warehouse und Kostenbremse
 -- -----------------------------------------------------------------------------
--- Das Warehouse hält nach 60 Sekunden ohne Abfrage an. Die Kostenbremse
+-- Das Warehouse hält nach 60 Sekunden ohne Query an. Die Kostenbremse
 -- stoppt es, bevor das Guthaben des Trial-Kontos aufgebraucht ist.
+-- Seit Juni 2026 entstehen neue Warehouses in den meisten Regionen als Gen2
+-- (XSMALL 1.25 bis 1.35 Credits je Stunde statt 1) und mit eingeschalteter
+-- Query Acceleration. Diese wird separat abgerechnet und ist hier abgeschaltet.
 
 CREATE RESOURCE MONITOR IF NOT EXISTS CAS_WH_RM
   WITH CREDIT_QUOTA = 60
@@ -42,6 +45,7 @@ CREATE WAREHOUSE IF NOT EXISTS CAS_WH
   AUTO_SUSPEND = 60
   AUTO_RESUME = TRUE
   INITIALLY_SUSPENDED = TRUE
+  ENABLE_QUERY_ACCELERATION = FALSE
   COMMENT = 'CAS Applied Data Analytics, Tage 7 und 8';
 
 ALTER WAREHOUSE CAS_WH SET RESOURCE_MONITOR = CAS_WH_RM;
@@ -74,7 +78,7 @@ ALTER GIT REPOSITORY WERKSTATT.GIT.KURSREPOSITORY FETCH;
 
 
 -- -----------------------------------------------------------------------------
--- 3  Datenbanken, Dateiformate, Ablage
+-- 3  Datenbanken, File Formats, Stage
 -- -----------------------------------------------------------------------------
 
 CREATE DATABASE IF NOT EXISTS SHOP      COMMENT = 'Shop-Backend: Bestellungen und Positionen';
@@ -83,8 +87,8 @@ CREATE DATABASE IF NOT EXISTS PIM       COMMENT = 'Artikelstamm und Preishistori
 CREATE DATABASE IF NOT EXISTS LAGER     COMMENT = 'Tagesbestände des Kernsortiments';
 CREATE DATABASE IF NOT EXISTS RETOURE   COMMENT = 'Retourenportal';
 CREATE DATABASE IF NOT EXISTS ALTSYSTEM COMMENT = 'Übernommenes britisches Kassensystem';
-CREATE DATABASE IF NOT EXISTS WEB       COMMENT = 'Web-Tracking, Ereignisstrom';
-CREATE DATABASE IF NOT EXISTS REFERENZ  COMMENT = 'Codelisten und Schnittstellenantworten';
+CREATE DATABASE IF NOT EXISTS WEB       COMMENT = 'Web-Tracking, Event Stream';
+CREATE DATABASE IF NOT EXISTS REFERENZ  COMMENT = 'Codelisten und API-Antworten';
 CREATE DATABASE IF NOT EXISTS ARBEIT    COMMENT = 'Eigene Tabellen der Teilnehmenden';
 
 CREATE SCHEMA IF NOT EXISTS SHOP.RAW;
@@ -106,7 +110,7 @@ DROP SCHEMA IF EXISTS ALTSYSTEM.PUBLIC;
 DROP SCHEMA IF EXISTS WEB.PUBLIC;
 DROP SCHEMA IF EXISTS REFERENZ.PUBLIC;
 
--- Dateiformate: Semikolon, Kopfzeile, leeres Feld wird NULL.
+-- File Formats: Semikolon, Kopfzeile, leeres Feld wird NULL.
 CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.CSV_UTF8
   TYPE = CSV
   FIELD_DELIMITER = ';'
@@ -116,8 +120,8 @@ CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.CSV_UTF8
   ENCODING = 'UTF8'
   COMPRESSION = AUTO;
 
--- Zwei Dateien sind Latin-1 kodiert. Das Dateiformat löst das, nicht eine
--- Umwandlung der Datei.
+-- Zwei Dateien haben das Encoding Latin-1. Das File Format löst das, nicht
+-- eine Umwandlung der Datei.
 CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.CSV_LATIN1
   TYPE = CSV
   FIELD_DELIMITER = ';'
@@ -127,7 +131,7 @@ CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.CSV_LATIN1
   ENCODING = 'ISO88591'
   COMPRESSION = AUTO;
 
--- Ereignisstrom: ein JSON-Objekt je Zeile
+-- Event Stream: ein JSON-Objekt je Zeile
 CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.JSONL
   TYPE = JSON
   COMPRESSION = AUTO;
@@ -142,7 +146,7 @@ CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.JSON_OBJEKT
   TYPE = JSON
   STRIP_OUTER_ARRAY = FALSE;
 
--- Interne Ablage für die Lieferdateien
+-- Internal Stage für die Lieferdateien
 CREATE STAGE IF NOT EXISTS REFERENZ.RAW.ANLIEFERUNG
   DIRECTORY = (ENABLE = TRUE)
   COMMENT = 'Lieferdateien aus dem Ordner daten/ des Kursrepositorys';
@@ -151,7 +155,7 @@ CREATE STAGE IF NOT EXISTS REFERENZ.RAW.ANLIEFERUNG
 -- -----------------------------------------------------------------------------
 -- 4  Rohtabellen
 -- -----------------------------------------------------------------------------
--- Die Rohschicht bildet die Lieferung ab und verändert nichts an ihr.
+-- Der Raw Layer bildet die Lieferung ab und verändert nichts an ihr.
 -- quelldatei: Lieferdatei, aus der die Zeile stammt.
 
 CREATE OR REPLACE TABLE SHOP.RAW.BESTELLUNG (
@@ -179,7 +183,7 @@ CREATE OR REPLACE TABLE SHOP.RAW.BESTELLPOSITION (
 ) COMMENT = 'Shop-Backend, Bestellpositionen';
 
 -- Die Quellspalte alter heisst hier alter_jahre: ALTER ist ein reserviertes
--- Wort und müsste sonst in jeder Abfrage in Anführungszeichen stehen.
+-- Wort und müsste sonst in jeder Query in Anführungszeichen stehen.
 CREATE OR REPLACE TABLE CRM.RAW.KUNDE (
   quelldatei          VARCHAR(64)  NOT NULL COMMENT 'Vollabzug',
   kunde_id            VARCHAR(8),
@@ -258,13 +262,13 @@ CREATE OR REPLACE TABLE ALTSYSTEM.RAW.ARTIKELCODE (
   geladen_am      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
 ) COMMENT = 'Altsystem UK, Codeliste, Quelldatei Latin-1';
 
--- Der Ereignisstrom bleibt semistrukturiert; das Auflösen in Spalten ist
--- Aufgabe der Kernschicht. Zugriff: satz:event_id::VARCHAR
+-- Der Event Stream bleibt semistrukturiert; das Auflösen in Spalten ist
+-- Aufgabe des Core Layers. Zugriff: satz:event_id::VARCHAR
 CREATE OR REPLACE TABLE WEB.RAW.EVENT (
-  quelldatei      VARCHAR(64)   NOT NULL COMMENT 'Mikro-Batch oder Nachlieferung',
-  satz            VARIANT                COMMENT 'Ereignis, unverändert',
+  quelldatei      VARCHAR(64)   NOT NULL COMMENT 'Micro-Batch oder Nachlieferung',
+  satz            VARIANT                COMMENT 'Event, unverändert',
   geladen_am      TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
-) COMMENT = 'Web-Tracking, Zeitstempel UTC, mit Dubletten';
+) COMMENT = 'Web-Tracking, Timestamps in UTC, mit Dubletten';
 
 CREATE OR REPLACE TABLE REFERENZ.RAW.LAGER (
   lager_id        VARCHAR(4),
@@ -301,9 +305,9 @@ CREATE OR REPLACE TABLE REFERENZ.RAW.WECHSELKURS (
 
 
 -- -----------------------------------------------------------------------------
--- 5  Lieferdateien aus dem Repository in die Ablage kopieren
+-- 5  Lieferdateien aus dem Repository in die Stage kopieren
 -- -----------------------------------------------------------------------------
--- Ordnerweise, damit die Ordner aus daten/ in der Ablage gleich heissen.
+-- Ordnerweise, damit die Ordner aus daten/ in der Stage gleich heissen.
 
 COPY FILES INTO @REFERENZ.RAW.ANLIEFERUNG/shop/bestellung/
   FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/daten/shop/bestellung/;
@@ -398,7 +402,7 @@ COPY INTO ALTSYSTEM.RAW.ARTIKELCODE (stockcode, bezeichnung)
   FILE_FORMAT = (FORMAT_NAME = REFERENZ.RAW.CSV_LATIN1)
   ON_ERROR = ABORT_STATEMENT;
 
--- 73 Mikro-Batches der Erstlieferung und drei Nachlieferungen
+-- 73 Micro-Batches der Erstlieferung und drei Nachlieferungen
 COPY INTO WEB.RAW.EVENT (quelldatei, satz)
   FROM (SELECT REPLACE(SPLIT_PART(METADATA$FILENAME, '/', -1), '.gz', ''), $1
         FROM @REFERENZ.RAW.ANLIEFERUNG/web/)
@@ -492,8 +496,8 @@ checks (check_name, expected, actual) AS (
   UNION ALL SELECT 'Altsystem Umsatz GBP ohne Storno', '10005767.74', TO_VARCHAR(SUM(quantity * price))
               FROM ALTSYSTEM.RAW.RECHNUNGSZEILE WHERE invoice NOT LIKE 'C%'
   UNION ALL SELECT 'Bestand am 31.12.2025', '79024', TO_VARCHAR(SUM(bestand)) FROM LAGER.RAW.BESTAND WHERE datum = '2025-12-31'
-  UNION ALL SELECT 'Ereignisse eindeutig', '828657', TO_VARCHAR(COUNT(DISTINCT event_id)) FROM web_event
-  UNION ALL SELECT 'Ereignisse im Geschäftsjahr', '828407', TO_VARCHAR(COUNT(DISTINCT event_id)) FROM web_event
+  UNION ALL SELECT 'Events eindeutig', '828657', TO_VARCHAR(COUNT(DISTINCT event_id)) FROM web_event
+  UNION ALL SELECT 'Events im Geschäftsjahr', '828407', TO_VARCHAR(COUNT(DISTINCT event_id)) FROM web_event
               WHERE event_time_utc < '2026-01-01'
   UNION ALL SELECT 'Latin-1 richtig gelesen', 'Größe passt nicht', MAX(bezeichnung) FROM REFERENZ.RAW.RETOURENGRUND WHERE grund_id = 'G1'
   UNION ALL SELECT 'Feiertage Schweiz landesweit', '4', TO_VARCHAR(COUNT(*)) FROM REFERENZ.RAW.FEIERTAG

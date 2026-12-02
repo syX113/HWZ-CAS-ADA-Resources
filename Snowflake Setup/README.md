@@ -10,17 +10,25 @@ Action, keine Passwörter im Repository.
 | [`setup.sql`](setup.sql) | alle, im eigenen Trial-Konto; Kursleitung auf der Kursinstanz | vor Tag 7 |
 | [`kursbenutzer.sql`](kursbenutzer.sql) | Kursleitung, nur auf der Kursinstanz | vor Tag 8 |
 
+```mermaid
+flowchart LR
+    G["GitHub<br/>Ordner daten/"] -->|"Git Repository"| R["WERKSTATT.GIT<br/>KURSREPOSITORY"]
+    R -->|"COPY FILES"| S["Internal Stage<br/>REFERENZ.RAW.ANLIEFERUNG"]
+    S -->|"COPY INTO"| T["Raw Layer<br/>SHOP.RAW, CRM.RAW, …"]
+    T --> K["Kontrolle<br/>39 Zeilen mit ok"]
+```
+
 ## Vor Tag 7: alle Teilnehmenden
 
 1. Trial-Konto anlegen unter [signup.snowflake.com](https://signup.snowflake.com/).
    Edition Enterprise; Cloud und Region sind frei wählbar.
-2. Im Snowsight ein leeres SQL-Arbeitsblatt öffnen.
+2. In Snowsight ein leeres SQL Worksheet öffnen.
 3. [`setup.sql`](setup.sql) hier auf GitHub öffnen, mit *Copy raw file*
-   kopieren und ins Arbeitsblatt einfügen.
-4. Alles ausführen: *Run All* beim Ausführen-Pfeil oben rechts, oder
+   kopieren und ins Worksheet einfügen.
+4. Alles ausführen: *Run All* im Menü neben dem Run-Button oben rechts, oder
    Ctrl+Shift+Enter (Mac: Cmd+Shift+Return).
 
-Nach wenigen Minuten zeigt die letzte Abfrage 39 Kontrollwerte. In jeder Zeile
+Nach wenigen Minuten zeigt die letzte Query 39 Kontrollwerte. In jeder Zeile
 steht `ok`.
 
 ## Vor Tag 8: Kursleitung, einmal
@@ -31,22 +39,28 @@ An Tag 8 arbeiten alle Teams auf derselben Instanz.
 2. [`kursbenutzer.sql`](kursbenutzer.sql) einfügen, in Zeile 27 ein
    Startpasswort eintragen, alles ausführen. Es entstehen die Benutzer
    `KURS01` bis `KURS20`. Jede Person setzt beim ersten Anmelden ein eigenes
-   Passwort.
+   Passwort. Ist die Kursinstanz kein Trial-Konto, verlangt Snowflake
+   zusätzlich Multi-Factor Authentication (MFA), etwa mit einer App auf dem
+   Telefon.
 3. Die Plattform des Projekttags einrichten:
    [`tag08_datenplattform/sql/00_setup/`](../tag08_datenplattform/sql/00_setup/).
+
+> [!WARNING]
+> Die Datei mit dem eingetragenen Startpasswort nicht speichern und nicht ins
+> Repository übernehmen.
 
 ## Was entsteht
 
 | Objekt | Inhalt |
 |---|---|
-| Warehouse `CAS_WH` | XSMALL, hält nach 60 Sekunden ohne Abfrage an |
+| Warehouse `CAS_WH` | XSMALL, hält nach 60 Sekunden ohne Query an |
 | Resource Monitor `CAS_WH_RM` | stoppt das Warehouse bei 60 Credits im Monat |
 | `WERKSTATT.GIT.KURSREPOSITORY` | Verbindung zu diesem Repository, Integration `GITHUB_INTEGRATION` |
 | `SHOP`, `CRM`, `PIM`, `LAGER`, `RETOURE`, `ALTSYSTEM`, `WEB`, `REFERENZ` | je Quellsystem eine Datenbank mit Schema `RAW`; 15 Tabellen, 3.6 Mio. Zeilen |
 | `ARBEIT` | leer, für eigene Tabellen ab Tag 7 |
 
 Die Daten kommen aus dem Ordner [`daten/`](../daten/): Snowflake kopiert die
-Lieferdateien aus dem Repository in die interne Ablage
+Lieferdateien aus dem Repository in die Internal Stage
 `REFERENZ.RAW.ANLIEFERUNG` und lädt sie von dort mit `COPY INTO`. Tabellen aus
 mehreren Lieferdateien haben die Spalte `quelldatei`.
 
@@ -54,7 +68,7 @@ Zwei Abweichungen gegenüber den Dateien:
 
 - Die Spalte `alter` heisst `alter_jahre`. `ALTER` ist in Snowflake ein
   reserviertes Wort.
-- Der Ereignisstrom liegt unverändert als `VARIANT` in der Spalte `satz`,
+- Der Event Stream liegt unverändert als `VARIANT` in der Spalte `satz`,
   Zugriff etwa mit `satz:event_id::VARCHAR`.
 
 ## Wenn etwas nicht klappt
@@ -65,6 +79,7 @@ Zwei Abweichungen gegenüber den Dateien:
 | Fehler beim Kopieren aus dem Repository | Verbindung prüfen: `LIST @WERKSTATT.GIT.KURSREPOSITORY/branches/main/daten/pim/;` muss zwei Dateien zeigen. |
 | Eine Zeile mit `ABWEICHUNG` | Skript nochmals ausführen. Es ist wiederholbar und lässt eigene Tabellen in `ARBEIT` stehen. |
 
-Die Skripte folgen der Snowflake-Dokumentation, die Kontrollwerte sind gegen
-den Datenbestand nachgerechnet. Vor dem Kurs einmal auf einem eigenen
-Trial-Konto durchlaufen lassen: Ein Lauf auf einem echten Konto fehlt noch.
+> [!NOTE]
+> Die Skripte folgen der Snowflake-Dokumentation, die Kontrollwerte sind gegen
+> den Datenbestand nachgerechnet. Ein Lauf auf einem echten Konto steht noch
+> aus: Vor dem Kurs einmal auf einem eigenen Trial-Konto durchlaufen lassen.
