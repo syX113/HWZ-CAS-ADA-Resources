@@ -2,8 +2,8 @@
 
 Übungen, Lösungen und Datenbestand der Kurstage 3 bis 8 des CAS Applied Data
 Analytics an der HWZ Hochschule für Wirtschaft Zürich. Alle Tage arbeiten mit
-demselben Fall und demselben Datenbestand: Kursstand 2025 eines Onlinehändlers
-für Bekleidung und Accessoires mit Sitz in Zürich, Geschäftsjahr 2025.
+demselben Fall und denselben Daten: dem Geschäftsjahr 2025 eines Onlinehändlers
+für Bekleidung und Accessoires mit Sitz in Zürich.
 
 ```mermaid
 flowchart LR
@@ -29,8 +29,8 @@ flowchart LR
 | `tools/` | [Lesefunktionen](tools/data.py) und [Selbstkontrolle](tools/checks.py) für die Notebooks | Python |
 | [`Snowflake Setup/`](Snowflake%20Setup/README.md) | Snowflake-Konto für Tag 7 und 8 einrichten, ein Skript | SQL |
 
-Jeder Tagesordner hat ein eigenes `README.md` mit den Aufgaben, der Richtzeit
-und dem Einstieg.
+Jeder Tagesordner hat ein eigenes `README.md` mit den Aufgaben des Tages, der
+Zeit dafür und dem Einstieg.
 
 ## Arbeiten mit Lösungen
 

@@ -1,0 +1,7 @@
+# Daten byte-genau auschecken, auch unter Windows mit core.autocrlf:
+# Prüfsummen und Dateigrössen in den Übungen bleiben dann gleich.
+*.csv   -text
+*.json  -text
+*.jsonl -text
+*.gz    binary
+*.parquet binary

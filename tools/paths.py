@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Kursstand 2025: ein Datenbestand für alle Kurstage
+# Datenbestand 2025: dieselben Daten für alle Kurstage
 DATA = ROOT / "daten"
 
 SHOP_ORDERS = DATA / "shop" / "bestellung"

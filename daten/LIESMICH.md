@@ -1,6 +1,6 @@
 # Datenbestand CAS Applied Data Analytics
 
-Kursstand 2025, Geschäftsjahr 1. Januar bis 31. Dezember 2025, für alle Kurstage.
+Geschäftsjahr 2025, 1. Januar bis 31. Dezember, für alle Kurstage.
 
 Alle Übungen der Tage 3 bis 8 arbeiten mit diesem Bestand. Er liegt hier in
 der Form, in der die Quellsysteme ihn anliefern: Tagesdateien, Monatsdateien,

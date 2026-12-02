@@ -1,5 +1,5 @@
 -- =============================================================================
--- CAS Applied Data Analytics · Kursbenutzer für Tag 8
+-- CAS Applied Data Analytics, Kursbenutzer für Tag 8
 -- =============================================================================
 -- Nur auf der gemeinsamen Kursinstanz für Tag 8, nach setup.sql.
 -- An Tag 8 arbeiten alle Teams auf derselben Snowflake-Instanz. Jede Person

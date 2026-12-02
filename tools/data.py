@@ -1,4 +1,4 @@
-"""Lesefunktionen für den Kursstand 2025.
+"""Lesefunktionen für den Datenbestand 2025.
 
 Die Funktionen liefern pandas-DataFrames mit Textspalten. Das Umwandeln in
 Zahlen und Datumswerte ist Teil der Übungen und geschieht deshalb hier nicht.

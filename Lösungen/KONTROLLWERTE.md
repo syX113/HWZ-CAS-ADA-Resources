@@ -1,4 +1,4 @@
-# Kontrollwerte Kursstand 2025
+# Kontrollwerte Datenbestand 2025
 
 CAS Applied Data Analytics, HWZ. Geschäftsjahr 1. Januar bis 31. Dezember 2025
 (365 Tage), Ladeschnitt 1. Januar 2026, 00.00 Uhr UTC.

@@ -1,5 +1,5 @@
 -- =============================================================================
--- CAS Applied Data Analytics · Snowflake einrichten
+-- CAS Applied Data Analytics, Snowflake einrichten
 -- =============================================================================
 -- Einmal je Snowflake-Konto, vor Tag 7.
 -- In Snowsight ein leeres SQL Worksheet öffnen, diesen ganzen Text einfügen
