@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/20_core/team-c_bestand.sql                                        Lösung
--- Team C, Sprint 2a: Tagesbestände typisieren, fehlende Tage kennzeichnen
+-- Lösung: Team C, Sprint 2a: Tagesbestände typisieren, fehlende Tage kennzeichnen
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/20_core/team-c_bestand.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-c_bestand.md
 --
 -- Objekte           core.bestand, core.bestand_tag, core.lager
 -- Grain             je Tag, Artikel und Lager; je Kalendertag; je Lager
@@ -8,11 +8,11 @@
 --                   Daten; 10 Verteilzentren
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich (alle Tage liegen davor)
 -- Kontext           Rolle TEAM_C, Warehouse WH_TEAM_C
--- Ladelauf          Vollaufbau aus RAW
--- =============================================================================
+-- Ladelauf          Full Load aus RAW
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Bestand: ein Tagesstand (Snapshot) je Artikel und Lager
 CREATE OR REPLACE TABLE core.bestand AS
 SELECT TO_DATE(datum)            AS datum,
@@ -22,6 +22,7 @@ SELECT TO_DATE(datum)            AS datum,
        quelldatei
 FROM raw_lager.bestand;
 
+-- ---------------------------------------------------------------
 -- 2  Ein fehlender Tag ist kein Bestand null und auch nicht der Stand des
 --    Vortags. Beschluss: kennzeichnen, nicht fortschreiben. Fortschreiben
 --    ergäbe 365 x 4'993 = 1'822'445 Zeilen, davon 39'944 erfunden.
@@ -33,6 +34,7 @@ FROM mart.dim_datum d
 LEFT JOIN core.bestand b ON b.datum = d.datum
 GROUP BY d.datum;
 
+-- ---------------------------------------------------------------
 -- 3  Verteilzentren mit Koordinaten
 CREATE OR REPLACE TABLE core.lager AS
 SELECT lager_id,
@@ -41,6 +43,7 @@ SELECT lager_id,
        CAST(laengengrad AS NUMBER(9, 6)) AS laengengrad
 FROM raw_lager.lager;
 
+-- ---------------------------------------------------------------
 -- 4  Governance-Angaben
 COMMENT ON TABLE core.bestand IS $$
 owner:            Team C
@@ -64,7 +67,8 @@ contract_version: 1.0
 freshness_slo:    bei Änderung, verfügbar am Folgetag
 $$;
 
--- 5  Zusicherungen: Grain eindeutig (0), keine negativen Bestände (0)
+-- ---------------------------------------------------------------
+-- 5  Assertions: Grain eindeutig (0), keine negativen Bestände (0)
 SELECT COUNT(*) - COUNT(DISTINCT datum, artikel_id, lager_id) AS duplicate_keys,
        COUNT_IF(bestand < 0)                                   AS negative_stock
 FROM core.bestand;

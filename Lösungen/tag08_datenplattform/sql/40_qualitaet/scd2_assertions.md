@@ -1,9 +1,9 @@
-# SCD2-Zusicherungen
+# SCD2-Assertions
 
-Aufgabe 4.4, Gerüst `tag08_datenplattform/sql/40_qualitaet/scd2_zusicherungen.sql`.
+Aufgabe: [tag08_datenplattform/sql/40_qualitaet/scd2_assertions.sql](../../../../tag08_datenplattform/sql/40_qualitaet/scd2_assertions.sql) (Aufgabe 4.4)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Zeichnen Sie zwei Zeiträume als Balken auf einen Zeitstrahl. In welchen Lagen
 haben sie einen gemeinsamen Tag, in welchen nicht?
@@ -11,7 +11,7 @@ haben sie einen gemeinsamen Tag, in welchen nicht?
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 Zwei halboffene Zeiträume überschneiden sich genau dann, wenn jeder beginnt,
 bevor der andere endet. Gleichheit zählt nicht, weil das Ende nicht mehr zum
@@ -20,7 +20,9 @@ Zeitraum gehört.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 Lücke, in beiden CTEs: `a.gueltig_ab < b.gueltig_bis AND b.gueltig_ab < a.gueltig_bis`.
 
@@ -31,13 +33,13 @@ jede lückenlose Folge von Versionen als Überschneidung.
 `a.kunde_sid < b.kunde_sid` sorgt dafür, dass jedes Paar nur einmal gezählt
 wird und keine Version mit sich selbst verglichen wird.
 
-Ergebnis: alle zehn Zeilen 0. Die Zusatzabfrage zeigt keinen fehlenden
-Platzhalter und keinen Schlüssel ausserhalb des Formats; die Kommentare nennen
+Ergebnis: alle zehn Zeilen 0. Die Zusatz-Query zeigt keinen fehlenden
+Platzhalter und keinen Key ausserhalb des Formats; die Kommentare nennen
 `dim_kunde` vertraulich und `dim_artikel` intern.
 
 Die Folgen jeder Verletzung für eine Fact Table stehen in der Lösung zu
 Aufgabe 4.4: [sprint-2b_dimensionen.md](../../sprint-2b_dimensionen.md).
 
-Lösungs-SQL: [scd2_zusicherungen_loesung.sql](scd2_zusicherungen_loesung.sql)
+Lösungs-SQL: [scd2_assertions_loesung.sql](scd2_assertions_loesung.sql)
 
 </details>

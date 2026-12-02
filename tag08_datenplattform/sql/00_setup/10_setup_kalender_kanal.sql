@@ -1,16 +1,15 @@
--- =============================================================================
--- sql/00_setup/10_setup_kalender_kanal.sql
+-- Kalender und Kanäle bereitstellen
 -- Plattform-Team, vor Sprint 1, Rolle ACCOUNTADMIN
 --
 -- Lädt die Referenzdaten des Plattform-Teams und baut die beiden Dimensionen,
 -- die vor Sprint 1 vorliegen: mart.dim_datum und mart.dim_kanal.
 -- Wiederholbar: bestehende Sätze behalten ihren Surrogate Key.
--- =============================================================================
 
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE CAS_WH;
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Referenzdaten unverändert laden
 CREATE TABLE IF NOT EXISTS raw_referenz.kanal (
   kanal_id VARCHAR, gefuehrt_von VARCHAR, bezeichnung VARCHAR,
@@ -45,9 +44,10 @@ contract_version: 1.0
 freshness_slo:    einmalig vor dem Kurstag
 $$;
 
--- 2  dim_datum: 365 Tage des Geschäftsjahres, Schlüssel JJJJMMTT wie an Tag 7.
+-- ---------------------------------------------------------------
+-- 2  dim_datum: 365 Tage des Geschäftsjahres, Key JJJJMMTT wie an Tag 7.
 --    Ausnahme von der Sequenz: Der Kalender ändert sich nicht, der lesbare
---    Schlüssel bleibt stabil.
+--    Key bleibt stabil.
 CREATE TABLE IF NOT EXISTS mart.dim_datum (
   datum_sid        NUMBER(8, 0),
   datum            DATE,
@@ -98,6 +98,7 @@ freshness_slo:    einmalig vor dem Kurstag
 grain:            eine Zeile je Kalendertag 2025, Kontrollwert 365 Sätze
 $$;
 
+-- ---------------------------------------------------------------
 -- 3  dim_kanal: je Rohwert eine Zeile, damit die Herkunft sichtbar bleibt,
 --    dazu der Platzhalter -1. Die Bezeichnung ist der fachliche Beschluss.
 CREATE SEQUENCE IF NOT EXISTS mart.seq_kanal START WITH 1 INCREMENT BY 1;

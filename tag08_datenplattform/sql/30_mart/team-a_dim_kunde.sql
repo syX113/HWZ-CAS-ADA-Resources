@@ -1,18 +1,17 @@
--- =============================================================================
--- sql/30_mart/team-a_dim_kunde.sql
 -- Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --
 -- Objekt            mart.dim_kunde
 -- Grain             eine Zeile je Kunde und Gültigkeitszeitraum
--- Schlüssel         kunde_sid aus mart.seq_kunde, Business Key kunde_id
+-- Keys              kunde_sid aus mart.seq_kunde, Business Key kunde_id
 -- Historisierung    nach Beschluss 1.2: Type 2 für ..., Type 1 für ...
 -- Platzhalter       -1 UNBEKANNT (Kundennummer ohne Stammsatz),
---                   -2 NICHT_ANGEMELDET (Ereignis ohne kunde_id)
+--                   -2 NICHT_ANGEMELDET (Event ohne kunde_id)
 -- Kontrollwert      Sätze und aktuelle Sätze nach zwei Läufen gleich (Abschnitt 4)
 -- Kontext           Rolle TEAM_A, Warehouse WH_TEAM_A
 -- Ladelauf          MERGE: bestehende Sätze behalten ihren Surrogate Key
 -- Aufgabe           4.1 und 4.2 in sprint-2b_dimensionen.md; fünf Lücken
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -35,7 +34,8 @@ CREATE TABLE IF NOT EXISTS mart.dim_kunde (
   ist_aktuell        BOOLEAN
 );
 
--- 1  Platzhalter mit festem Schlüssel
+-- ---------------------------------------------------------------
+-- 1  Platzhalter mit festem Key
 --    Lücke 2: der zweite Platzhalter nach Beschluss 1.4
 MERGE INTO mart.dim_kunde t
 USING (SELECT -1 AS kunde_sid, 'UNBEKANNT' AS kunde_id, 'UNBEKANNT' AS segment
@@ -45,10 +45,11 @@ ON t.kunde_sid = s.kunde_sid
 WHEN NOT MATCHED THEN INSERT (kunde_sid, kunde_id, segment, gueltig_ab, gueltig_bis, ist_aktuell)
   VALUES (s.kunde_sid, s.kunde_id, s.segment, '1900-01-01'::DATE, '9999-12-31'::DATE, TRUE);
 
+-- ---------------------------------------------------------------
 -- 2  Versionen aus allen Abzügen berechnen und per MERGE übernehmen
 --    Lücke 3: Wann beginnt eine neue Version? Die erste gilt ab erfasst_am.
 --    Lücke 4: Ende einer Version, halboffen; die letzte bleibt offen
---    Lücke 5: Schlüssel des MERGE. Woran erkennt ein zweiter Lauf eine
+--    Lücke 5: Key des MERGE. Woran erkennt ein zweiter Lauf eine
 --             Version, die es schon gibt?
 MERGE INTO mart.dim_kunde t
 USING (
@@ -89,7 +90,8 @@ VALUES
   (s.kunde_id, s.geschlecht, s.alter_jahre, s.ort, s.region, s.land, s.akquisitionskanal,
    s.segment, s.erfasst_am, s.gueltig_ab, s.gueltig_bis, s.ist_aktuell);
 
--- 3  Governance-Angaben, identisch mit dem Vertrag aus Aufgabe 1.5
+-- ---------------------------------------------------------------
+-- 3  Governance-Angaben, identisch mit dem Data Contract aus Aufgabe 1.5
 COMMENT ON TABLE mart.dim_kunde IS $$
 owner:            Team A
 classification:   vertraulich
@@ -98,6 +100,7 @@ contract_version: 1.0
 freshness_slo:    verfügbar bis 07.00 des Folgetags nach einem Vollabzug
 $$;
 
+-- ---------------------------------------------------------------
 -- 4  Kontrolle: Die Datei zweimal ausführen. Was darf sich zwischen den
 --    beiden Läufen ändern, was nicht?
 SELECT COUNT(*)                  AS row_count,

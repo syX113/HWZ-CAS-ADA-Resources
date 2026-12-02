@@ -1,4 +1,4 @@
-# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Data Contract im Kursformat, an ODCS angelehnt, aber kein ODCS-Dokument
 # Lösung zu Aufgabe 1.5, Team D
 object: mart.dim_grund
 contract_version: "1.0"

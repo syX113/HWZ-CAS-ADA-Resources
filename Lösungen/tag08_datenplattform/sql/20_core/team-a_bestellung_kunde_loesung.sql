@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/20_core/team-a_bestellung_kunde.sql                               Lösung
--- Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
+-- Lösung: Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
 --
 -- Objekte           core.bestellung, core.bestellposition, core.kunde_abzug
 -- Grain             je Bestellung; je Bestellposition; je Kunde und Abzug
@@ -8,14 +8,14 @@
 --                   mit 4'299'423.38 CHF; 262'764 Abzugszeilen zu 94'043 Kunden
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich (wirkt erst in MART)
 -- Kontext           Rolle TEAM_A, Warehouse WH_TEAM_A
--- Ladelauf          Vollaufbau aus RAW: jeder Lauf ersetzt die Tabellen ganz
--- =============================================================================
+-- Ladelauf          Full Load aus RAW: jeder Lauf ersetzt die Tabellen ganz
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Bestellung. bestelldatum ist Lokalzeit Europe/Zurich (Festlegung Teil 1).
 --    bestelltag ist der Tag für Kalender und Gültigkeitszeiträume wie an Tag 7;
---    bestellzeit_utc ist derselbe Zeitpunkt in der Zeitzone des Ereignisstroms.
+--    bestellzeit_utc ist derselbe Zeitpunkt in der Zeitzone des Event Streams.
 --    25 Bestellungen ohne Status gelten als nicht storniert.
 CREATE OR REPLACE TABLE core.bestellung AS
 SELECT bestell_id,
@@ -30,6 +30,7 @@ SELECT bestell_id,
        quelldatei
 FROM raw_shop.bestellung;
 
+-- ---------------------------------------------------------------
 -- 2  Positionen. Zwölf Preise mit Dezimalkomma werden umgeschrieben, nicht
 --    verworfen (Beschluss: Verwerfen kostet 985.52 CHF Umsatz). Die 141
 --    Positionen ohne Bestellkopf bleiben erhalten und werden gekennzeichnet.
@@ -48,6 +49,7 @@ SELECT p.bestell_id,
 FROM raw_shop.bestellposition p
 LEFT JOIN core.bestellung b ON b.bestell_id = p.bestell_id;
 
+-- ---------------------------------------------------------------
 -- 3  Kundenabzüge. Je Abzug eine Zeile je Kunde: Die 37, 38 und 39 Dubletten
 --    tragen den Namen in Grossbuchstaben; behalten wird die normale Schreibweise.
 --    Der Text 'nan' ist kein Ort. Zwei Länder kommen in zwei Schreibweisen vor
@@ -73,6 +75,7 @@ FROM raw_crm.kunde
 QUALIFY ROW_NUMBER() OVER (PARTITION BY quelldatei, kunde_id
                            ORDER BY IFF(name = UPPER(name), 1, 0), name) = 1;
 
+-- ---------------------------------------------------------------
 -- 4  Governance-Angaben: classification vom Quellobjekt geerbt.
 --    CREATE OR REPLACE löscht den Kommentar; deshalb steht er in derselben Datei.
 COMMENT ON TABLE core.bestellung IS $$
@@ -97,7 +100,8 @@ contract_version: 1.0
 freshness_slo:    nach jedem Vollabzug, bis 07.00 des Folgetags
 $$;
 
--- 5  Zusicherungen: Business Key eindeutig. Jede Zeile muss 0 zeigen.
+-- ---------------------------------------------------------------
+-- 5  Assertions: Business Key eindeutig. Jede Zeile muss 0 zeigen.
 SELECT 'core.bestellung' AS object_name,
        COUNT(*) - COUNT(DISTINCT bestell_id) AS duplicate_keys
 FROM core.bestellung
@@ -108,7 +112,8 @@ UNION ALL
 SELECT 'core.kunde_abzug', COUNT(*) - COUNT(DISTINCT kunde_id, abzug_am)
 FROM core.kunde_abzug;
 
--- 6  Abweichung zur Rohschicht beziffern
+-- ---------------------------------------------------------------
+-- 6  Abweichung zum Raw Layer beziffern
 SELECT (SELECT COUNT(*) FROM raw_crm.kunde)                        AS raw_rows,       -- 262'878
        (SELECT COUNT(*) FROM core.kunde_abzug)                     AS core_rows,      -- 262'764
        (SELECT COUNT(DISTINCT kunde_id) FROM core.kunde_abzug)     AS customers,      -- 94'043

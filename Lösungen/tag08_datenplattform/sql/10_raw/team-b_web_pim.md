@@ -1,9 +1,9 @@
-# Team B: PIM und Ereignisstrom laden
+# Team B: PIM und Event Stream laden
 
-Aufgabe 2.1, Gerüst `tag08_datenplattform/sql/10_raw/team-b_web_pim.sql`.
+Aufgabe: [tag08_datenplattform/sql/10_raw/team-b_web_pim.sql](../../../../tag08_datenplattform/sql/10_raw/team-b_web_pim.sql) (Aufgabe 2.1)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Ein Stream speichert keine Zeilen, sondern eine Position in der Tabelle. Er
 kann nur auf eine Tabelle zeigen, die es schon gibt, und er sieht nur, was
@@ -12,28 +12,30 @@ nach seiner Entstehung hinzukommt.
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 - `SCHEDULE = '5 MINUTES'` oder `SCHEDULE = '10 MINUTES'`: Rechnen Sie den
   ungünstigsten Fall. Eine Datei kommt eine Sekunde nach einem Lauf an. Wann
   ist sie spätestens geladen?
 - Ein neuer Task ist angehalten: `ALTER TASK ... RESUME`.
 - `SELECT satz FROM raw_web.event LIMIT 3;` zeigt die Felder eines
-  Ereignisses.
+  Events.
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
-| 1 | 2c, 2b, 2a: Tabelle, Stream, `COPY` | Der Stream braucht die Tabelle. Entsteht er vor dem ersten `COPY`, erscheint schon die Erstlieferung im Stream und damit später in der Kernschicht. Entsteht er danach, fehlen die 818'607 Zeilen der Erstlieferung in `core.event`. |
-| 2 | `APPEND_ONLY = TRUE` | Die Rohschicht wächst nur; sie wird nie geändert oder gelöscht. Ein Stream, der nur Einfügungen verfolgt, genügt und ist günstiger. |
+| 1 | 2c, 2b, 2a: Tabelle, Stream, `COPY` | Der Stream braucht die Tabelle. Entsteht er vor dem ersten `COPY`, erscheint schon die Erstlieferung im Stream und damit später im Core Layer. Entsteht er danach, fehlen die 818'607 Zeilen der Erstlieferung in `core.event`. |
+| 2 | `APPEND_ONLY = TRUE` | Der Raw Layer wächst nur; er wird nie geändert oder gelöscht. Ein Stream, der nur Einfügungen verfolgt, genügt und ist günstiger. |
 | 3 | `SCHEDULE = '5 MINUTES'` und `ALTER TASK raw_web.t_laden RESUME;` | Im ungünstigsten Fall wartet eine Datei fünf Minuten auf den nächsten Lauf; mit dem Laden bleibt das unter der Zusage von 10 Minuten. Bei 10 Minuten Takt wäre die Zusage schon ohne Ladezeit aufgebraucht. Ohne `RESUME` läuft der Task nie. |
-| 4 | vertraulich | Jedes Ereignis trägt `besucher_id`, angemeldete Besuche zusätzlich `kunde_id`. Beides verweist auf eine Person. |
+| 4 | vertraulich | Jedes Event trägt `besucher_id`, angemeldete Besuche zusätzlich `kunde_id`. Beides verweist auf eine Person. |
 
-Ergebnisse:
+### Kontrollwerte
 
 | Prüfung | Wert |
 |---|---|
@@ -50,12 +52,12 @@ Nur der Füllgrad deckt den Tippfehler auf.
 Jeder Lauf des Tasks startet das Warehouse und kostet mindestens 60 Sekunden.
 Am Ende des Kurstags: `ALTER TASK raw_web.t_laden SUSPEND;`.
 
-**Typische Denkfehler**
+### Typische Denkfehler
 
 - `CREATE OR REPLACE TABLE raw_web.event` beim zweiten Ausführen. Die
   Load-Metadaten und der Stream gehen verloren (Aufgabe 2.2).
-- Die Dubletten der Nachlieferungen in RAW entfernen. Die Rohschicht behält
-  sie; die Kernschicht entfernt sie per `event_id`.
+- Die Dubletten der Nachlieferungen in RAW entfernen. Der Raw Layer behält
+  sie; der Core Layer entfernt sie per `event_id`.
 
 Lösungs-SQL: [team-b_web_pim_loesung.sql](team-b_web_pim_loesung.sql)
 

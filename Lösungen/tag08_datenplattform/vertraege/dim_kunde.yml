@@ -1,4 +1,4 @@
-# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Data Contract im Kursformat, an ODCS angelehnt, aber kein ODCS-Dokument
 # Lösung zu Aufgabe 1.5, Team A
 object: mart.dim_kunde
 contract_version: "1.0"
@@ -15,7 +15,7 @@ keys:
   business: kunde_id                 # K und sechs Ziffern
 placeholders:
   - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Kundennummer ohne Stammsatz im CRM"}
-  - {sid: -2, business: "NICHT_ANGEMELDET", meaning: nicht angemeldet, use: "Ereignis ohne kunde_id"}
+  - {sid: -2, business: "NICHT_ANGEMELDET", meaning: nicht angemeldet, use: "Event ohne kunde_id"}
 validity:
   from: gueltig_ab                   # erste Version ab erfasst_am, weitere ab Abzugsdatum
   to: gueltig_bis                    # halboffen, offenes Ende 9999-12-31
@@ -33,7 +33,7 @@ excluded:                            # bleiben in core.kunde_abzug
   - {name: name, reason: "keine Auswertung braucht ihn, Personenbezug"}
   - {name: email, reason: "keine Auswertung braucht sie, Personenbezug"}
   - {name: plz, reason: "Ort und Region genügen; die Postleitzahl erhöht die Wiedererkennbarkeit"}
-assertions:                          # sql/40_qualitaet/scd2_zusicherungen.sql, je 0
+assertions:                          # sql/40_qualitaet/scd2_assertions.sql, je 0
   - Surrogate Key eindeutig
   - genau ein aktueller Satz je kunde_id
   - keine Überschneidung der Zeiträume
@@ -47,5 +47,5 @@ commitments:
   stability: "ein bestehender Satz behält seinen kunde_sid bei jedem Ladelauf"
 change_policy:
   compatible: "neues Attribut, neuer Wert in segment"                      # 1.0 wird 1.1
-  breaking: "Attribut fällt weg, Historisierungstyp ändert sich, Format von kunde_id ändert sich"   # 1.x wird 2.0
+  breaking: "Attribut fällt weg, SCD-Typ ändert sich, Format von kunde_id ändert sich"   # 1.x wird 2.0
   notice_period: "Ankündigung zwei Wochen vorher, alte Fassung läuft zwei Wochen parallel"

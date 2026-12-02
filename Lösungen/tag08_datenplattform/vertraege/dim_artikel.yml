@@ -1,4 +1,4 @@
-# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Data Contract im Kursformat, an ODCS angelehnt, aber kein ODCS-Dokument
 # Lösung zu Aufgabe 1.5, Team B; Stand Ende Tag 8 (Version 1.1)
 object: mart.dim_artikel
 contract_version: "1.1"
@@ -14,9 +14,9 @@ keys:
   surrogate: artikel_sid             # NUMBER aus mart.seq_artikel, stabil über Ladeläufe
   business: artikel_id               # A und fünf Ziffern
 placeholders:
-  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Fakt ohne artikel_id"}
+  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Fact ohne artikel_id"}
 inferred_members:                    # seit 1.1
-  rule: "artikel_id aus dem Strom ohne Satz im PIM erhält einen eigenen Satz mit ist_inferred = TRUE"
+  rule: "artikel_id aus dem Event Stream ohne Satz im PIM erhält einen eigenen Satz mit ist_inferred = TRUE"
   values: "bezeichnung, marke, kategorie, abteilung 'unbekannt'; gueltig_ab 2025-01-01"
   resolution: "liefert das PIM den Artikel nach, überschreibt der MERGE die Werte; der Surrogate Key bleibt"
 validity:
@@ -29,7 +29,7 @@ attributes:
   - {name: kategorie, type: VARCHAR, scd: 1, description: "Stand des PIM; 60 Artikel ohne Kategorie"}
   - {name: abteilung, type: VARCHAR, scd: 1, description: "Stand des PIM"}
   - {name: listenpreis, type: "NUMBER(10, 2)", scd: 2, description: "Preis laut Preishistorie, CHF"}
-  - {name: ist_inferred, type: BOOLEAN, scd: 1, description: "seit 1.1: Satz aus dem Strom, im PIM noch unbekannt"}
+  - {name: ist_inferred, type: BOOLEAN, scd: 1, description: "seit 1.1: Satz aus dem Event Stream, im PIM noch unbekannt"}
 excluded:
   - {name: einstandspreis, reason: "Einkaufskonditionen; die Spalte höbe die Einstufung auf vertraulich"}
   - {name: sku, reason: "zweite Artikelnummer für die Logistik, keine Auswertung braucht sie"}
@@ -52,4 +52,4 @@ change_policy:
   notice_period: "Ankündigung zwei Wochen vorher, alte Fassung läuft zwei Wochen parallel"
 history:
   - {version: "1.0", sprint: "2b", change: "erste Fassung"}
-  - {version: "1.1", sprint: "3", change: "Spalte ist_inferred und Inferred Members, verträglich"}
+  - {version: "1.1", sprint: "3", change: "Spalte ist_inferred und Inferred Members, Non-breaking Change"}

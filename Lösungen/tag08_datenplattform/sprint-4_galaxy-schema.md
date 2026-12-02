@@ -1,4 +1,6 @@
-# Sprint 4: Galaxy Schema, Lösungen
+# Sprint 4: Galaxy Schema
+
+Aufgabe: [tag08_datenplattform/sprint-4_galaxy-schema.md](../../tag08_datenplattform/sprint-4_galaxy-schema.md)
 
 ## Aufgabe 6.1: Umsatz je Ansicht
 
@@ -6,7 +8,9 @@ Tipps und Lösung zu den Lücken:
 [sql/50_analyse/umsatz_je_ansicht.md](sql/50_analyse/umsatz_je_ansicht.md).
 
 <details>
-<summary>Lösung zu den beiden Fragen</summary>
+<summary><strong>Lösung</strong> zu den beiden Fragen</summary>
+
+### Ergebnis
 
 Am höchsten ist der Umsatz je Ansicht im Dezember in der Kategorie Outerwear &
 Coats: 47.99 CHF je Ansicht. Über das ganze Jahr sind es 16.58 CHF
@@ -14,7 +18,7 @@ Coats: 47.99 CHF je Ansicht. Über das ganze Jahr sind es 16.58 CHF
 
 Zwölf Zeilen haben Ansichten, aber keinen Umsatz: die Kategorie «unbekannt»
 in jedem Monat, zusammen 640 Ansichten. Das sind die Ansichten der beiden
-Inferred Members A99001 und A99002, die der Strom kennt, das PIM aber nicht.
+Inferred Members A99001 und A99002, die der Event Stream kennt, das PIM aber nicht.
 Bestellt wurden sie nie. Zeilen mit Umsatz ohne Ansichten gibt es keine.
 
 Nicht zu verwechseln: «ohne Kategorie» steht für die 60 Artikel, die im PIM
@@ -23,10 +27,10 @@ keine Kategorie haben. Diese zwölf Zeilen haben beides, 8'376.48 CHF Umsatz und
 
 </details>
 
-## Aufgabe 6.2: Zwei Abfragen, zwei Summen
+## Aufgabe 6.2: Zwei Queries, zwei Summen
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Nehmen Sie eine Zelle: Dezember, Outerwear & Coats, mit 512 Bestellzeilen und
 1'018 Ansichtszeilen. Wie viele Zeilen entstehen beim Join, und wie oft steht
@@ -35,7 +39,9 @@ jede Bestellzeile darin?
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 Der Join verbindet in jeder Zelle jede Bestellzeile mit jeder Ansichtszeile.
 Jeder Umsatz zählt so oft, wie die Zelle Ansichtszeilen hat; über alle Zellen
@@ -49,15 +55,17 @@ Gefunden hätte den Fehler die Invariante in Abschnitt 2 des Gerüsts: Die
 Summe `revenue` im Ergebnis muss gleich der Summe `umsatz` in
 `fakt_bestellung` sein.
 
-**Typischer Denkfehler:** Nur den Quotienten prüfen, weil er die gefragte
-Zahl ist. Eine Verhältniszahl verdeckt einen Fan-out; die Summen zeigen ihn.
+### Typische Denkfehler
+
+- Nur den Quotienten prüfen, weil er die gefragte
+  Zahl ist. Eine Verhältniszahl verdeckt einen Fan-out; die Summen zeigen ihn.
 
 </details>
 
 ## Aufgabe 6.3: Darf das Ergebnis weitergegeben werden?
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Das Maximumprinzip fragt nicht, welche Spalten im Ergebnis stehen, sondern
 aus welchen Objekten es entsteht. Die Senkung braucht eine benannte Regel, und
@@ -66,7 +74,9 @@ die Regel muss für jede Zelle erfüllt sein.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 Nach dem Maximumprinzip ist das Ergebnis **vertraulich**: `fakt_bestellung`
 und `fakt_ansicht` sind beide vertraulich. Dass keine Kundennummer im
@@ -87,7 +97,7 @@ der Agentur.
 
 Kopfkommentar der Auswertung:
 
-```
+```text
 owner:            Team A und Team B (je Beitrag)
 classification:   vertraulich; nach Zusammenlegen der vier Zellen unter fünf
                   Kunden intern (Regel: mindestens fünf Kunden je Zelle)
@@ -103,7 +113,7 @@ freshness_slo:    verfügbar bis 07.00 des Folgetags (späteste der Beiträge)
 ## Aufgabe 6.4: Zusatz, Auswertung mit Python
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Das Diagramm zeigt den Umsatz je Ansicht. Welche Spalte des Ergebnisses
 trägt diesen Wert, in Grossbuchstaben?
@@ -111,7 +121,9 @@ trägt diesen Wert, in Grossbuchstaben?
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 Lücke: `values="REVENUE_PER_VIEW"`.
 
@@ -121,8 +133,8 @@ Fashion Hoodies & Sweatshirts (254'933.14). Das Diagramm zeigt fünf Linien
 über zwölf Monate.
 
 SQL rechnet, Python zeichnet: Die Verdichtung läuft dort, wo die Daten
-liegen, und nach Python gelangen nur 336 Zeilen statt 255'975 Faktenzeilen. Die
-Invarianten und die Einstufung gelten für genau diese Abfrage; in Python
+liegen, und nach Python gelangen nur 336 Zeilen statt 255'975 Fact-Zeilen. Die
+Invarianten und die Einstufung gelten für genau diese Query; in Python
 nachgerechnete Werte müssten erneut geprüft werden.
 
 </details>

@@ -1,9 +1,9 @@
 # Team D: fakt_retoure
 
-Aufgabe 5.1, Gerüst `tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql`.
+Aufgabe: [tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql](../../../../tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql) (Aufgabe 5.1)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Eine Retoure verbindet zwei historisierte Dimensionen. Für beide zählt der
 Tag der Retoure, nicht der Tag der Bestellung.
@@ -11,16 +11,18 @@ Tag der Retoure, nicht der Tag der Bestellung.
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 Stellen Sie sich das nächste Geschäftsjahr vor: Das Plattform-Team ergänzt
-`dim_datum` um 2026. Was geschieht dann mit einer Ladeabfrage, die sich für
+`dim_datum` um 2026. Was geschieht dann mit einer Lade-Query, die sich für
 den Ladeschnitt auf den Kalender verlässt?
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -29,7 +31,7 @@ den Ladeschnitt auf den Kalender verlässt?
 | 3 | `r.retourdatum < '2026-01-01'::DATE` | Der Ladeschnitt ist eine Regel und soll nicht von der Ausdehnung des Kalenders abhängen. Wird `dim_datum` um 2026 ergänzt, kämen die 224 Retouren sonst still in die Zahlen von 2025. |
 | 4 | vertraulich | `core.retoure` und `dim_kunde` sind vertraulich. |
 
-Ergebnisse:
+### Kontrollwerte
 
 | Prüfung | Wert |
 |---|---|

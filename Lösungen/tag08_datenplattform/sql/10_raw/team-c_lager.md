@@ -1,17 +1,17 @@
 # Team C: Lagerverwaltung laden
 
-Aufgabe 2.1, Gerüst `tag08_datenplattform/sql/10_raw/team-c_lager.sql`.
+Aufgabe: [tag08_datenplattform/sql/10_raw/team-c_lager.sql](../../../../tag08_datenplattform/sql/10_raw/team-c_lager.sql) (Aufgabe 2.1)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Die Rohschicht kennt nur Text. Um den Kalender mit den gelieferten Tagen zu
+Der Raw Layer kennt nur Text. Um den Kalender mit den gelieferten Tagen zu
 vergleichen, müssen beide Seiten dieselbe Form haben.
 
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 - `LIST @plattform.landezone/lager/;` zeigt Dateien wie
   `bestand_2025-01.csv.gz`.
@@ -21,15 +21,17 @@ vergleichen, müssen beide Seiten dieselbe Form haben.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
-| 1 | `PATTERN = '.*bestand_2025-[0-9]{2}[.]csv[.]gz'` | trifft genau die zwölf Monatsdateien. Das Dateiformat erkennt gzip selbst (`COMPRESSION = AUTO`). |
-| 2 | `Tagesstand des Vortags, verfügbar ab 03.00` | In RAW steht die Zusage der Quelle, und mehr als die Quelle liefert, kann niemand zusagen. Die Kernschicht rechnet die Ladezeit dazu (`core.bestand`: bis 04.00). |
+| 1 | `PATTERN = '.*bestand_2025-[0-9]{2}[.]csv[.]gz'` | trifft genau die zwölf Monatsdateien. Das File Format erkennt gzip selbst (`COMPRESSION = AUTO`). |
+| 2 | `Tagesstand des Vortags, verfügbar ab 03.00` | In RAW steht die Zusage der Quelle, und mehr als die Quelle liefert, kann niemand zusagen. Der Core Layer rechnet die Ladezeit dazu (`core.bestand`: bis 04.00). |
 | 3 | `b.datum = TO_VARCHAR(d.datum, 'YYYY-MM-DD')` | `datum` ist in RAW Text, im Kalender ein Datum. |
 
-Ergebnisse:
+### Kontrollwerte
 
 | Prüfung | Wert |
 |---|---|
@@ -41,11 +43,13 @@ Ergebnisse:
 Ein fehlender Tag ist kein Bestand null: Die Ware lag im Lager, nur die
 Meldung fehlt. Ebenso wenig ist er der Stand des Vortags; das wäre eine
 Annahme. Fortschreiben ergäbe 365 x 4'993 = 1'822'445 Zeilen, davon 39'944
-erfunden. Die Plattform kennzeichnet die Tage in der Kernschicht
+erfunden. Die Plattform kennzeichnet die Tage im Core Layer
 (`core.bestand_tag`).
 
-**Typischer Denkfehler:** «täglich» als `freshness_slo`. Das lässt sich
-nicht prüfen; eine Zusage nennt eine Uhrzeit.
+### Typische Denkfehler
+
+- «täglich» als `freshness_slo`. Das lässt sich
+  nicht prüfen; eine Zusage nennt eine Uhrzeit.
 
 Lösungs-SQL: [team-c_lager_loesung.sql](team-c_lager_loesung.sql)
 

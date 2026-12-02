@@ -1,9 +1,9 @@
-# Team B: fakt_ansicht aus dem Ereignisstrom
+# Team B: fakt_ansicht aus dem Event Stream
 
-Aufgaben 5.1 und 5.2, Gerüst `tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql`.
+Aufgabe: [tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql](../../../../tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql) (Aufgaben 5.1 und 5.2)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Drei Fragen bestimmen die Lücken: Was geschieht mit einem Artikel, den das
 PIM noch nicht kennt? Welcher Platzhalter gilt für welchen Besuch? Woran
@@ -12,18 +12,20 @@ erkennt ein zweiter Lauf eine Zeile, die es schon gibt?
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 - Nach einem `LEFT JOIN` ohne Partner ist die Spalte der rechten Tabelle
   `NULL`: `WHERE d.artikel_id IS NULL`.
 - `IFF(e.kunde_id IS NULL, -2, -1)` unterscheidet «nicht angemeldet» von
   «Kundennummer ohne Stammsatz».
-- Der Schlüssel des `MERGE` ist der Grain aus dem Kopfkommentar.
+- Der Key des `MERGE` ist der Grain aus dem Kopfkommentar.
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -39,11 +41,11 @@ Wert, etwa weil eine Kundennummer später ihren Stammsatz erhält, führt `WHEN
 MATCHED` ihn nach. Gehörte er zum `ON`, entstünde in diesem Fall eine zweite
 Zeile für dieselbe Kombination.
 
-Die neue Spalte `ist_inferred` ist eine verträgliche Änderung (1.0 wird 1.1):
-Jede bestehende Abfrage läuft weiter und liefert für die bisherigen Sätze
+Die neue Spalte `ist_inferred` ist ein Non-breaking Change (1.0 wird 1.1):
+Jede bestehende Query läuft weiter und liefert für die bisherigen Sätze
 dasselbe.
 
-Ergebnisse:
+### Kontrollwerte
 
 | Prüfung | vor 14.30 Uhr | nach 14.30 Uhr |
 |---|---:|---:|
@@ -60,12 +62,14 @@ zuzuordnen.
 Das Muster «fehlende Tage anfügen» fügt nach 14.30 Uhr nichts an
 (Aufgabe 5.2).
 
-**Typischer Denkfehler:** Die Inferred Members erst nach dem `MERGE`
-anlegen. Der erste Lauf schreibt die 640 Ansichten auf `artikel_sid = -1`. Der
-zweite Lauf findet die neuen Schlüssel, erkennt die Zeilen mit `-1` nicht als
-dieselben Kombinationen und fügt die Ansichten ein zweites Mal ein; die alten
-Zeilen bleiben stehen. Die Reihenfolge in der Datei ist deshalb Teil der
-Lösung.
+### Typische Denkfehler
+
+- Die Inferred Members erst nach dem `MERGE`
+  anlegen. Der erste Lauf schreibt die 640 Ansichten auf `artikel_sid = -1`. Der
+  zweite Lauf findet die neuen Keys, erkennt die Zeilen mit `-1` nicht als
+  dieselben Kombinationen und fügt die Ansichten ein zweites Mal ein; die alten
+  Zeilen bleiben stehen. Die Reihenfolge in der Datei ist deshalb Teil der
+  Lösung.
 
 Lösungs-SQL: [team-b_fakt_ansicht_loesung.sql](team-b_fakt_ansicht_loesung.sql)
 

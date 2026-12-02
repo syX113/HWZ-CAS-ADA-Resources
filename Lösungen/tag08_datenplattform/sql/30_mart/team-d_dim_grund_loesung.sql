@@ -1,15 +1,14 @@
--- =============================================================================
--- sql/30_mart/team-d_dim_grund.sql                                      Lösung
--- Team D, Sprint 2b: dim_grund, ohne Historisierung
+-- Lösung: Team D, Sprint 2b: dim_grund, ohne Historisierung
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-d_dim_grund.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund.md
 --
 -- Objekt            mart.dim_grund
 -- Grain             eine Zeile je Retourengrund
--- Schlüssel         grund_sid aus mart.seq_grund, Business Key grund_id
+-- Keys              grund_sid aus mart.seq_grund, Business Key grund_id
 -- Historisierung    Type 1
 -- Platzhalter       -1 unbekannt
 -- Kontrollwert      7 Sätze (6 Gründe und Platzhalter); G1 mit Umlaut und Eszett
 -- Kontext           Rolle TEAM_D, Warehouse WH_TEAM_D
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -44,6 +43,7 @@ contract_version: 1.0
 freshness_slo:    bei Änderung, verfügbar am Folgetag
 $$;
 
+-- ---------------------------------------------------------------
 -- Kontrolle: 7 Sätze; jede grund_id der Retouren findet ihren Satz (0)
 SELECT (SELECT COUNT(*) FROM mart.dim_grund) AS row_count,
        (SELECT COUNT(*) FROM core.retoure r

@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/10_raw/team-a_shop_crm.sql                                        Lösung
--- Team A, Sprint 1: Shop-Backend und CRM unverändert laden
+-- Lösung: Team A, Sprint 1: Shop-Backend und CRM unverändert laden
+-- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/10_raw/team-a_shop_crm.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm.md
 --
 -- Objekte           raw_shop.bestellung, raw_shop.bestellposition, raw_crm.kunde
 -- Grain             eine Zeile je Zeile der Lieferdatei
@@ -8,11 +8,11 @@
 --                   262'878 (81'232 + 87'564 + 94'082)
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich
 -- Kontext           Rolle TEAM_A, Warehouse WH_TEAM_A
--- =============================================================================
 
 USE DATABASE cas_ada;
 
--- 1  Rohtabellen: alle Fachspalten als Text, wie geliefert; dazu die Herkunft.
+-- ---------------------------------------------------------------
+-- 1  Raw-Tabellen: alle Fachspalten als Text, wie geliefert; dazu die Herkunft.
 --    IF NOT EXISTS statt OR REPLACE: Die Tabelle behält ihre Load-Metadaten,
 --    ein zweiter Lauf lädt keine Datei doppelt.
 CREATE TABLE IF NOT EXISTS raw_shop.bestellung (
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS raw_shop.bestellung (
   status          VARCHAR,
   kanal           VARCHAR,
   anzahl_artikel  VARCHAR,
-  quelldatei      VARCHAR,          -- Pfad in der Landezone
+  quelldatei      VARCHAR,          -- Pfad in der Landing Zone
   zeilennummer    NUMBER,           -- Zeile in der Datei
   geladen_am      TIMESTAMP_LTZ     -- Beginn des Ladelaufs
 );
@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS raw_crm.kunde (
   quelldatei VARCHAR, zeilennummer NUMBER, geladen_am TIMESTAMP_LTZ
 );
 
+-- ---------------------------------------------------------------
 -- 2  Laden mit Herkunft je Zeile. CURRENT_TIMESTAMP ist in COPY nicht erlaubt;
 --    METADATA$START_SCAN_TIME liefert den Zeitpunkt des Ladelaufs.
 COPY INTO raw_shop.bestellung
@@ -66,6 +67,7 @@ FILE_FORMAT = (FORMAT_NAME = 'plattform.ff_csv')
 PATTERN = '.*kunde_2025-.*[.]csv[.]gz'
 ON_ERROR = ABORT_STATEMENT;
 
+-- ---------------------------------------------------------------
 -- 3  Fünf Governance-Angaben am geladenen Objekt
 COMMENT ON TABLE raw_shop.bestellung IS $$
 owner:            Team A
@@ -89,8 +91,9 @@ contract_version: 1.0
 freshness_slo:    Vollabzug dreimal jährlich, verfügbar am Folgetag
 $$;
 
+-- ---------------------------------------------------------------
 -- 4  Vollständigkeit: Zeilen der Quelle gegen Zeilen der Tabelle.
---    Die Abfrage auf die Stage zählt die Zeilen der Dateien, ohne zu laden.
+--    Die Query auf die Stage zählt die Zeilen der Dateien, ohne zu laden.
 SELECT 'bestellung' AS object_name,
        (SELECT COUNT(*) FROM @plattform.landezone/shop/bestellung/ (FILE_FORMAT => 'plattform.ff_csv')) AS source_rows,
        (SELECT COUNT(*) FROM raw_shop.bestellung)                                                    AS table_rows
@@ -104,7 +107,7 @@ SELECT 'kunde',
        (SELECT COUNT(*) FROM raw_crm.kunde);
 -- erwartet: 58'110 / 58'110, 84'310 / 84'310, 262'878 / 262'878
 
--- Dateien in der Landezone und Dateien mit Zeilen in der Tabelle: 365 und 364
+-- Dateien in der Landing Zone und Dateien mit Zeilen in der Tabelle: 365 und 364
 SELECT (SELECT COUNT(*) FROM DIRECTORY(@plattform.landezone)
         WHERE relative_path LIKE 'shop/bestellung/%')          AS files_in_landing_zone,
        (SELECT COUNT(DISTINCT quelldatei) FROM raw_shop.bestellung) AS files_with_rows;

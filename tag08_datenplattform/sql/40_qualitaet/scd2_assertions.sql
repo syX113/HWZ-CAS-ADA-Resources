@@ -1,15 +1,14 @@
--- =============================================================================
--- sql/40_qualitaet/scd2_zusicherungen.sql
--- Review 2: vier Zusicherungen je Type-2-Dimension, geprüft von einem anderen Team
+-- Review 2: vier Assertions je Type-2-Dimension, geprüft von einem anderen Team
+-- Format: Code lesen | Richtzeit: 20 Minuten | Sozialform: Teams prüfen gegenseitig
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/40_qualitaet/scd2_assertions.md
 --
 -- Objekte           mart.dim_kunde (Team A), mart.dim_artikel (Team B)
 -- Erwartet          jede Zeile 0. Jede andere Zahl ist ein Befund.
 -- Kontext           beliebige Teamrolle; die Prüfung liest nur
 -- Aufgabe           4.4 in sprint-2b_dimensionen.md; eine Lücke, zweimal
 --
--- Zu jeder Zusicherung: Welchen Fehler fängt sie, und was würde dieser Fehler
+-- Zu jeder Assertion: Welchen Fehler fängt sie, und was würde dieser Fehler
 -- in einer Fact Table anrichten, die über den halboffenen Zeitraum anschliesst?
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -82,8 +81,9 @@ UNION ALL SELECT 'dim_artikel', 'keine Überschneidung', findings FROM article_o
 UNION ALL SELECT 'dim_artikel', 'keine Lücke', findings FROM article_gap
 UNION ALL SELECT 'dim_artikel', 'kein leerer Zeitraum', findings FROM article_empty;
 
+-- ---------------------------------------------------------------
 -- Teams C und D: zwei Beschlüsse aus Teil 1, die ebenfalls ein Gate verdienen.
--- Platzhalter vorhanden und Schlüsselformat wie vereinbart (je 0)
+-- Platzhalter vorhanden und Key-Format wie vereinbart (je 0)
 SELECT (SELECT 2 - COUNT(*) FROM mart.dim_kunde   WHERE kunde_sid IN (-1, -2))  AS missing_customer_placeholders,
        (SELECT 1 - COUNT(*) FROM mart.dim_artikel WHERE artikel_sid = -1)      AS missing_article_placeholder,
        (SELECT COUNT(*) FROM mart.dim_kunde
@@ -91,7 +91,8 @@ SELECT (SELECT 2 - COUNT(*) FROM mart.dim_kunde   WHERE kunde_sid IN (-1, -2))  
        (SELECT COUNT(*) FROM mart.dim_artikel
          WHERE artikel_sid > 0 AND NOT RLIKE(artikel_id, 'A[0-9]{5}'))          AS article_keys_off_format;
 
--- Kommentar beider Dimensionen gegen den Vertrag aus Aufgabe 1.5
+-- ---------------------------------------------------------------
+-- Kommentar beider Dimensionen gegen den Data Contract aus Aufgabe 1.5
 SELECT table_name, comment
 FROM information_schema.tables
 WHERE table_schema = 'MART' AND table_name IN ('DIM_KUNDE', 'DIM_ARTIKEL');

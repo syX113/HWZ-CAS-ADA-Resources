@@ -1,6 +1,8 @@
-# Sprint 1: Rohschicht, Lösungen
+# Sprint 1: Raw Layer
 
-## Aufgabe 2.1: Rohschicht laden
+Aufgabe: [tag08_datenplattform/sprint-1_raw-layer.md](../../tag08_datenplattform/sprint-1_raw-layer.md)
+
+## Aufgabe 2.1: Raw Layer laden
 
 Die Lösungen zu den Lücken stehen je Team in einer eigenen Datei:
 
@@ -14,7 +16,7 @@ Die Lösungen zu den Lücken stehen je Team in einer eigenen Datei:
 ## Aufgabe 2.2: Der zweite Lauf
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 `COPY INTO` führt je Tabelle Buch darüber, welche Dateien es geladen hat. Was
 geschieht mit diesem Buch, wenn die Tabelle ersetzt wird?
@@ -22,7 +24,9 @@ geschieht mit diesem Buch, wenn die Tabelle ersetzt wird?
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Schritt | Zeilen | Begründung |
 |---|---:|---|
@@ -30,45 +34,64 @@ geschieht mit diesem Buch, wenn die Tabelle ersetzt wird?
 | 2, `CREATE OR REPLACE TABLE` | 58'110 | Die neue Tabelle hat keine Load-Metadaten und lädt alle Dateien neu. |
 | 3, `FORCE = TRUE` | 116'220 | `FORCE` übergeht die Load-Metadaten; jede Bestellung steht zweimal da. |
 
+Die Testtabelle `qualitaet.zweiter_lauf_x` zeigt dieselben Zahlen: 58'110
+nach dem ersten Lauf, dann 58'110, 58'110 und 116'220. `first_loaded`
+springt nach Schritt 2 auf den neuen Ladelauf.
+
+### Begründung
+
 Nach Schritt 2 stimmt die Zahl, aber der Beleg ist weg: `geladen_am` zeigt den
-neuen Ladelauf statt des ursprünglichen, und die Ladehistorie gehört zu
-einer Tabelle, die es nicht mehr gibt. Nach Schritt 3 meldet die Kernschicht die Verdopplung über die
-Zusicherung «Business Key eindeutig».
+neuen Ladelauf statt des ursprünglichen, und die Load History gehört zu
+einer Tabelle, die es nicht mehr gibt. Nach Schritt 3 meldet der Core Layer
+die Verdopplung über die Assertion «Business Key eindeutig».
+
+Geprüft wird an einer neuen, leeren Tabelle und nicht an einem Clone von
+`raw_shop.bestellung`. Ein Clone übernimmt die Zeilen, aber nicht die
+Load-Metadaten: Schon Schritt 1 lüde jede Datei ein zweites Mal, 116'220.
 
 Für Team B: Ein Stream gehört zu genau einer Tabelle. Ersetzt jemand
 `raw_web.event` mit `CREATE OR REPLACE`, geht die Historie der Tabelle
 verloren, und `raw_web.event_neu` wird laut Snowflake-Dokumentation ungültig
-(stale): Der nächste `MERGE` der Kernschicht bricht ab, bis der Stream neu
+(stale): Der nächste `MERGE` des Core Layers bricht ab, bis der Stream neu
 angelegt ist. Ein neu angelegter Stream sieht nur, was nach seiner Entstehung
 geladen wird.
 
-**Typischer Denkfehler:** «Die Zeilenzahl stimmt, also ist alles in
-Ordnung.» Die Rohschicht ist ein Beleg; ein Beleg mit falschem Ladezeitpunkt
-belegt nichts.
+### Typische Denkfehler
+
+- «Die Zeilenzahl stimmt, also ist alles in
+  Ordnung.» Der Raw Layer ist ein Beleg; ein Beleg mit falschem Ladezeitpunkt
+  belegt nichts.
+- Die Vorhersage an `raw_shop.bestellung` selbst prüfen. Ist es geschehen,
+  legt Team A die Tabelle mit `CREATE OR REPLACE` neu an und lädt einmal
+  (58'110). Bei `raw_web.event` legt Team B nach der Tabelle auch den Stream
+  neu an, vor dem ersten `COPY`; der `MERGE` auf `event_id` übernimmt danach
+  nichts doppelt.
 
 </details>
 
 ## Aufgabe 2.3: Abbruch beim Laden der Codeliste
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Die Meldung sagt nicht, dass die Datei kaputt ist. Sie sagt, dass die Bytes
-nicht zur angenommenen Kodierung passen.
+nicht zum angenommenen Encoding passen.
 
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 Die Codeliste kommt aus einem älteren System. Fragen Sie die Stage mit beiden
-Dateiformaten ab und vergleichen Sie die Zeile G1:
+File Formats ab und vergleichen Sie die Zeile G1:
 `SELECT $1, $2 FROM @plattform.landezone/referenz/retourengrund.csv (FILE_FORMAT => 'plattform.ff_csv_latin1');`
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Vorschlag | Zeilen | G1 | Bewertung |
 |---|---:|---|---|
@@ -76,11 +99,13 @@ Dateiformaten ab und vergleichen Sie die Zeile G1:
 | 2, `REPLACE_INVALID_CHARACTERS = TRUE` | 6 | «Gr��e passt nicht» | Jedes Latin-1-Byte für ö und Eszett wird zum Ersatzzeichen U+FFFD. Der Fehler ist danach unsichtbar und nicht mehr umkehrbar. |
 | 3, `plattform.ff_csv_latin1` | 6 | korrekt, mit ö und Eszett | richtig |
 
+### Begründung
+
 Vorschlag 3 ist richtig: Die Datei ist nicht fehlerhaft, sie ist anders
 kodiert. Der Abbruch mit `ABORT_STATEMENT` war erwünscht; er hat verhindert,
-dass falscher Text in die Rohschicht gelangt. Erkannt hätte man das Problem
-vor dem Laden mit einer Abfrage auf die Stage (Tipp 2) oder aus der
-Lieferabsprache, die die Kodierung nennt. Die Kodierung gehört deshalb in
+dass falscher Text in den Raw Layer gelangt. Erkannt hätte man das Problem
+vor dem Laden mit einer Query auf die Stage (Tipp 2) oder aus der
+Lieferabsprache, die das Encoding nennt. Das Encoding gehört deshalb in
 `source_lineage` von `raw_retoure.retourengrund`.
 
 </details>
@@ -88,25 +113,29 @@ Lieferabsprache, die die Kodierung nennt. Die Kodierung gehört deshalb in
 ## Aufgabe 2.4: Review 1, vollständig?
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Vergleichen Sie zwei Zahlen, die unabhängig voneinander entstehen: Dateien in
-der Landezone und Dateien mit Zeilen in der Tabelle, Tage im Kalender und
+der Landing Zone und Dateien mit Zeilen in der Tabelle, Tage im Kalender und
 Tage mit Daten, Retouren und Bestellungen.
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Team | Zahl | Einordnung |
 |---|---|---|
-| A | 364 von 365 Tagesdateien | Fehler der Quelle. `bestellung_2025-02-12.csv` hat 0 Byte. Die Positionsdatei desselben Tages ist vorhanden; ihre 123 Positionen finden keine Bestellung. Mit 18 Positionen mit Bestellnummern B99... sind es 141 Positionen ohne gültige Bestellung. |
-| B | 822'587 Zeilen nach der Nachlieferung von 10.30 Uhr, 818'607 um 10.00 Uhr | Kein Fehler, wenn der Task läuft. Steht die Tabelle um 11.00 Uhr noch bei 818'607, ist der Task angehalten: Fehler beim Laden. Die 3'980 neuen Zeilen enthalten Dubletten; die Rohschicht behält sie, die Kernschicht entfernt sie. |
+| A | 364 von 365 Tagesdateien | Fehler der Quelle. `bestellung_2025-02-12.csv` hat 0 Byte. Die Positionsdatei desselben Tages ist vorhanden; 123 ihrer 124 Positionen finden deshalb keine Bestellung. Dazu kommen 18 Positionen mit Bestellnummern B99..., eine davon am selben Tag: zusammen 141 Positionen ohne gültige Bestellung. |
+| B | 822'587 Zeilen nach der Nachlieferung von 10.30 Uhr, 818'607 um 10.00 Uhr | Kein Fehler, wenn der Task läuft. Steht die Tabelle um 11.00 Uhr noch bei 818'607, ist der Task angehalten: Fehler beim Laden. Die 3'980 neuen Zeilen enthalten Dubletten; der Raw Layer behält sie, der Core Layer entfernt sie. |
 | C | 357 Tage mit Daten, 8 Tage ohne (3.2., 4.2., 17.3., 6.4., 20.7., 9.9., 24.11., 8.12.) | Fehler der Quelle. Ein fehlender Tag ist kein Bestand null, sondern ein unbekannter Bestand; er wird gekennzeichnet, nicht aufgefüllt. Fortschreiben ergäbe 365 x 4'993 = 1'822'445 Zeilen, davon 39'944 erfunden. |
-| D | 53 Retouren, 5'836.40 CHF | Fehler der Quelle. Die Retouren bleiben und erhalten in der Kernschicht ein Kennzeichen. |
+| D | 53 Retouren, 5'836.40 CHF | Fehler der Quelle. Die Retouren bleiben und erhalten im Core Layer ein Kennzeichen. |
 
-**Typischer Denkfehler:** Die leere Datei bei Team A als Ladefehler melden
-und mit `FORCE` erneut laden. Die Datei ist geladen; sie enthält nichts.
+### Typische Denkfehler
+
+- Die leere Datei bei Team A als Ladefehler melden
+  und mit `FORCE` erneut laden. Die Datei ist geladen; sie enthält nichts.
 
 </details>

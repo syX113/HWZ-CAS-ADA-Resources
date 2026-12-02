@@ -1,19 +1,19 @@
--- =============================================================================
--- sql/10_raw/team-b_web_pim.sql
--- Team B, Sprint 1: PIM laden, Strom laden und laufend nachladen
+-- Team B, Sprint 1: PIM laden, Event Stream laden und laufend nachladen
+-- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-b_web_pim.md
 --
 -- Objekte           raw_pim.artikel, raw_pim.preishistorie, raw_web.event,
 --                   Stream raw_web.event_neu, Task raw_web.t_laden
 -- Grain             eine Zeile je Zeile der Lieferdatei
--- Kontrollwert      Zeilen der Dateien in der Landezone; raw_web.event wächst
+-- Kontrollwert      Zeilen der Dateien in der Landing Zone; raw_web.event wächst
 --                   mit jeder Nachlieferung
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich
 -- Kontext           Rolle TEAM_B, Warehouse WH_TEAM_B
--- Aufgabe           2.1 in sprint-1_rohschicht.md; vier Lücken
--- =============================================================================
+-- Aufgabe           2.1 in sprint-1_raw-layer.md; vier Lücken
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  PIM: Artikelstamm und Preishistorie, Text wie geliefert
 CREATE TABLE IF NOT EXISTS raw_pim.artikel (
   artikel_id VARCHAR, bezeichnung VARCHAR, marke VARCHAR, kategorie VARCHAR, abteilung VARCHAR,
@@ -37,10 +37,12 @@ FROM (SELECT $1, $2, $3,
 FILE_FORMAT = (FORMAT_NAME = 'plattform.ff_csv')
 ON_ERROR = ABORT_STATEMENT;
 
--- 2  Strom. Lücke 1: Bringen Sie die drei Blöcke 2a, 2b und 2c in die
+-- ---------------------------------------------------------------
+-- 2  Event Stream. Lücke 1: Bringen Sie die drei Blöcke 2a, 2b und 2c in die
 --    richtige Reihenfolge (Aufgabe 1.6). Was sieht der Stream, wenn er erst
 --    nach dem ersten COPY entsteht?
 
+-- ---------------------------------------------------------------
 -- 2a  Landen: nur Dateien, die noch nicht geladen sind
 COPY INTO raw_web.event
 FROM (SELECT $1, METADATA$FILENAME, METADATA$FILE_ROW_NUMBER, METADATA$START_SCAN_TIME
@@ -49,11 +51,13 @@ FILE_FORMAT = (FORMAT_NAME = 'plattform.ff_json')
 PATTERN = '.*[.]jsonl[.]gz'
 ON_ERROR = ABORT_STATEMENT;
 
+-- ---------------------------------------------------------------
 -- 2b  Stream: speichert keine Daten, nur einen Offset.
---     Lücke 2: Genügt APPEND_ONLY = TRUE? Was geschieht in der Rohschicht
+--     Lücke 2: Genügt APPEND_ONLY = TRUE? Was geschieht im Raw Layer
 --     ausser Einfügen?
 CREATE STREAM IF NOT EXISTS raw_web.event_neu ON TABLE raw_web.event APPEND_ONLY = /* Lücke 2 */;
 
+-- ---------------------------------------------------------------
 -- 2c  Tabelle: das JSON-Dokument unverändert in einer Spalte
 CREATE TABLE IF NOT EXISTS raw_web.event (
   satz          VARIANT,
@@ -62,6 +66,7 @@ CREATE TABLE IF NOT EXISTS raw_web.event (
   geladen_am    TIMESTAMP_LTZ
 );
 
+-- ---------------------------------------------------------------
 -- 3  Wiederholen: derselbe COPY in einem festen Takt.
 --    Lücke 3: Welcher Takt passt zur Zusage «neue Dateien innert 10 Minuten
 --    geladen», und welcher Befehl fehlt, damit der Task überhaupt läuft?
@@ -78,8 +83,9 @@ AS
 /* Lücke 3: fehlender Befehl */
 -- am Ende des Kurstags: ALTER TASK raw_web.t_laden SUSPEND;
 
+-- ---------------------------------------------------------------
 -- 4  Governance-Angaben
---    Lücke 4: classification des Ereignisstroms. Was steht in einem Ereignis
+--    Lücke 4: classification des Event Streams. Was steht in einem Event
 --    ausser Artikel und Kanal? Eine Zeile ansehen:
 --    SELECT satz FROM raw_web.event LIMIT 3;
 COMMENT ON TABLE raw_pim.artikel IS $$
@@ -104,6 +110,7 @@ contract_version: 1.0
 freshness_slo:    neue Dateien innert 10 Minuten geladen
 $$;
 
+-- ---------------------------------------------------------------
 -- 5  Kontrolle
 SELECT (SELECT COUNT(*) FROM raw_pim.artikel)                    AS articles,
        (SELECT COUNT(*) FROM raw_pim.preishistorie)              AS prices,

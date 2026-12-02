@@ -1,17 +1,16 @@
--- =============================================================================
--- sql/30_mart/team-d_fakt_retoure.sql
 -- Team D, Sprint 3: fakt_retoure
+-- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
 --
 -- Objekt            mart.fakt_retoure
--- Grain             eine Zeile je Retoure (retoure_id als degenerierte
+-- Grain             eine Zeile je Retoure (retoure_id als Degenerate
 --                   Dimension). Dimensionen: Tag, Kunde, Artikel, Grund, Lager.
 -- Kennzahlen        menge, retourwert: additiv
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich, auf retourdatum
 -- Kontrollwert      Retouren in CORE ohne die nach dem Ladeschnitt (Abschnitt 2)
 -- Kontext           Rolle TEAM_D, Warehouse WH_TEAM_D
--- Ladelauf          Vollaufbau
+-- Ladelauf          Full Load
 -- Aufgabe           5.1 in sprint-3_fact-tables.md; vier Lücken
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -25,7 +24,7 @@ SELECT d.datum_sid,
        COALESCE(a.artikel_sid, -1)  AS artikel_sid,
        COALESCE(g.grund_sid, -1)    AS grund_sid,
        COALESCE(l.lager_sid, -1)    AS lager_sid,
-       r.retoure_id,                                -- degenerierte Dimension
+       r.retoure_id,                                -- Degenerate Dimension
        r.bestell_id,                                -- Bezug zur Bestellung
        r.menge,
        r.retourwert
@@ -49,9 +48,11 @@ contract_version: 1.0 (gegen dim_kunde 1.0, dim_artikel 1.1, dim_grund 1.0, dim_
 freshness_slo:    verfügbar bis 07.00 des Folgetags
 $$;
 
+-- ---------------------------------------------------------------
 -- 1  Grain eindeutig (0)
 SELECT COUNT(*) - COUNT(DISTINCT retoure_id) AS duplicate_grain FROM mart.fakt_retoure;
 
+-- ---------------------------------------------------------------
 -- 2  Vollständigkeit gegen CORE: Wie viele Retouren liegen nach dem
 --    Ladeschnitt, und geht die Rechnung auf? (Aufgabe 5.4, Meldung a)
 SELECT (SELECT COUNT(*) FROM core.retoure)                               AS core_rows,
@@ -59,6 +60,7 @@ SELECT (SELECT COUNT(*) FROM core.retoure)                               AS core
        (SELECT COUNT(*) FROM mart.fakt_retoure)                          AS fact_rows,
        (SELECT SUM(retourwert) FROM mart.fakt_retoure)                   AS fact_value;
 
+-- ---------------------------------------------------------------
 -- 3  Platzhalter: Welche Dimension hat Zeilen mit -1, und warum?
 SELECT COUNT_IF(kunde_sid = -1)    AS unknown_customer_rows,
        COUNT_IF(artikel_sid = -1)  AS unknown_article_rows,
@@ -66,6 +68,7 @@ SELECT COUNT_IF(kunde_sid = -1)    AS unknown_customer_rows,
        COUNT_IF(lager_sid = -1)    AS unknown_warehouse_rows
 FROM mart.fakt_retoure;
 
+-- ---------------------------------------------------------------
 -- 4  Falle Fan-out: Anschluss an dim_artikel ohne Zeitraumbedingung. Um wie
 --    viel wächst der Retourwert?
 SELECT SUM(r.retourwert) AS inflated_value

@@ -10,14 +10,14 @@ nötig ist, steht hier oder in einer verlinkten Datei.
 | Fact Table | `mart.fakt_...` |
 | Grain | eine Zeile je ... |
 | Kennzahlen und Art | ... (additiv, semi-additiv) |
-| eigene Dimension | `mart.dim_...`, Vertrag `vertraege/dim_....yml`, Version ... |
+| eigene Dimension | `mart.dim_...`, Data Contract `vertraege/dim_....yml`, Version ... |
 | verwendete fremde Dimensionen | ... |
 | Ladeschnitt | 1.1.2026, 00.00 Uhr Europe/Zurich |
 
 ## Dateien in Ausführungsreihenfolge
 
 | Nr. | Datei | erzeugt | Kontrollwert danach |
-|---|---|---|---|
+|---:|---|---|---|
 | 1 | `sql/10_raw/team-..._....sql` | ... | ... Zeilen |
 | 2 | `sql/20_core/team-..._....sql` | ... | ... |
 | 3 | `sql/30_mart/team-..._dim_....sql` | ... | ... Sätze, ... aktuell |

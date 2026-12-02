@@ -1,19 +1,18 @@
--- =============================================================================
--- sql/30_mart/team-b_dim_artikel.sql                                    Lösung
--- Team B, Sprint 2b: dim_artikel, Slowly Changing Dimension Type 2 auf listenpreis
+-- Lösung: Team B, Sprint 2b: dim_artikel, Slowly Changing Dimension Type 2 auf listenpreis
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_dim_artikel.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_dim_artikel.md
 --
 -- Objekt            mart.dim_artikel
 -- Grain             eine Zeile je artikel_id und Gültigkeitszeitraum
--- Schlüssel         artikel_sid aus mart.seq_artikel, Business Key artikel_id
+-- Keys              artikel_sid aus mart.seq_artikel, Business Key artikel_id
 -- Historisierung    Type 2: listenpreis (aus der Preishistorie).
 --                   Type 1: bezeichnung, marke, kategorie, abteilung.
--- Platzhalter       -1 UNBEKANNT; dazu Inferred Members aus dem Strom (Sprint 3)
+-- Platzhalter       -1 UNBEKANNT; dazu Inferred Members aus dem Event Stream (Sprint 3)
 -- Kontrollwert      nach Sprint 2b 49'430 Sätze, davon 29'121 aktuell;
 --                   nach Sprint 3 mit 2 Inferred Members 49'432 und 29'123
 -- Kontext           Rolle TEAM_B, Warehouse WH_TEAM_B
--- Stand             Ende Tag 8, Vertrag 1.1: Sprint 3 hat ist_inferred ergänzt.
---                   In Sprint 2b (Vertrag 1.0) fehlt die Spalte noch.
--- =============================================================================
+-- Stand             Ende Tag 8, Data Contract 1.1: Sprint 3 hat ist_inferred ergänzt.
+--                   In Sprint 2b (Data Contract 1.0) fehlt die Spalte noch.
 
 USE DATABASE cas_ada;
 
@@ -30,9 +29,10 @@ CREATE TABLE IF NOT EXISTS mart.dim_artikel (
   gueltig_ab    DATE,
   gueltig_bis   DATE,
   ist_aktuell   BOOLEAN,
-  ist_inferred  BOOLEAN DEFAULT FALSE   -- seit Vertrag 1.1
+  ist_inferred  BOOLEAN DEFAULT FALSE   -- seit Data Contract 1.1
 );
 
+-- ---------------------------------------------------------------
 -- 1  Platzhalter
 MERGE INTO mart.dim_artikel t
 USING (SELECT -1 AS artikel_sid, 'UNBEKANNT' AS artikel_id, 'UNBEKANNT' AS bezeichnung,
@@ -43,10 +43,11 @@ WHEN NOT MATCHED THEN INSERT (artikel_sid, artikel_id, bezeichnung, marke, kateg
   VALUES (s.artikel_sid, s.artikel_id, s.bezeichnung, s.marke, s.kategorie, s.abteilung,
           '1900-01-01'::DATE, '9999-12-31'::DATE, TRUE);
 
+-- ---------------------------------------------------------------
 -- 2  Versionen aus der Preishistorie: Das Ende einer Version ist der Beginn
 --    der nächsten (LEAD). MERGE auf artikel_id und gueltig_ab. Trifft der
 --    MERGE einen Inferred Member, ersetzen die Werte aus dem PIM die
---    vorläufigen Angaben; der Surrogate Key und damit die Fakten bleiben.
+--    vorläufigen Angaben; der Surrogate Key und damit die Facts bleiben.
 MERGE INTO mart.dim_artikel t
 USING (
   WITH prices AS (
@@ -73,7 +74,8 @@ VALUES
   (s.artikel_id, s.bezeichnung, s.marke, s.kategorie, s.abteilung, s.listenpreis,
    s.gueltig_ab, s.gueltig_bis, s.ist_aktuell);
 
--- 3  Governance-Angaben, identisch mit dem Vertrag (vertraege/dim_artikel.yml)
+-- ---------------------------------------------------------------
+-- 3  Governance-Angaben, identisch mit dem Data Contract (vertraege/dim_artikel.yml)
 COMMENT ON TABLE mart.dim_artikel IS $$
 owner:            Team B
 classification:   intern
@@ -82,6 +84,7 @@ contract_version: 1.1
 freshness_slo:    verfügbar bis 07.00 des Folgetags
 $$;
 
+-- ---------------------------------------------------------------
 -- 4  Kontrolle: 49'430 / 29'121 / 20'309 nach Sprint 2b
 SELECT COUNT(*)                   AS row_count,
        COUNT_IF(ist_aktuell)      AS current_rows,

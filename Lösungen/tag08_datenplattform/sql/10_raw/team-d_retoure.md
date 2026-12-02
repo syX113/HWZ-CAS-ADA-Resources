@@ -1,18 +1,18 @@
 # Team D: Retourenportal laden
 
-Aufgaben 2.1 und 2.3, Gerüst `tag08_datenplattform/sql/10_raw/team-d_retoure.sql`.
+Aufgabe: [tag08_datenplattform/sql/10_raw/team-d_retoure.sql](../../../../tag08_datenplattform/sql/10_raw/team-d_retoure.sql) (Aufgaben 2.1 und 2.3)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Zur Kodierung: Die Abbruchmeldung beschreibt einen Widerspruch zwischen den
-Bytes der Datei und der Annahme des Dateiformats. Welche der beiden Seiten
+Zum Encoding: Die Abbruchmeldung beschreibt einen Widerspruch zwischen den
+Bytes der Datei und der Annahme des File Formats. Welche der beiden Seiten
 lässt sich ändern, ohne die Daten zu verändern?
 
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 - Die Plattform stellt `plattform.ff_csv` (UTF-8) und
   `plattform.ff_csv_latin1` (ISO 8859-1) bereit.
@@ -22,7 +22,9 @@ lässt sich ändern, ohne die Daten zu verändern?
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -32,13 +34,15 @@ lässt sich ändern, ohne die Daten zu verändern?
 
 Ergebnisse: 8'581 Retouren in Quelle und Tabelle, 6 Gründe.
 
-Die 53 Retouren sind ein Befund der Quelle. Sie bleiben in der Rohschicht und
-erhalten in der Kernschicht ein Kennzeichen (`ist_ohne_bestellbezug`).
+Die 53 Retouren sind ein Befund der Quelle. Sie bleiben im Raw Layer und
+erhalten im Core Layer ein Kennzeichen (`ist_ohne_bestellbezug`).
 
-**Typischer Denkfehler:** `r.bestell_id NOT IN (SELECT bestell_id FROM
-raw_shop.bestellung)`. Hier ergibt das ebenfalls 53, aber sobald die
-Unterabfrage ein `NULL` enthält, liefert `NOT IN` keine einzige Zeile mehr
-(Tag 7). `NOT EXISTS` hat diese Falle nicht.
+### Typische Denkfehler
+
+- `r.bestell_id NOT IN (SELECT bestell_id FROM
+  raw_shop.bestellung)`. Hier ergibt das ebenfalls 53, aber sobald die
+  Subquery ein `NULL` enthält, liefert `NOT IN` keine einzige Zeile mehr
+  (Tag 7). `NOT EXISTS` hat diese Falle nicht.
 
 Lösungs-SQL: [team-d_retoure_loesung.sql](team-d_retoure_loesung.sql)
 

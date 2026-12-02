@@ -15,11 +15,14 @@ verwendet: Ihr Surrogate Key muss über alle Ladeläufe stabil bleiben.
 | C | [sql/30_mart/team-c_dim_lager.sql](sql/30_mart/team-c_dim_lager.sql) | `mart.dim_lager` | Type 1 |
 | D | [sql/30_mart/team-d_dim_grund.sql](sql/30_mart/team-d_dim_grund.sql) | `mart.dim_grund` | Type 1 |
 
-**Fertig, wenn** der Surrogate Key aus einer Sequenz stammt, der Platzhalter
-`-1` existiert, Type 2 mit halboffenem Zeitraum umgesetzt ist, die vier
-Zusicherungen bestanden sind, der Data Contract mit Version, Änderungspolitik
-und Zusagen vorliegt und die fünf Governance-Angaben mit dem Vertrag
-übereinstimmen.
+### Definition of Done
+
+- Der Surrogate Key stammt aus einer Sequenz.
+- Der Platzhalter `-1` existiert.
+- Type 2 ist mit halboffenem Zeitraum umgesetzt.
+- Die vier Assertions sind bestanden.
+- Der Data Contract liegt mit Version, Änderungspolitik und Zusagen vor.
+- Die fünf Governance-Angaben stimmen mit dem Data Contract überein.
 
 ## Tipps aus der Praxis
 
@@ -30,31 +33,49 @@ und Zusagen vorliegt und die fünf Governance-Angaben mit dem Vertrag
 - Das Ende einer Version ist der Beginn der nächsten:
   `LEAD(gueltig_ab) OVER (PARTITION BY artikel_id ORDER BY gueltig_ab)`.
 - Ein `MERGE` bricht ab, wenn zwei Zeilen der Quelle auf dieselbe Zeile des
-  Ziels treffen. Die Quelle muss auf dem Schlüssel des `MERGE` eindeutig sein.
-
----
+  Ziels treffen. Die Quelle muss auf dem Key des `MERGE` eindeutig sein.
 
 ## Aufgabe 4.1: Dimension laden
 
-**Situation.** Das Gerüst Ihres Teams lädt die Dimension per `MERGE`. Die
-Lücken betreffen Schlüssel, Platzhalter und Historisierung.
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Lücke im Gerüst | 30 Minuten | im Team, Datei des eigenen Teams |
 
-**Frage.** Füllen Sie die Lücken, führen Sie die Datei zweimal aus und
-vergleichen Sie die Prüfabfrage nach beiden Läufen.
+### Ausgangslage
 
-**Erwartet.** Eine lauffähige Datei; nach dem zweiten Lauf dieselbe
-Zeilenzahl und derselbe höchste Surrogate Key wie nach dem ersten.
+Das Gerüst Ihres Teams lädt die Dimension per `MERGE`. Die Lücken betreffen
+Keys, Platzhalter und Historisierung.
+
+### Material
+
+Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
+
+### Aufgabe
+
+1. Füllen Sie die Lücken.
+2. Führen Sie die Datei zweimal aus.
+3. Vergleichen Sie die Prüf-Query nach beiden Läufen.
+
+### Ergebnis
+
+Eine lauffähige Datei; nach dem zweiten Lauf dieselbe Zeilenzahl und derselbe
+höchste Surrogate Key wie nach dem ersten.
 
 ## Aufgabe 4.2: Type 2 auch auf dem Ort?
 
-**Situation.** Team A historisiert in `dim_kunde` das `segment` (Type 2) und
-überschreibt den `ort` (Type 1). Eine Kollegin schlägt vor, auch den Ort als
-Type 2 zu führen: Umzüge seien für Auswertungen nach Region wichtig.
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Vorhersage | 5 Minuten | im Team |
 
-**Frage.** Schätzen Sie zuerst: Wie viele zusätzliche Versionen entstehen,
-wenn eine neue Version auch dann beginnt, wenn sich `ort` gegenüber dem
-vorherigen Abzug unterscheidet? Prüfen Sie dann mit dieser Abfrage, wie viele
-Ortswechsel zwischen zwei bekannten Orten es gibt:
+### Ausgangslage
+
+Team A historisiert in `dim_kunde` das `segment` (Type 2) und überschreibt
+den `ort` (Type 1). Eine Kollegin schlägt vor, auch den Ort als Type 2 zu
+führen: Umzüge seien für Auswertungen nach Region wichtig.
+
+### Material
+
+Die Query zählt die Ortswechsel zwischen zwei bekannten Orten:
 
 ```sql
 SELECT COUNT(*) AS city_changes
@@ -63,17 +84,37 @@ FROM (SELECT ort, LAG(ort) OVER (PARTITION BY kunde_id ORDER BY abzug_am) AS pre
 WHERE ort <> previous_city;
 ```
 
-Was sind die zusätzlichen Versionen also, und was folgt daraus für den
-Vorschlag?
+### Aufgabe
 
-**Erwartet.** Eine Schätzung, das Ergebnis der Abfrage und eine Entscheidung
-mit Begründung.
+1. Schätzen Sie zuerst: Wie viele zusätzliche Versionen entstehen, wenn eine
+   neue Version auch dann beginnt, wenn sich `ort` gegenüber dem vorherigen
+   Abzug unterscheidet?
+2. Prüfen Sie dann mit der Query, wie viele Ortswechsel zwischen zwei
+   bekannten Orten es gibt.
+3. Was sind die zusätzlichen Versionen also, und was folgt daraus für den
+   Vorschlag?
+
+### Ergebnis
+
+Eine Schätzung, das Ergebnis der Query und eine Entscheidung mit Begründung.
 
 ## Aufgabe 4.3: Neu aufbauen oder nachführen
 
-**Situation.** An Tag 7 entstand `DIM_ARTIKEL` mit `CREATE OR REPLACE TABLE`
-und `ROW_NUMBER()` als Surrogate Key. Für Tag 8 liegen zwei Fassungen vor,
-beide ergeben 49'430 Sätze:
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Vergleich | 10 Minuten | im Team |
+
+### Ausgangslage
+
+An Tag 7 entstand `DIM_ARTIKEL` mit `CREATE OR REPLACE TABLE` und
+`ROW_NUMBER()` als Surrogate Key. Für Tag 8 liegen zwei Fassungen vor, beide
+ergeben 49'430 Sätze.
+
+Am nächsten Morgen liefert das PIM einen neuen Artikel, dessen `artikel_id`
+alphabetisch mitten im Bestand liegt. `fakt_ansicht` ist gestern geladen
+worden und wird per `MERGE` nur ergänzt, nicht neu aufgebaut.
+
+### Material
 
 ```sql
 -- Fassung 1: jeder Lauf baut neu auf
@@ -90,29 +131,45 @@ WHEN MATCHED THEN UPDATE SET ...
 WHEN NOT MATCHED THEN INSERT (...) VALUES (...);
 ```
 
-Am nächsten Morgen liefert das PIM einen neuen Artikel, dessen `artikel_id`
-alphabetisch mitten im Bestand liegt. `fakt_ansicht` ist gestern geladen
-worden und wird per `MERGE` nur ergänzt, nicht neu aufgebaut.
+### Aufgabe
 
-**Frage.** Was geschieht mit den gestern geladenen Zeilen von `fakt_ansicht`,
-wenn Team B Fassung 1 erneut ausführt? Was bei Fassung 2? Warum genügte an
-Tag 7 Fassung 1?
+1. Was geschieht mit den gestern geladenen Zeilen von `fakt_ansicht`, wenn
+   Team B Fassung 1 erneut ausführt?
+2. Was geschieht bei Fassung 2?
+3. Warum genügte an Tag 7 Fassung 1?
 
-**Erwartet.** Je Fassung ein Satz zur Wirkung auf die Fact Table und eine
-Entscheidung.
+### Ergebnis
 
-## Aufgabe 4.4: Review 2, Zusicherungen gegenseitig prüfen
+Je Fassung ein Satz zur Wirkung auf die Fact Table und eine Entscheidung.
 
-**Situation.** Ein Beschluss im Plenum ist noch keine Implementierung. Jedes
-Team prüft die Dimension eines anderen Teams: A prüft `dim_artikel`, B prüft
-`dim_kunde`, C und D prüfen Platzhalter, Schlüsselformat und Kommentar beider
-Type-2-Dimensionen gegen deren Vertrag.
+## Aufgabe 4.4: Review 2, Assertions gegenseitig prüfen
 
-**Frage.** Lesen Sie
-[sql/40_qualitaet/scd2_zusicherungen.sql](sql/40_qualitaet/scd2_zusicherungen.sql)
-und ergänzen Sie die Lücke. Welchen Fehler fängt jede der vier Zusicherungen,
-und was würde dieser Fehler in einer Fact Table anrichten? Führen Sie die
-Datei danach aus.
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Code lesen | 20 Minuten | Teams prüfen gegenseitig |
 
-**Erwartet.** Eine Tabelle mit vier Zeilen (Zusicherung, Fehler, Folge in der
-Fact Table) und das Ergebnis der Prüfung für die geprüfte Dimension.
+### Ausgangslage
+
+Ein Beschluss im Plenum ist noch keine Implementierung. Jedes Team prüft die
+Dimension eines anderen Teams: A prüft `dim_artikel`, B prüft `dim_kunde`,
+C und D prüfen Platzhalter, Key-Format und Kommentar beider
+Type-2-Dimensionen gegen deren Data Contract.
+
+### Material
+
+[sql/40_qualitaet/scd2_assertions.sql](sql/40_qualitaet/scd2_assertions.sql)
+
+### Aufgabe
+
+1. Lesen Sie die Datei und ergänzen Sie die Lücke.
+2. Welchen Fehler fängt jede der vier Assertions, und was würde dieser Fehler
+   in einer Fact Table anrichten?
+3. Führen Sie die Datei danach aus.
+
+### Ergebnis
+
+Eine Tabelle mit vier Zeilen (Assertion, Fehler, Folge in der Fact Table) und
+das Ergebnis der Prüfung für die geprüfte Dimension.
+
+> [!TIP]
+> Tipps und Lösung: [Lösungen/tag08_datenplattform/sprint-2b_dimensionen.md](../Lösungen/tag08_datenplattform/sprint-2b_dimensionen.md)

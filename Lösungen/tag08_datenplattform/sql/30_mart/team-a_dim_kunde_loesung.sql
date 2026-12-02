@@ -1,21 +1,20 @@
--- =============================================================================
--- sql/30_mart/team-a_dim_kunde.sql                                      Lösung
--- Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2 auf segment
+-- Lösung: Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2 auf segment
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --
 -- Objekt            mart.dim_kunde
 -- Grain             eine Zeile je Kunde und Gültigkeitszeitraum
--- Schlüssel         kunde_sid aus mart.seq_kunde, Business Key kunde_id
+-- Keys              kunde_sid aus mart.seq_kunde, Business Key kunde_id
 -- Historisierung    Type 2: segment. Type 1: übrige Attribute, letzter
 --                   bekannter Wert; ein fehlender Ort ist kein Umzug.
 -- Platzhalter       -1 UNBEKANNT (Kundennummer ohne Stammsatz),
---                   -2 NICHT_ANGEMELDET (Ereignis ohne kunde_id)
+--                   -2 NICHT_ANGEMELDET (Event ohne kunde_id)
 -- Kontrollwert      116'684 Sätze, davon 94'045 aktuell (je mit 2 Platzhaltern);
 --                   22'639 Segmentwechsel
 -- Kontext           Rolle TEAM_A, Warehouse WH_TEAM_A
 -- Ladelauf          MERGE: bestehende Sätze behalten ihren Surrogate Key,
 --                   neue Versionen kommen hinzu, alte werden abgeschlossen.
 --                   name und email bleiben in CORE: Keine Auswertung braucht sie.
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -37,7 +36,8 @@ CREATE TABLE IF NOT EXISTS mart.dim_kunde (
   ist_aktuell        BOOLEAN
 );
 
--- 1  Platzhalter mit festem Schlüssel, gültig über jeden denkbaren Zeitraum
+-- ---------------------------------------------------------------
+-- 1  Platzhalter mit festem Key, gültig über jeden denkbaren Zeitraum
 MERGE INTO mart.dim_kunde t
 USING (SELECT -1 AS kunde_sid, 'UNBEKANNT' AS kunde_id, 'UNBEKANNT' AS segment
        UNION ALL
@@ -46,8 +46,9 @@ ON t.kunde_sid = s.kunde_sid
 WHEN NOT MATCHED THEN INSERT (kunde_sid, kunde_id, segment, gueltig_ab, gueltig_bis, ist_aktuell)
   VALUES (s.kunde_sid, s.kunde_id, s.segment, '1900-01-01'::DATE, '9999-12-31'::DATE, TRUE);
 
+-- ---------------------------------------------------------------
 -- 2  Versionen aus allen Abzügen berechnen und per MERGE übernehmen.
---    Schlüssel des MERGE: kunde_id und gueltig_ab. Eine Version, die es schon
+--    Key des MERGE: kunde_id und gueltig_ab. Eine Version, die es schon
 --    gibt, wird nachgeführt (Type-1-Werte, Ende des Zeitraums); eine neue
 --    Version erhält über den DEFAULT den nächsten Wert der Sequenz.
 MERGE INTO mart.dim_kunde t
@@ -91,7 +92,8 @@ VALUES
   (s.kunde_id, s.geschlecht, s.alter_jahre, s.ort, s.region, s.land, s.akquisitionskanal,
    s.segment, s.erfasst_am, s.gueltig_ab, s.gueltig_bis, s.ist_aktuell);
 
--- 3  Governance-Angaben, identisch mit dem Vertrag (vertraege/dim_kunde.yml)
+-- ---------------------------------------------------------------
+-- 3  Governance-Angaben, identisch mit dem Data Contract (vertraege/dim_kunde.yml)
 COMMENT ON TABLE mart.dim_kunde IS $$
 owner:            Team A
 classification:   vertraulich
@@ -100,6 +102,7 @@ contract_version: 1.0
 freshness_slo:    verfügbar bis 07.00 des Folgetags nach einem Vollabzug
 $$;
 
+-- ---------------------------------------------------------------
 -- 4  Kontrolle: 116'684 / 94'045 / 2. Ein zweiter Lauf ändert keine Zahl.
 SELECT COUNT(*)                  AS row_count,
        COUNT_IF(ist_aktuell)     AS current_rows,
@@ -111,4 +114,4 @@ FROM mart.dim_kunde;
 SELECT COUNT(*) AS current_without_city
 FROM mart.dim_kunde
 WHERE ist_aktuell AND kunde_sid > 0 AND ort IS NULL;
--- Die vier Zusicherungen stehen in sql/40_qualitaet/scd2_zusicherungen.sql.
+-- Die vier Assertions stehen in sql/40_qualitaet/scd2_assertions.sql.

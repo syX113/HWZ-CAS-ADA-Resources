@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/30_mart/team-b_fakt_ansicht.sql                                   Lösung
--- Team B, Sprint 3: fakt_ansicht aus dem Ereignisstrom
+-- Lösung: Team B, Sprint 3: fakt_ansicht aus dem Event Stream
+-- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.md
 --
 -- Objekt            mart.fakt_ansicht
 -- Grain             eine Zeile je Tag, Besucher, Artikel und Kanal
@@ -13,14 +13,15 @@
 -- Kontext           Rolle TEAM_B, Warehouse WH_TEAM_B
 -- Ladelauf          MERGE auf dem Grain: neue Kombinationen kommen hinzu,
 --                   bestehende werden neu gezählt. Beliebig oft wiederholbar.
--- =============================================================================
 
 USE DATABASE cas_ada;
 
--- 1  Verträgliche Änderung an dim_artikel (Vertrag 1.0 wird 1.1): neue Spalte
+-- ---------------------------------------------------------------
+-- 1  Non-breaking Change an dim_artikel (Data Contract 1.0 wird 1.1): neue Spalte
 ALTER TABLE mart.dim_artikel ADD COLUMN IF NOT EXISTS ist_inferred BOOLEAN DEFAULT FALSE;
 
--- 2  Inferred Members vor dem Ladelauf: Je artikel_id aus dem Strom, die das
+-- ---------------------------------------------------------------
+-- 2  Inferred Members vor dem Ladelauf: Je artikel_id aus dem Event Stream, die das
 --    PIM nicht kennt, ein Satz mit eigenem Surrogate Key. Ein zweiter Lauf legt
 --    nichts an, weil die Sätze dann existieren.
 INSERT INTO mart.dim_artikel
@@ -40,6 +41,7 @@ contract_version: 1.1
 freshness_slo:    verfügbar bis 07.00 des Folgetags
 $$;
 
+-- ---------------------------------------------------------------
 -- 3  Fact Table einmal anlegen; sie bleibt über die Läufe bestehen
 CREATE TABLE IF NOT EXISTS mart.fakt_ansicht (
   datum_sid    NUMBER,
@@ -50,6 +52,7 @@ CREATE TABLE IF NOT EXISTS mart.fakt_ansicht (
   ansichten    NUMBER
 );
 
+-- ---------------------------------------------------------------
 -- 4  Ladelauf: Ansichten bis zum Ladeschnitt je Grain zählen und per MERGE
 --    übernehmen. Wer nur fehlende Tage anfügt, verliert die Nachträge.
 MERGE INTO mart.fakt_ansicht f
@@ -83,9 +86,10 @@ owner:            Team B
 classification:   vertraulich
 source_lineage:   core.event, mart.dim_datum, mart.dim_artikel, mart.dim_kanal, mart.dim_kunde
 contract_version: 1.0 (gegen dim_artikel 1.1, dim_kunde 1.0, dim_kanal 1.0, dim_datum 1.0)
-freshness_slo:    stündlich, spätestens 60 Minuten nach Ankunft eines Ereignisses
+freshness_slo:    stündlich, spätestens 60 Minuten nach Ankunft eines Events
 $$;
 
+-- ---------------------------------------------------------------
 -- 5  Kontrolle. Vor 14.30: 183'753 / 258'302. Nach 14.30: 184'342 / 259'269.
 SELECT COUNT(*) AS row_count, SUM(ansichten) AS view_count FROM mart.fakt_ansicht;
 
@@ -98,7 +102,7 @@ SELECT COUNT(*) AS core_views
 FROM core.event
 WHERE typ = 'ansicht' AND ist_vor_ladeschnitt;
 
--- Inferred Members und ihre Fakten: 2 Sätze; 636 Zeilen mit 640 Ansichten
+-- Inferred Members und ihre Facts: 2 Sätze; 636 Zeilen mit 640 Ansichten
 SELECT COUNT(DISTINCT a.artikel_id) AS inferred_articles,
        COUNT(*)                     AS fact_rows,
        SUM(f.ansichten)             AS view_count
@@ -115,7 +119,7 @@ ORDER BY kunde_sid;
 
 -- Zum Vergleich, nicht ausführen: das Muster «fehlende Tage anfügen».
 -- Nach 14.30 fallen alle nachgetragenen Ansichten auf Tage, die schon Zeilen
--- haben; die Abfrage fügt nichts an und bleibt bei 183'753 / 258'302 stehen.
+-- haben; die Query fügt nichts an und bleibt bei 183'753 / 258'302 stehen.
 -- INSERT INTO mart.fakt_ansicht
 -- SELECT ... FROM (...) q
 -- WHERE q.datum_sid NOT IN (SELECT DISTINCT datum_sid FROM mart.fakt_ansicht);

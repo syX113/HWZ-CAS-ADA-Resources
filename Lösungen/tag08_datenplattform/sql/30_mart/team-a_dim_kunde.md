@@ -1,9 +1,9 @@
 # Team A: dim_kunde, Type 2 auf dem Segment
 
-Aufgaben 4.1 und 4.2, Gerüst `tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql`.
+Aufgabe: [tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql](../../../../tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql) (Aufgaben 4.1 und 4.2)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Ein zweiter Lauf muss jede Version wiedererkennen, die es schon gibt. Woran
 erkennen Sie eine Version, ohne ihren Surrogate Key zu kennen? Der Kunde
@@ -12,7 +12,7 @@ allein genügt nicht, denn er hat mehrere Versionen.
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 - `DEFAULT mart.seq_kunde.NEXTVAL` vergibt den nächsten Wert, wenn ein
   `INSERT` die Spalte auslässt.
@@ -24,17 +24,19 @@ allein genügt nicht, denn er hat mehrere Versionen.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
 | 1 | `mart.seq_kunde.NEXTVAL` | Die Sequenz vergibt eindeutige Werte über alle Läufe. |
 | 2 | `SELECT -2, 'NICHT_ANGEMELDET', 'NICHT_ANGEMELDET'` | Beschluss aus Aufgabe 1.4: Ansichten ohne `kunde_id` erhalten `-2`, Kundennummern ohne Stammsatz `-1`. Business Key und Text nach dem Muster von `-1`. |
-| 3 | `snapshot_no = 1 OR segment <> previous_segment` | Die erste Version beginnt mit dem ersten Abzug, jede weitere nur bei geändertem Segment. |
+| 3 | `snapshot_no = 1 OR segment <> previous_segment` | Der erste Abzug eines Kunden ergibt die erste Version, gültig ab `erfasst_am`; jeder weitere Abzug nur bei geändertem Segment. |
 | 4 | `COALESCE(LEAD(v.gueltig_ab) OVER (PARTITION BY v.kunde_id ORDER BY v.gueltig_ab), '9999-12-31'::DATE)` | halboffen: Die Version gilt bis zum Tag vor dem Beginn der nächsten. |
 | 5 | `t.kunde_id = s.kunde_id AND t.gueltig_ab = s.gueltig_ab` | Kunde und Beginn bezeichnen eine Version eindeutig. Eine bekannte Version wird nachgeführt, eine neue eingefügt. |
 
-Ergebnisse nach dem ersten und dem zweiten Lauf:
+### Kontrollwerte nach dem ersten und dem zweiten Lauf
 
 | Spalte | Wert |
 |---|---|
@@ -45,14 +47,14 @@ Ergebnisse nach dem ersten und dem zweiten Lauf:
 | aktuelle Sätze ohne bekannten Ort | 902 |
 
 Zwischen zwei Läufen ohne neue Daten ändert sich nichts. Mit einem neuen
-Abzug dürfen neue Versionen mit neuen Schlüsseln hinzukommen, und die bisher
+Abzug dürfen neue Versionen mit neuen Keys hinzukommen, und die bisher
 aktuelle Version eines Kunden mit neuem Segment wird abgeschlossen
-(`gueltig_bis`, `ist_aktuell`). Ein bestehender Schlüssel ändert sich nie.
+(`gueltig_bis`, `ist_aktuell`). Ein bestehender Key ändert sich nie.
 
 Die 902 Kunden ohne Ort hatten in keinem Abzug einen Ort. Type 1 mit dem
 letzten bekannten Wert füllt nur, was je geliefert wurde.
 
-**Typische Denkfehler**
+### Typische Denkfehler
 
 - `ON t.kunde_id = s.kunde_id`: Der erste Lauf fügt alle Versionen ein. Beim
   zweiten Lauf treffen mehrere Versionen der Quelle denselben Satz des Ziels,

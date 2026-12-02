@@ -1,9 +1,9 @@
 # Governance-Gate
 
-Aufgabe 7.1, Gerüst `tag08_datenplattform/sql/40_qualitaet/governance_gate.sql`.
+Aufgabe: [tag08_datenplattform/sql/40_qualitaet/governance_gate.sql](../../../../tag08_datenplattform/sql/40_qualitaet/governance_gate.sql) (Aufgabe 7.1)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Ein Objekt ist unvollständig, wenn mindestens eine der fünf Angaben fehlt.
 Wie verbinden Sie fünf Bedingungen, von denen eine genügt?
@@ -11,7 +11,7 @@ Wie verbinden Sie fünf Bedingungen, von denen eine genügt?
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 `comment NOT ILIKE '%owner:%'` ist für ein Objekt ohne Kommentar weder wahr
 noch falsch, sondern `NULL`, und `WHERE` verwirft die Zeile. Ein Objekt ohne
@@ -20,7 +20,9 @@ Kommentar braucht deshalb eine eigene Bedingung.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 ```sql
   AND (comment IS NULL
@@ -40,7 +42,7 @@ zeigt die Angaben aller 22 Objekte; Abschnitt 3 zeigt `fakt_bestellung`,
 Die Bestandstabelle verbindet keinen Kunden und erbt deshalb keine strengere
 Stufe.
 
-**Typische Denkfehler**
+### Typische Denkfehler
 
 - `AND` statt `OR`: Das Gate meldet nur Objekte, denen alle fünf Angaben
   fehlen.

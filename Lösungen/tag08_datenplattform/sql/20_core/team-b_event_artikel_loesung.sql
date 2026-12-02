@@ -1,39 +1,40 @@
--- =============================================================================
--- sql/20_core/team-b_event_artikel.sql                                  Lösung
--- Team B, Sprint 2a: Ereignisse zerlegen und deduplizieren, PIM typisieren
+-- Lösung: Team B, Sprint 2a: Events zerlegen und deduplizieren, PIM typisieren
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/20_core/team-b_event_artikel.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-b_event_artikel.md
 --
 -- Objekte           core.event, View core.event_sitzung, core.artikel,
 --                   core.preishistorie
--- Grain             je Ereignis (event_id); je Artikel; je Artikel und gueltig_ab
+-- Grain             je Event (event_id); je Artikel; je Artikel und gueltig_ab
 -- Kontrollwert      core.event nach Lieferstufe: 818'607, 822'067, 825'447,
 --                   828'657; davon vor dem Ladeschnitt 818'515, 821'915,
---                   825'215, 828'315. Sitzungen (30 Minuten): 205'672, 205'794,
+--                   825'215, 828'315. Sessions (30 Minuten): 205'672, 205'794,
 --                   205'941, 206'073. Artikel 29'120, Preisstände 49'429
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich, als Kennzeichen
 --                   ist_vor_ladeschnitt; der Filter folgt in MART
 -- Kontext           Rolle TEAM_B, Warehouse WH_TEAM_B
 -- Ladelauf          core.event wächst per MERGE aus dem Stream; die Datei nach
---                   jeder Nachlieferung erneut ausführen. PIM: Vollaufbau.
--- =============================================================================
+--                   jeder Nachlieferung erneut ausführen. PIM: Full Load.
 
 USE DATABASE cas_ada;
 
--- 1  Ereignisse. Die Tabelle entsteht einmal und wächst danach nur.
+-- ---------------------------------------------------------------
+-- 1  Events. Die Tabelle entsteht einmal und wächst danach nur.
 CREATE TABLE IF NOT EXISTS core.event (
   event_id             VARCHAR,
   besucher_id          VARCHAR,
   kunde_id             VARCHAR,        -- NULL: nicht angemeldet
-  sitzung_id           VARCHAR,        -- Sitzung laut Quelle
+  sitzung_id           VARCHAR,        -- Session laut Quelle
   zeitpunkt_utc        TIMESTAMP_NTZ,  -- Event Time, UTC wie geliefert
   datum                DATE,           -- Tag in Europe/Zurich (Festlegung Teil 1)
   ist_vor_ladeschnitt  BOOLEAN,
   typ                  VARCHAR,
-  artikel_id           VARCHAR,        -- NULL: Ereignis ohne Artikel
+  artikel_id           VARCHAR,        -- NULL: Event ohne Artikel
   kanal                VARCHAR,
   quelldatei           VARCHAR,
   geladen_am           TIMESTAMP_LTZ
 );
 
+-- ---------------------------------------------------------------
 -- 2  Neue Zeilen aus dem Stream übernehmen. Der Stream liefert nur, was seit
 --    dem letzten erfolgreichen Verbrauch hinzugekommen ist; ein MERGE, der ihn
 --    liest, setzt den Offset weiter.
@@ -70,8 +71,9 @@ VALUES
   (s.event_id, s.besucher_id, s.kunde_id, s.sitzung_id, s.zeitpunkt_utc, s.datum,
    s.ist_vor_ladeschnitt, s.typ, s.artikel_id, s.kanal, s.quelldatei, s.geladen_am);
 
--- 3  Sitzungen nach der 30-Minuten-Regel (Tag 7). Eine View rechnet bei jeder
---    Abfrage neu; ein nachgetragenes Ereignis kann zwei Sitzungen verbinden.
+-- ---------------------------------------------------------------
+-- 3  Sessions nach der 30-Minuten-Regel (Tag 7). Eine View rechnet bei jeder
+--    Query neu; ein nachgetragenes Event kann zwei Sessions verbinden.
 CREATE OR REPLACE VIEW core.event_sitzung AS
 WITH gaps AS (
   SELECT event_id, besucher_id, zeitpunkt_utc, ist_vor_ladeschnitt,
@@ -86,7 +88,8 @@ SELECT event_id, besucher_id, zeitpunkt_utc, ist_vor_ladeschnitt, new_session,
          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS sitzung_abgeleitet
 FROM gaps;
 
--- 4  PIM: Artikelstamm und Preishistorie typisieren (Vollabzug, Vollaufbau)
+-- ---------------------------------------------------------------
+-- 4  PIM: Artikelstamm und Preishistorie typisieren (Vollabzug, Full Load)
 CREATE OR REPLACE TABLE core.artikel AS
 SELECT artikel_id, bezeichnung, marke, kategorie, abteilung,
        CAST(listenpreis AS NUMBER(10, 2))    AS listenpreis,
@@ -100,15 +103,18 @@ SELECT artikel_id,
        CAST(listenpreis AS NUMBER(10, 2)) AS listenpreis
 FROM raw_pim.preishistorie;
 
+-- ---------------------------------------------------------------
 -- 5  Governance-Angaben
 COMMENT ON TABLE core.event IS $$
 owner:            Team B
 classification:   vertraulich
 source_lineage:   raw_web.event über Stream raw_web.event_neu
 contract_version: 1.0
-freshness_slo:    neue Ereignisse innert 15 Minuten nach Ankunft
+freshness_slo:    neue Events innert 15 Minuten nach Ankunft
 $$;
 COMMENT ON VIEW core.event_sitzung IS $$
+Sessions nach der Regel aus Tag 7: neu nach mehr als 30 Minuten ohne Event
+desselben Besuchers. Die sitzung_id der Quelle zählt anders.
 owner:            Team B
 classification:   vertraulich
 source_lineage:   core.event
@@ -130,6 +136,7 @@ contract_version: 1.0
 freshness_slo:    verfügbar bis 03.00 des Folgetags
 $$;
 
+-- ---------------------------------------------------------------
 -- 6  Kontrolle je Lieferstufe. Erwartet nach der Erstlieferung:
 --    818'607 / 818'607 / 818'515 / 205'672 / 183'740
 SELECT (SELECT COUNT(*) FROM raw_web.event)                                AS raw_rows,
@@ -140,7 +147,7 @@ SELECT (SELECT COUNT(*) FROM raw_web.event)                                AS ra
        (SELECT COUNT(DISTINCT sitzung_id) FROM core.event
          WHERE ist_vor_ladeschnitt)                                        AS sessions_source;
 
--- Zusicherung: event_id eindeutig (0)
+-- Assertion: event_id eindeutig (0)
 SELECT COUNT(*) - COUNT(DISTINCT event_id) AS duplicate_keys FROM core.event;
 
 -- Der Stream ist nach dem MERGE leer, bis neue Dateien geladen werden

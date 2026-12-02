@@ -1,16 +1,16 @@
 # Vorlage: Data Contract je Dimension
 
-Der Vertrag hält fest, worauf sich andere Teams verlassen dürfen: Grain,
-Schlüssel, Attribute mit Historisierung, Platzhalter, Zusagen und Version. Die
+Der Data Contract hält fest, worauf sich andere Teams verlassen dürfen: Grain,
+Keys, Attribute mit Historisierung, Platzhalter, Zusagen und Version. Die
 fünf Governance-Angaben im Kommentar der Tabelle sind die Kurzfassung des
-Vertrags und müssen mit ihm übereinstimmen.
+Data Contracts und müssen mit ihm übereinstimmen.
 
 Ablage: `vertraege/<objekt>.yml` im Workspace des Teams.
 
 ```yaml
-# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Data Contract im Kursformat, an ODCS angelehnt, aber kein ODCS-Dokument
 object: mart.dim_...                 # Schema und Tabelle
-contract_version: "1.0"              # erste Stelle brechend, zweite verträglich
+contract_version: "1.0"              # erste Stelle: Breaking Change, zweite: Non-breaking Change
 status: aktiv                        # Entwurf, aktiv, abgekündigt
 
 # die fünf Governance-Angaben, ausführlich
@@ -47,14 +47,17 @@ change_policy:
 ## Bezug zum Standard
 
 Der Open Data Contract Standard (ODCS) von Bitol beschreibt Data Contracts in
-YAML und ist herstellerunabhängig. Die Kursfelder lassen sich ihm zuordnen:
+YAML und ist herstellerunabhängig. Eine Datei im Kursformat ist selbst kein
+ODCS-Dokument: ODCS 3.2.0 verlangt `apiVersion`, `kind`, `id` und `version`
+und lässt auf oberster Ebene keine anderen Felder zu. Die Kursfelder lassen
+sich ihm aber zuordnen:
 
 | Kursfeld | ODCS |
 |---|---|
 | `owner` | `team` mit `members` |
 | `classification`, `source_lineage` | eigene Angaben in `customProperties` |
 | `contract_version` | `version` |
-| `freshness_slo`, `commitments` | `slaProperties` (Aktualität als `latency`) |
+| `freshness_slo`, `commitments` | `slaProperties` (Freshness als `latency`) |
 | `grain`, `attributes`, `keys` | `schema` mit `properties` |
 | `assertions` | `quality` am Schema-Objekt |
 
@@ -65,8 +68,8 @@ Versioning:
 
 | Änderung | Beispiel | neue Version |
 |---|---|---|
-| verträglich | Attribut kommt hinzu, Wertebereich wird weiter | 1.0 wird 1.1 |
-| brechend | Attribut fällt weg, Typ ändert sich, Grain ändert sich, Schlüsselformat ändert sich | 1.x wird 2.0 |
+| Non-breaking Change | Attribut kommt hinzu, Wertebereich wird weiter | 1.0 wird 1.1 |
+| Breaking Change | Attribut fällt weg, Typ ändert sich, Grain ändert sich, Key-Format ändert sich | 1.x wird 2.0 |
 
-Eine brechende Änderung wird angekündigt und läuft eine Frist lang parallel
+Ein Breaking Change wird angekündigt und läuft eine Frist lang parallel
 zur alten Fassung. Ohne Frist ist die Versionsnummer eine Zahl ohne Folge.

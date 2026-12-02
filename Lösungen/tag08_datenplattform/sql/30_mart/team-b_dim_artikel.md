@@ -1,9 +1,9 @@
 # Team B: dim_artikel, Type 2 auf dem Listenpreis
 
-Aufgaben 4.1 und 4.3, Gerüst `tag08_datenplattform/sql/30_mart/team-b_dim_artikel.sql`.
+Aufgabe: [tag08_datenplattform/sql/30_mart/team-b_dim_artikel.sql](../../../../tag08_datenplattform/sql/30_mart/team-b_dim_artikel.sql) (Aufgaben 4.1 und 4.3)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Jede Zeile der Preishistorie ist eine Version. Wo endet sie? Dort, wo die
 nächste Version desselben Artikels beginnt.
@@ -11,7 +11,7 @@ nächste Version desselben Artikels beginnt.
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 `LEAD(gueltig_ab) OVER (PARTITION BY artikel_id ORDER BY gueltig_ab)` liefert
 den Beginn der nächsten Version desselben Artikels, für die letzte `NULL`.
@@ -19,7 +19,9 @@ den Beginn der nächsten Version desselben Artikels, für die letzte `NULL`.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -33,17 +35,19 @@ Kopfkommentar: Type 2 für `listenpreis`, Type 1 für `bezeichnung`, `marke`,
 
 Ergebnisse: 49'430 Sätze, davon 29'121 aktuell und 20'309 abgeschlossen. Die
 Gegenprobe ergibt 49'429 Preisstände plus Platzhalter, ebenfalls 49'430. Ein
-zweiter Lauf ändert weder die Zahl noch den höchsten Schlüssel.
+zweiter Lauf ändert weder die Zahl noch den höchsten Key.
 
-In Sprint 3 kommen zwei Inferred Members hinzu (Vertrag 1.1, Spalte
+In Sprint 3 kommen zwei Inferred Members hinzu (Data Contract 1.1, Spalte
 `ist_inferred`): 49'432 Sätze, 29'123 aktuell. Die Lösungsdatei zeigt den Stand
 am Ende des Tages. Liefert das PIM einen solchen Artikel nach, findet der
 `MERGE` den Satz über `artikel_id` und `gueltig_ab` und überschreibt die
-vorläufigen Angaben; der Surrogate Key und damit die Fakten bleiben.
+vorläufigen Angaben; der Surrogate Key und damit die Facts bleiben.
 
-**Typischer Denkfehler:** `PARTITION BY` vergessen. `LEAD` liefert dann den
-Beginn der nächsten Zeile irgendeines Artikels; die Zeiträume überschneiden
-sich oder werden leer, und die Zusicherungen in Review 2 schlagen an.
+### Typische Denkfehler
+
+- `PARTITION BY` vergessen. `LEAD` liefert dann den
+  Beginn der nächsten Zeile irgendeines Artikels; die Zeiträume überschneiden
+  sich oder werden leer, und die Assertions in Review 2 schlagen an.
 
 Lösungs-SQL: [team-b_dim_artikel_loesung.sql](team-b_dim_artikel_loesung.sql)
 

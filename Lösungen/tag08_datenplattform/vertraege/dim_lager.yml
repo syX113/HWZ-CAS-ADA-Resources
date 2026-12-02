@@ -1,4 +1,4 @@
-# Data Contract im Kursformat, eine vereinfachte Teilmenge von ODCS
+# Data Contract im Kursformat, an ODCS angelehnt, aber kein ODCS-Dokument
 # Lösung zu Aufgabe 1.5, Team C
 object: mart.dim_lager
 contract_version: "1.0"
@@ -14,7 +14,7 @@ keys:
   surrogate: lager_sid               # NUMBER aus mart.seq_lager, stabil über Ladeläufe
   business: lager_id
 placeholders:
-  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Fakt ohne bekanntes Verteilzentrum"}
+  - {sid: -1, business: "UNBEKANNT", meaning: unbekannt, use: "Fact ohne bekanntes Verteilzentrum"}
 attributes:
   - {name: bezeichnung, type: VARCHAR, scd: 1, description: "eine neue Bezeichnung überschreibt die alte"}
   - {name: breitengrad, type: "NUMBER(9, 6)", scd: 1, description: "Koordinate des Standorts"}

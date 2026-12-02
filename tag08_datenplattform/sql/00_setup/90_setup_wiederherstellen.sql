@@ -1,5 +1,3 @@
--- =============================================================================
--- sql/00_setup/90_setup_wiederherstellen.sql
 -- Übergabe an Tag 15: die Plattform aus dem Repository neu herstellen
 --
 -- Führt alle Dateien des Projekttags in der Reihenfolge des Tages aus, jede
@@ -15,20 +13,20 @@
 --                   die Lösungen sind im Kursrepository veröffentlicht.
 -- Ergebnis          Stand am Ende des Kurstags, alle drei Nachlieferungen
 --                   übernommen; Kontrollwerte in Abschnitt 6
--- Laufzeit          einige Minuten, vor allem Bestand und Ereignisstrom
+-- Laufzeit          einige Minuten, vor allem Bestand und Event Stream
 -- Hinweis           EXECUTE IMMEDIATE FROM liefert nur das Ergebnis der letzten
---                   Anweisung einer Datei. Die Prüfabfragen am Ende der Dateien
+--                   Anweisung einer Datei. Die Prüf-Queries am Ende der Dateien
 --                   laufen mit, ihr Ergebnis ist hier nicht zu sehen.
 --                   Ungetestet: Pfad mit Umlaut und USE-Anweisungen in den
 --                   ausgeführten Dateien. Scheitert ein Schritt, die Datei im
 --                   Workspace öffnen und von Hand ausführen.
--- =============================================================================
 
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE CAS_WH;
 ALTER GIT REPOSITORY WERKSTATT.GIT.KURSREPOSITORY FETCH;
 
--- 0  Plattform: Datenbank, Rollen, Warehouses, Landezone, Kalender und Kanal
+-- ---------------------------------------------------------------
+-- 0  Plattform: Datenbank, Rollen, Warehouses, Landing Zone, Kalender und Kanal
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag08_datenplattform/sql/00_setup/00_setup_plattform.sql';
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag08_datenplattform/sql/00_setup/10_setup_kalender_kanal.sql';
 
@@ -38,7 +36,8 @@ COPY FILES INTO @cas_ada.plattform.landezone/web/
   FILES = ('nachlieferung_1.jsonl.gz', 'nachlieferung_2.jsonl.gz', 'nachlieferung_3.jsonl.gz');
 ALTER STAGE cas_ada.plattform.landezone REFRESH;
 
--- 1  Rohschicht (Sprint 1)
+-- ---------------------------------------------------------------
+-- 1  Raw Layer (Sprint 1)
 USE ROLE team_a;  USE WAREHOUSE wh_team_a;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm_loesung.sql';
 USE ROLE team_b;  USE WAREHOUSE wh_team_b;
@@ -48,7 +47,8 @@ EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/ta
 USE ROLE team_d;  USE WAREHOUSE wh_team_d;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/10_raw/team-d_retoure_loesung.sql';
 
--- 2  Kernschicht (Sprint 2a). Team D braucht raw_shop.bestellung von Team A,
+-- ---------------------------------------------------------------
+-- 2  Core Layer (Sprint 2a). Team D braucht raw_shop.bestellung von Team A,
 --    Team C braucht mart.dim_datum aus Abschnitt 0.
 USE ROLE team_a;  USE WAREHOUSE wh_team_a;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde_loesung.sql';
@@ -59,6 +59,7 @@ EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/ta
 USE ROLE team_d;  USE WAREHOUSE wh_team_d;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure_loesung.sql';
 
+-- ---------------------------------------------------------------
 -- 3  Dimensionen (Sprint 2b)
 USE ROLE team_a;  USE WAREHOUSE wh_team_a;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde_loesung.sql';
@@ -69,6 +70,7 @@ EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/ta
 USE ROLE team_d;  USE WAREHOUSE wh_team_d;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund_loesung.sql';
 
+-- ---------------------------------------------------------------
 -- 4  Fact Tables (Sprint 3). Team B legt dabei die Inferred Members an.
 USE ROLE team_a;  USE WAREHOUSE wh_team_a;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung_loesung.sql';
@@ -79,11 +81,13 @@ EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/ta
 USE ROLE team_d;  USE WAREHOUSE wh_team_d;
 EXECUTE IMMEDIATE FROM '@WERKSTATT.GIT.KURSREPOSITORY/branches/main/Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure_loesung.sql';
 
+-- ---------------------------------------------------------------
 -- 5  Der Task von Team B lädt weiter alle fünf Minuten. Bis Tag 15 anhalten:
 --    Jeder Lauf startet das Warehouse und kostet mindestens 60 Sekunden.
 USE ROLE team_b;
 ALTER TASK cas_ada.raw_web.t_laden SUSPEND;
 
+-- ---------------------------------------------------------------
 -- 6  Kontrollwerte nach der Wiederherstellung
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE CAS_WH;

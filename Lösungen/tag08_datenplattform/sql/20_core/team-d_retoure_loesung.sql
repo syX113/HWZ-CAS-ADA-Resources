@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/20_core/team-d_retoure.sql                                        Lösung
--- Team D, Sprint 2a: Retouren typisieren, Bestellbezug und Ladeschnitt kennzeichnen
+-- Lösung: Team D, Sprint 2a: Retouren typisieren, Bestellbezug und Ladeschnitt kennzeichnen
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/20_core/team-d_retoure.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure.md
 --
 -- Objekte           core.retoure, core.retourengrund
 -- Grain             je Retoure (retoure_id); je Retourengrund
@@ -9,15 +9,18 @@
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich, als Kennzeichen
 --                   ist_nach_ladeschnitt; der Filter folgt in MART
 -- Kontext           Rolle TEAM_D, Warehouse WH_TEAM_D
--- Ladelauf          Vollaufbau aus RAW
--- =============================================================================
+-- Ladelauf          Full Load aus RAW
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Retouren. Nichts wird entfernt: Retouren ohne Bestellbezug und Retouren
 --    nach dem Ladeschnitt bleiben in CORE und erhalten ein Kennzeichen.
 --    Der Bestellbezug wird gegen RAW geprüft, damit Team D nicht auf den
---    Stand von core.bestellung warten muss.
+--    Stand von core.bestellung warten muss. Ein korreliertes NOT EXISTS wie in
+--    Review 1 erlaubt Snowflake nur in WHERE, nicht in der Spaltenliste;
+--    deshalb ein LEFT JOIN. DISTINCT schützt vor einer doppelt geladenen
+--    Bestellung im Raw Layer.
 CREATE OR REPLACE TABLE core.retoure AS
 SELECT r.retoure_id,
        r.bestell_id,
@@ -28,16 +31,19 @@ SELECT r.retoure_id,
        r.lager_id,
        TO_DATE(r.retourdatum)                 AS retourdatum,
        CAST(r.retourwert AS NUMBER(12, 2))    AS retourwert,
-       NOT EXISTS (SELECT 1 FROM raw_shop.bestellung b
-                   WHERE b.bestell_id = r.bestell_id) AS ist_ohne_bestellbezug,
-       TO_DATE(r.retourdatum) >= '2026-01-01'::DATE   AS ist_nach_ladeschnitt
-FROM raw_retoure.retoure r;
+       b.bestell_id IS NULL                   AS ist_ohne_bestellbezug,
+       TO_DATE(r.retourdatum) >= '2026-01-01'::DATE AS ist_nach_ladeschnitt
+FROM raw_retoure.retoure r
+LEFT JOIN (SELECT DISTINCT bestell_id FROM raw_shop.bestellung) b
+       ON b.bestell_id = r.bestell_id;
 
+-- ---------------------------------------------------------------
 -- 2  Codeliste, bereits korrekt dekodiert (Latin-1 in Sprint 1)
 CREATE OR REPLACE TABLE core.retourengrund AS
 SELECT grund_id, bezeichnung, obergruppe
 FROM raw_retoure.retourengrund;
 
+-- ---------------------------------------------------------------
 -- 3  Governance-Angaben
 COMMENT ON TABLE core.retoure IS $$
 owner:            Team D
@@ -54,7 +60,8 @@ contract_version: 1.0
 freshness_slo:    bei Änderung, verfügbar am Folgetag
 $$;
 
--- 4  Zusicherung: retoure_id eindeutig (0)
+-- ---------------------------------------------------------------
+-- 4  Assertion: retoure_id eindeutig (0)
 SELECT COUNT(*) - COUNT(DISTINCT retoure_id) AS duplicate_keys FROM core.retoure;
 
 -- Kennzeichen beziffern: 8'581 / 53 / 224

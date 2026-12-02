@@ -1,7 +1,7 @@
 """Prüft die Referenzlösung von Tag 8 mit DuckDB über die Dateien in daten/.
 
 Die Referenzlösung steht in Snowflake-Syntax im Ordner sql/. Dieses Skript
-baut dieselben Schichten lokal in DuckDB nach, in derselben Logik und mit
+baut dieselben Layers lokal in DuckDB nach, in derselben Logik und mit
 denselben Tabellennamen, und vergleicht jede Zahl, die in den Aufgaben und
 Lösungen von Tag 8 genannt wird, mit ihrem Kontrollwert.
 
@@ -66,13 +66,13 @@ for schema in ["plattform", "raw_referenz", "raw_shop", "raw_crm", "raw_pim", "r
                "raw_retoure", "raw_web", "core", "mart", "qualitaet"]:
     con.execute(f"CREATE SCHEMA {schema}")
 run(con, """
--- Snowflake kennt CONVERT_TIMEZONE(quelle, ziel, zeitstempel) und IFF
+-- Snowflake kennt CONVERT_TIMEZONE(quelle, ziel, timestamp) und IFF
 CREATE MACRO convert_timezone(source_tz, target_tz, ts) AS timezone(target_tz, timezone(source_tz, ts));
 CREATE MACRO iff(c, a, b) AS CASE WHEN c THEN a ELSE b END
 """)
 print("Tag 8, Prüfung der Referenzlösung mit DuckDB", duckdb.__version__)
 
-# Rohdateien mit Herkunft: quelldatei relativ zur Landezone, Zeilennummer je Datei
+# Lieferdateien für den Raw Layer mit Herkunft: quelldatei relativ zur Landing Zone, Zeilennummer je Datei
 RAW_SELECT = ("replace(filename, '{data}/', '') AS quelldatei, "
               "row_number() OVER (PARTITION BY filename) AS zeilennummer, "
               "TIMESTAMP '{loaded}' AS geladen_am").replace("{data}", str(DATA))
@@ -133,12 +133,12 @@ check("dim_kanal, Bezeichnungen ohne Platzhalter",
       one(con, "SELECT count(DISTINCT bezeichnung) FROM mart.dim_kanal WHERE kanal_sid > 0"), 6)
 
 # ==========================================================================
-# Sprint 1: RAW-Schicht (sql/10_raw)
+# Sprint 1: Raw Layer (sql/10_raw)
 # ==========================================================================
-print("\nSprint 1, RAW-Schicht")
+print("\nSprint 1, Raw Layer")
 # Team A: Shop und CRM
 order_files = files(paths.SHOP_ORDERS, "bestellung_*.csv")
-check("Tagesdateien bestellung in der Landezone", len(order_files), 365)
+check("Tagesdateien bestellung in der Landing Zone", len(order_files), 365)
 non_empty = [p for p in order_files if p.stat().st_size > 0]
 check("Tagesdateien bestellung mit Inhalt", len(non_empty), 364)
 check("leere Tagesdatei", [p.name for p in order_files if p.stat().st_size == 0],
@@ -155,7 +155,32 @@ check("raw_crm.kunde", one(con, "SELECT count(*) FROM raw_crm.kunde"), 262878)
 check("raw_crm.kunde je Vollabzug", rows(con, """
     SELECT count(*) FROM raw_crm.kunde GROUP BY quelldatei ORDER BY quelldatei"""),
       [(81232,), (87564,), (94082,)])
-# Team B: PIM; der Strom folgt weiter unten in vier Lieferstufen
+
+# Aufgabe 2.2 an der Testtabelle qualitaet.zweiter_lauf_x. Snowflake führt je Tabelle
+# Load-Metadaten und lädt mit COPY INTO nur Dateien, die darin fehlen; DuckDB kennt sie
+# nicht, deshalb hier als Menge der geladenen Dateien je Tabelle nachgebildet.
+order_file_rows = dict(rows(con, "SELECT quelldatei, count(*) FROM raw_shop.bestellung GROUP BY 1"))
+
+
+def copy_into(table: dict, force: bool = False) -> int:
+    """COPY INTO mit Load-Metadaten; table = {'rows': Zeilen, 'loaded': geladene Dateien}."""
+    new_files = [f for f in order_file_rows if force or f not in table["loaded"]]
+    table["rows"] += sum(order_file_rows[f] for f in new_files)
+    table["loaded"].update(new_files)
+    return table["rows"]
+
+
+test_table = {"rows": 0, "loaded": set()}               # CREATE TABLE IF NOT EXISTS
+first_run = copy_into(test_table)
+step_1 = copy_into(test_table)                           # Datei noch einmal
+test_table = {"rows": 0, "loaded": set()}               # CREATE OR REPLACE: neue Tabelle
+step_2 = copy_into(test_table)
+step_3 = copy_into(test_table, force=True)               # nur COPY, mit FORCE = TRUE
+check("Aufgabe 2.2: erster Lauf, Schritt 1, 2, 3", [first_run, step_1, step_2, step_3],
+      [58110, 58110, 58110, 116220])
+clone = {"rows": first_run, "loaded": set()}            # CLONE: Zeilen ja, Load-Metadaten nein
+check("Aufgabe 2.2: Clone statt Testtabelle, Schritt 1", copy_into(clone), 116220)
+# Team B: PIM; der Event Stream folgt weiter unten in vier Lieferstufen
 raw_csv("raw_pim.artikel", [paths.PIM / "artikel.csv"])
 raw_csv("raw_pim.preishistorie", [paths.PIM / "preishistorie.csv"])
 check("raw_pim.artikel", one(con, "SELECT count(*) FROM raw_pim.artikel"), 29120)
@@ -213,11 +238,11 @@ check("Kanal im Shop, Zählung je Rohwert", rows(con, """
       [("Search", 40947), ("Organic", 8702), ("Facebook", 3318), ("Email", 2811), ("Display", 2332)])
 
 # ==========================================================================
-# Sprint 2a: CORE-Schicht der Batch-Quellen (sql/20_core)
+# Sprint 2a: Core Layer der Batch-Quellen (sql/20_core)
 # ==========================================================================
-print("\nSprint 2a, CORE-Schicht")
+print("\nSprint 2a, Core Layer")
 run(con, """
--- Team A: Bestellung; Zeitstempel in UTC, Datum in Europe/Zurich (lokal geliefert)
+-- Team A: Bestellung; Timestamps in UTC, Datum in Europe/Zurich (lokal geliefert)
 CREATE TABLE core.bestellung AS
 SELECT bestell_id,
        kunde_id,
@@ -294,9 +319,10 @@ SELECT r.retoure_id, r.bestell_id, r.kunde_id, r.artikel_id,
        r.grund_id, r.lager_id,
        CAST(r.retourdatum AS DATE)           AS retourdatum,
        CAST(r.retourwert AS DECIMAL(12, 2))  AS retourwert,
-       NOT EXISTS (SELECT 1 FROM raw_shop.bestellung b WHERE b.bestell_id = r.bestell_id) AS ist_ohne_bestellbezug,
+       b.bestell_id IS NULL                  AS ist_ohne_bestellbezug,
        CAST(r.retourdatum AS DATE) >= DATE '2026-01-01' AS ist_nach_ladeschnitt
-FROM raw_retoure.retoure r;
+FROM raw_retoure.retoure r
+LEFT JOIN (SELECT DISTINCT bestell_id FROM raw_shop.bestellung) b ON b.bestell_id = r.bestell_id;
 CREATE TABLE core.retourengrund AS
 SELECT grund_id, bezeichnung, obergruppe FROM raw_retoure.retourengrund
 """)
@@ -342,9 +368,9 @@ check("Retouren ohne Bestellbezug", one(con, "SELECT count(*) FROM core.retoure 
 check("Retouren nach dem Ladeschnitt", one(con, "SELECT count(*) FROM core.retoure WHERE ist_nach_ladeschnitt"), 224)
 
 # ==========================================================================
-# Strom: vier Lieferstufen, CORE je Stufe nachgeführt (Team B)
+# Event Stream: vier Lieferstufen, CORE je Stufe nachgeführt (Team B)
 # ==========================================================================
-print("\nStrom, Lieferstufen")
+print("\nEvent Stream, Lieferstufen")
 run(con, """
 CREATE TABLE raw_web.event (satz JSON, quelldatei VARCHAR, zeilennummer BIGINT, geladen_am TIMESTAMP);
 CREATE TABLE core.event (
@@ -352,7 +378,7 @@ CREATE TABLE core.event (
     zeitpunkt_utc TIMESTAMP, datum DATE, ist_vor_ladeschnitt BOOLEAN, typ VARCHAR,
     artikel_id VARCHAR, kanal VARCHAR, quelldatei VARCHAR, geladen_am TIMESTAMP)
 """)
-# Sitzungen nach der 30-Minuten-Regel; Snowflake: DATEDIFF('second', ...) gleich
+# Sessions nach der 30-Minuten-Regel; Snowflake: DATEDIFF('second', ...) gleich
 run(con, """
 CREATE VIEW core.event_sitzung AS
 WITH gaps AS (
@@ -636,7 +662,7 @@ check("davon Ortswechsel zwischen zwei bekannten Orten", one(con, """
         FROM core.kunde_abzug)
     WHERE ort <> previous_ort"""), 0)
 
-# Vier Zusicherungen je Type-2-Dimension (sql/40_qualitaet/scd2_zusicherungen.sql)
+# Vier Assertions je Type-2-Dimension (sql/40_qualitaet/scd2_assertions.sql)
 for dim, key, sid in [("mart.dim_kunde", "kunde_id", "kunde_sid"), ("mart.dim_artikel", "artikel_id", "artikel_sid")]:
     check(f"{dim}: Surrogate Key eindeutig", one(con, f"SELECT count(*) - count(DISTINCT {sid}) FROM {dim}"), 0)
     check(f"{dim}: genau ein aktueller Satz je Business Key", one(con, f"""
@@ -762,10 +788,14 @@ check("Falle 1 bei Team C: Zeilen, mehrfacher Grain, Stichtag", rows(con, """
     SELECT count(*), count(*) - count(DISTINCT (datum_sid, artikel_sid, lager_id)),
            sum(CASE WHEN datum = DATE '2025-12-31' THEN bestand ELSE 0 END)
     FROM fanned_out"""), [(3034143, 0, 134569)])
-check("Falle 1 bei Team A: mehrfache Positionen", one(con, """
-    SELECT count(*) - count(DISTINCT (p.bestell_id, p.position_nr))
-    FROM core.bestellposition p JOIN core.bestellung b ON b.bestell_id = p.bestell_id
-    JOIN mart.dim_artikel a ON a.artikel_id = p.artikel_id WHERE p.ist_gueltig"""), 49888)
+check("Falle 1 bei Team A: überzählige Zeilen, Positionen mehrfach, zwei- und dreimal", rows(con, """
+    WITH fanned_out AS (
+      SELECT p.bestell_id, p.position_nr, count(*) AS n
+      FROM core.bestellposition p JOIN core.bestellung b ON b.bestell_id = p.bestell_id
+      JOIN mart.dim_artikel a ON a.artikel_id = p.artikel_id WHERE p.ist_gueltig
+      GROUP BY 1, 2)
+    SELECT sum(n) - count(*), count_if(n > 1), count_if(n = 2), count_if(n = 3) FROM fanned_out"""),
+      [(49888, 39342, 28796, 10546)])
 
 check("fakt_retoure, Zeilen", one(con, "SELECT count(*) FROM mart.fakt_retoure"), 8357)
 check("fakt_retoure, Summe retourwert", one(con, "SELECT sum(retourwert) FROM mart.fakt_retoure"), 509254.25)
@@ -776,16 +806,18 @@ check("Retouren bis zum Ladeschnitt, Kundennummer ohne Stammsatz oder leer", one
     SELECT count(*) FROM core.retoure r
     WHERE NOT r.ist_nach_ladeschnitt
       AND NOT EXISTS (SELECT 1 FROM core.kunde_abzug k WHERE k.kunde_id = r.kunde_id)"""), 158)
-check("fakt_retoure, ohne Ladeschnitt (Wert in KONTROLLWERTE.md)", one(con, """
-    SELECT count(*) || ' / ' || sum(retourwert) FROM core.retoure"""), "8581 / 523656.97")
+check("Review 3, Meldung a: alle Retouren ohne Ladeschnitt, davon nach dem Ladeschnitt", rows(con, """
+    SELECT count(*), CAST(sum(retourwert) AS DOUBLE), count_if(ist_nach_ladeschnitt),
+           CAST(sum(CASE WHEN ist_nach_ladeschnitt THEN retourwert ELSE 0 END) AS DOUBLE)
+    FROM core.retoure"""), [(8581, 523656.97, 224, 14402.72)])
 check("Falle 1 bei Team D: Fan-out ohne Zeitraumbedingung", one(con, """
     SELECT sum(r.retourwert) FROM core.retoure r JOIN mart.dim_artikel a ON a.artikel_id = r.artikel_id
     WHERE r.retourdatum < DATE '2026-01-01'"""), 871075.48)
 
 # ==========================================================================
-# Strom: Lieferstufen, CORE je Stufe, fakt_ansicht in zwei Läufen (Team B)
+# Event Stream: Lieferstufen, CORE je Stufe, fakt_ansicht in zwei Läufen (Team B)
 # ==========================================================================
-print("\nStrom, Lieferstufen und fakt_ansicht")
+print("\nEvent Stream, Lieferstufen und fakt_ansicht")
 con.execute("""CREATE TABLE mart.fakt_ansicht (datum_sid INTEGER, besucher_id VARCHAR, artikel_sid INTEGER,
                                                kanal_sid INTEGER, kunde_sid INTEGER, ansichten BIGINT)""")
 con.execute("CREATE TABLE mart.fakt_ansicht_utc AS SELECT * FROM mart.fakt_ansicht")
@@ -804,7 +836,7 @@ INFERRED = """
 con.execute("ALTER TABLE mart.dim_artikel ADD COLUMN IF NOT EXISTS ist_inferred BOOLEAN DEFAULT FALSE")
 for no, (label, file_list, loaded) in enumerate(stages):
     load_stage(file_list, loaded)
-    check(f"{label}: roh, CORE, im Geschäftsjahr, Ansichten, Sitzungen, Sitzungen laut Quelle",
+    check(f"{label}: RAW, CORE, im Geschäftsjahr, Ansichten, Sessions, Sessions laut Quelle",
           stage_figures(CUT_ZURICH), expected_zurich[no])
     check(f"{label}: dieselben Werte mit Ladeschnitt in UTC (KONTROLLWERTE.md)",
           stage_figures(CUT_UTC), expected_utc[no])
@@ -856,7 +888,7 @@ check("fakt_ansicht, Grain eindeutig", one(con, """
 check("fakt_ansicht, Zeilen und Ansichten zu A99001/A99002", one(con, """
     SELECT (count(*), sum(f.ansichten)) FROM mart.fakt_ansicht f JOIN mart.dim_artikel a USING (artikel_sid)
     WHERE a.ist_inferred"""), (636, 640))
-check("Ereignisse zu A99001/A99002 im Geschäftsjahr", one(con, f"""
+check("Events zu A99001/A99002 im Geschäftsjahr", one(con, f"""
     SELECT count(*) FROM core.event WHERE artikel_id IN ('A99001', 'A99002') AND {CUT_ZURICH}"""), 640)
 check("fakt_ansicht, Zeilen mit artikel_sid -1", one(con, "SELECT count(*) FROM mart.fakt_ansicht WHERE artikel_sid = -1"), 0)
 check("fakt_ansicht, Zeilen nicht angemeldet (kunde_sid -2)",
@@ -864,10 +896,10 @@ check("fakt_ansicht, Zeilen nicht angemeldet (kunde_sid -2)",
 check("fakt_ansicht, Zeilen mit kunde_sid -1", one(con, "SELECT count(*) FROM mart.fakt_ansicht WHERE kunde_sid = -1"), 2152)
 check("dim_artikel nach Sprint 3: Sätze, aktuell", one(con, """
     SELECT (count(*), count(*) FILTER (WHERE ist_aktuell)) FROM mart.dim_artikel"""), (49432, 29123))
-check("Ereignisse ohne kunde_id im Geschäftsjahr, Anteil in Prozent", one(con, f"""
+check("Events ohne kunde_id im Geschäftsjahr, Anteil in Prozent", one(con, f"""
     SELECT round(100.0 * count(*) FILTER (WHERE kunde_id IS NULL) / count(*), 1) FROM core.event WHERE {CUT_ZURICH}"""), 27.1)
 check("Besucher im Geschäftsjahr", one(con, f"SELECT count(DISTINCT besucher_id) FROM core.event WHERE {CUT_ZURICH}"), 143693)
-check("Ereignisse nach dem Ladeschnitt (Europe/Zurich)", one(con, f"SELECT count(*) FROM core.event WHERE NOT ({CUT_ZURICH})"), 342)
+check("Events nach dem Ladeschnitt (Europe/Zurich)", one(con, f"SELECT count(*) FROM core.event WHERE NOT ({CUT_ZURICH})"), 342)
 check("davon zwischen 23.00 und 24.00 UTC am 31.12.2025", one(con, f"""
     SELECT count(*) FROM core.event WHERE NOT ({CUT_ZURICH}) AND {CUT_UTC}"""), 92)
 check("Ansichten, deren Tag in UTC und in Europe/Zurich verschieden ist", one(con, f"""
@@ -911,7 +943,7 @@ check("Höchstwert umsatz_je_ansicht", one(con, """
 check("Top 5 Kategorien nach Umsatz", [r[0] for r in rows(con, """
     SELECT kategorie FROM qualitaet.umsatz_je_ansicht GROUP BY 1 ORDER BY sum(umsatz) DESC NULLS LAST LIMIT 5""")],
       ["Outerwear & Coats", "Jeans", "Sweaters", "Suits & Sport Coats", "Fashion Hoodies & Sweatshirts"])
-check("Faktenzeilen der beiden Beiträge", one(con, """
+check("Fact-Zeilen der beiden Beiträge", one(con, """
     SELECT (SELECT count(*) FROM mart.fakt_bestellung) + (SELECT count(*) FROM mart.fakt_ansicht)"""), 255975)
 check("direkter JOIN der beiden Fact Tables, Summe umsatz", one(con, """
     WITH r AS (SELECT d.monat, a.kategorie, f.umsatz FROM mart.fakt_bestellung f
@@ -957,9 +989,9 @@ check("Zellen unter fünf Kunden: Monat, Kategorie, Kunden", rows(con, """
     JOIN mart.dim_artikel a USING (artikel_sid) JOIN mart.dim_kunde k USING (kunde_sid)
     GROUP BY 1, 2 HAVING n < 5 ORDER BY n, 1"""),
       [(3, "Clothing Sets", 1), (1, "Clothing Sets", 3), (5, "Clothing Sets", 3), (4, "Clothing Sets", 4)])
-check("Schlüsselformat: kunde_id ausserhalb K und sechs Ziffern", one(con, """
+check("Key-Format: kunde_id ausserhalb K und sechs Ziffern", one(con, """
     SELECT count(*) FROM mart.dim_kunde WHERE kunde_sid > 0 AND NOT regexp_full_match(kunde_id, 'K[0-9]{6}')"""), 0)
-check("Schlüsselformat: artikel_id ausserhalb A und fünf Ziffern", one(con, """
+check("Key-Format: artikel_id ausserhalb A und fünf Ziffern", one(con, """
     SELECT count(*) FROM mart.dim_artikel WHERE artikel_sid > 0 AND NOT regexp_full_match(artikel_id, 'A[0-9]{5}')"""), 0)
 check("negative Bestände", one(con, "SELECT count(*) FROM core.bestand WHERE bestand < 0"), 0)
 check("lager_id ohne Satz in dim_lager: Bestand, Retouren", one(con, """
@@ -999,7 +1031,136 @@ check("Nachlieferungen, Zeilen je Lieferung", [r[0] for r in rows(con, """
     SELECT count(*) FROM raw_web.event GROUP BY geladen_am ORDER BY geladen_am""")], [818607, 3980, 3870, 3700])
 
 # ==========================================================================
-# Governance-Angaben (sql/40_qualitaet/governance_angaben.sql)
+# Reflexionen 1 bis 3 (reflexion-*.md): Zahlen aus Aufgaben und Lösungen
+# ==========================================================================
+print("\nReflexionen 1 bis 3")
+VIEWS = "typ = 'ansicht' AND ist_vor_ladeschnitt"
+BEFORE_NL3 = f"geladen_am < TIMESTAMP '{COURSE_DAY} 14:30'"
+GRAIN_VARIANTS = """
+    SELECT (count(*), count(DISTINCT (datum, besucher_id, artikel_id, kanal)), count(DISTINCT (datum, artikel_id, kanal)))
+    FROM core.event WHERE {views}"""
+e_rows, b_rows, t_rows = one(con, GRAIN_VARIANTS.format(views=VIEWS))
+check("Reflexion 1: Zeilen der Varianten E, B, T nach allen Nachlieferungen", (e_rows, b_rows, t_rows),
+      (259269, 184342, 183767))
+check("Reflexion 1: dieselben vor der dritten Nachlieferung",
+      one(con, GRAIN_VARIANTS.format(views=f"{VIEWS} AND {BEFORE_NL3}")), (258302, 183753, 183203))
+check("Reflexion 1: T spart gegenüber B Zeilen, in Prozent", (b_rows - t_rows, round(100 * (b_rows - t_rows) / b_rows, 1)),
+      (575, 0.3))
+check("Reflexion 1: E hat mehr Zeilen als B, in Prozent", round(100 * (e_rows - b_rows) / b_rows), 41)
+check("Reflexion 1: Zellen von T, davon mit einem Besucher, mit fünf und mehr, höchstens", one(con, f"""
+    SELECT (count(*), count(*) FILTER (WHERE visitors = 1), count(*) FILTER (WHERE visitors >= 5), max(visitors))
+    FROM (SELECT datum, artikel_id, kanal, count(DISTINCT besucher_id) AS visitors
+          FROM core.event WHERE {VIEWS} GROUP BY 1, 2, 3)"""), (183767, 183198, 0, 3))
+check("Reflexion 1: Zellen Monat x Kategorie, kleinste Zahl Besucher", one(con, """
+    SELECT (count(*), min(n)) FROM (
+        SELECT d.monat, coalesce(a.kategorie, 'ohne Kategorie'), count(DISTINCT f.besucher_id) AS n
+        FROM mart.fakt_ansicht f JOIN mart.dim_datum d USING (datum_sid)
+        JOIN mart.dim_artikel a USING (artikel_sid)
+        GROUP BY 1, 2)"""), (336, 9))
+check("Reflexion 1: Ansichten nicht angemeldeter Besucher, in fakt_ansicht (kunde_sid -2), Anteil in Prozent",
+      one(con, f"""
+    SELECT ((SELECT count(*) FROM core.event WHERE {VIEWS} AND kunde_id IS NULL),
+            (SELECT sum(ansichten) FROM mart.fakt_ansicht WHERE kunde_sid = -2),
+            (SELECT round(100.0 * sum(ansichten) FILTER (WHERE kunde_sid = -2) / sum(ansichten), 1)
+             FROM mart.fakt_ansicht))"""), (99571, 99571, 38.4))
+check("Reflexion 1: verschiedene Besucher mit Ansichten im Jahr, Summe der Monatswerte", one(con, f"""
+    SELECT ((SELECT count(DISTINCT besucher_id) FROM core.event WHERE {VIEWS}),
+            (SELECT sum(n) FROM (SELECT month(datum), count(DISTINCT besucher_id) AS n
+                                 FROM core.event WHERE {VIEWS} GROUP BY 1)))"""), (143640, 155338))
+check("Reflexion 1: Dezember, Outerwear & Coats: verschiedene Besucher, Summe der Tageswerte", one(con, """
+    WITH december AS (
+        SELECT d.datum, f.besucher_id FROM mart.fakt_ansicht f
+        JOIN mart.dim_datum d USING (datum_sid) JOIN mart.dim_artikel a USING (artikel_sid)
+        WHERE d.monat = 12 AND a.kategorie = 'Outerwear & Coats')
+    SELECT ((SELECT count(DISTINCT besucher_id) FROM december),
+            (SELECT sum(n) FROM (SELECT datum, count(DISTINCT besucher_id) AS n FROM december GROUP BY 1)))"""),
+      (999, 1006))
+check("Reflexion 1: dritte Nachlieferung, neue Zeilen in E, neue und geänderte Zeilen in B", one(con, f"""
+    SELECT ((SELECT count(*) FROM core.event WHERE {VIEWS} AND NOT ({BEFORE_NL3})),
+            (SELECT count(*) FROM mart.fakt_ansicht f
+             WHERE NOT EXISTS (SELECT 1 FROM qualitaet.fakt_ansicht_lauf1 b
+                               WHERE (b.datum_sid, b.besucher_id, b.artikel_sid, b.kanal_sid)
+                                   = (f.datum_sid, f.besucher_id, f.artikel_sid, f.kanal_sid))),
+            (SELECT count(*) FROM mart.fakt_ansicht f
+             JOIN qualitaet.fakt_ansicht_lauf1 b USING (datum_sid, besucher_id, artikel_sid, kanal_sid)
+             WHERE f.ansichten <> b.ansichten OR f.kunde_sid <> b.kunde_sid))"""), (967, 589, 377))
+
+check("Reflexion 2: Kunden je Vollabzug", [r[0] for r in rows(con, """
+    SELECT count(*) FROM core.kunde_abzug GROUP BY abzug_am ORDER BY abzug_am""")], [81195, 87526, 94043])
+check("Reflexion 2: Versionen in dim_kunde ohne Platzhalter",
+      one(con, "SELECT count(*) FROM mart.dim_kunde WHERE kunde_sid > 0"), 116682)
+check("Reflexion 2: Segmentwechsel je Abzugstag", rows(con, """
+    SELECT strftime(gueltig_ab, '%d.%m.'), count(*) FROM (
+        SELECT gueltig_ab, row_number() OVER (PARTITION BY kunde_id ORDER BY gueltig_ab) AS version_no
+        FROM mart.dim_kunde WHERE kunde_sid > 0)
+    WHERE version_no > 1 GROUP BY 1 ORDER BY 1"""), [("15.07.", 10665), ("15.11.", 11974)])
+check("Reflexion 2: Kunden mit zwei verschiedenen Orten in dim_kunde", one(con, """
+    SELECT count(*) FROM (SELECT kunde_id FROM mart.dim_kunde WHERE kunde_sid > 0 GROUP BY 1
+                          HAVING count(DISTINCT ort) > 1)"""), 0)
+# Datei von Team A mit nur dem neusten Abzug, auf einer Kopie von dim_kunde
+con.execute("CREATE TABLE qualitaet.dim_kunde_neuster_abzug AS SELECT * FROM mart.dim_kunde")
+newest_only = DIMENSIONS.split("-- Team B: dim_artikel")[0]
+run(con, newest_only.replace("mart.dim_kunde", "qualitaet.dim_kunde_neuster_abzug")
+                    .replace("FROM core.kunde_abzug",
+                             "FROM (SELECT * FROM core.kunde_abzug WHERE abzug_am = DATE '2025-11-15')"))
+check("Reflexion 2: nur neuster Abzug, Sätze unverändert, Kunden ohne genau einen aktuellen Satz, Überschneidungen",
+      one(con, """
+    SELECT ((SELECT count(*) FROM qualitaet.dim_kunde_neuster_abzug),
+            (SELECT count(*) FROM (SELECT kunde_id FROM qualitaet.dim_kunde_neuster_abzug GROUP BY 1
+                                   HAVING count(*) FILTER (WHERE ist_aktuell) <> 1)),
+            (SELECT count(*) FROM qualitaet.dim_kunde_neuster_abzug a JOIN qualitaet.dim_kunde_neuster_abzug b
+               ON a.kunde_id = b.kunde_id AND a.kunde_sid < b.kunde_sid
+              AND a.gueltig_ab < b.gueltig_bis AND b.gueltig_ab < a.gueltig_bis))"""), (116684, 22353, 22639))
+check("Reflexion 2: Positionen mit bekanntem Kunden",
+      one(con, "SELECT count(*) FROM mart.fakt_bestellung WHERE kunde_sid > 0"), 69731)
+check("Reflexion 2: Positionen im Fenster vor einem Segmentwechsel, Umsatz", one(con, """
+    SELECT (count(*), CAST(sum(f.umsatz) AS DOUBLE))
+    FROM mart.fakt_bestellung f
+    JOIN mart.dim_datum d ON d.datum_sid = f.datum_sid
+    JOIN mart.dim_kunde k ON k.kunde_sid = f.kunde_sid
+    WHERE (k.gueltig_bis = DATE '2025-07-15' AND d.datum >= DATE '2025-03-15')
+       OR (k.gueltig_bis = DATE '2025-11-15' AND d.datum >= DATE '2025-07-15')"""), (36209, 2235560.10))
+check("Reflexion 2: Positionen vor dem ersten Abzug, Umsatz", one(con, """
+    SELECT (count(*), CAST(sum(f.umsatz) AS DOUBLE))
+    FROM mart.fakt_bestellung f JOIN mart.dim_datum d USING (datum_sid)
+    WHERE d.datum < DATE '2025-03-15' AND f.kunde_sid > 0"""), (9919, 592443.51))
+check("Reflexion 2: Umsatz im Segment neu, Version am Bestelltag und aktuelle Version", one(con, """
+    SELECT (CAST(sum(f.umsatz) FILTER (WHERE k.segment = 'neu') AS DOUBLE),
+            CAST(sum(f.umsatz) FILTER (WHERE c.segment = 'neu') AS DOUBLE))
+    FROM mart.fakt_bestellung f
+    JOIN mart.dim_kunde k ON k.kunde_sid = f.kunde_sid
+    LEFT JOIN mart.dim_kunde c ON c.kunde_id = k.kunde_id AND c.ist_aktuell AND c.kunde_sid > 0"""),
+      (2598403.25, 521608.19))
+check("Reflexion 2: erste Nachlieferung, Zeilen in RAW, Zuwachs von CORE", one(con, f"""
+    SELECT ((SELECT count(*) FROM raw_web.event WHERE geladen_am = TIMESTAMP '{COURSE_DAY} 10:30'),
+            (SELECT count(*) FROM core.event WHERE geladen_am = TIMESTAMP '{COURSE_DAY} 10:30'))"""), (3980, 3460))
+check("Reflexion 2: schon geladene Events je Nachlieferung, davon Ansichten", rows(con, """
+    WITH delivered AS (SELECT satz->>'event_id' AS event_id, satz->>'typ' AS typ, geladen_am FROM raw_web.event)
+    SELECT count(*), count(*) FILTER (WHERE typ = 'ansicht')
+    FROM delivered r
+    WHERE EXISTS (SELECT 1 FROM core.event e WHERE e.event_id = r.event_id AND e.geladen_am < r.geladen_am)
+    GROUP BY geladen_am ORDER BY geladen_am"""), [(520, 164), (490, 183), (490, 148)])
+check("Reflexion 2: Ansichten im Juni nach der Erstlieferung, Zuwachs je Nachlieferung", [r[0] for r in rows(con, f"""
+    SELECT count(*) FROM core.event WHERE {VIEWS} AND month(datum) = 6 GROUP BY geladen_am ORDER BY geladen_am""")],
+      [19518, 71, 92, 69])
+check("Reflexion 2: Juni in fakt_ansicht vor und nach der dritten Nachlieferung", one(con, """
+    SELECT ((SELECT sum(f.ansichten) FROM qualitaet.fakt_ansicht_lauf1 f JOIN mart.dim_datum d USING (datum_sid)
+             WHERE d.monat = 6),
+            (SELECT sum(f.ansichten) FROM mart.fakt_ansicht f JOIN mart.dim_datum d USING (datum_sid)
+             WHERE d.monat = 6))"""), (19681, 19750))
+
+check("Reflexion 3: Bestellungen je Tag ohne den 12.2., kleinste, grösste Zahl, Mittel, Tage", one(con, """
+    SELECT (min(n), max(n), CAST(round(avg(n)) AS INTEGER), count(*))
+    FROM (SELECT bestelltag, count(*) AS n FROM core.bestellung GROUP BY 1)"""), (83, 304, 160, 364))
+check("Reflexion 3: Positionen vom 12.2., davon ohne Bestellung", one(con, """
+    SELECT (count(*), count(*) FILTER (WHERE NOT hat_bestellung))
+    FROM core.bestellposition WHERE quelldatei LIKE '%2025-02-12%'"""), (124, 124))
+check("Reflexion 3: Retouren je Grund im Jahr, kleinste und grösste Zahl, je Grund und Tag", one(con, """
+    SELECT (min(n), max(n), CAST(round(avg(n) / 365) AS INTEGER))
+    FROM (SELECT grund_sid, count(*) AS n FROM mart.fakt_retoure GROUP BY 1)"""), (1350, 1446, 4))
+
+# ==========================================================================
+# Governance-Angaben (sql/40_qualitaet/governance_gate.sql)
 # ==========================================================================
 print("\nGovernance-Angaben")
 COMMENT = """$$

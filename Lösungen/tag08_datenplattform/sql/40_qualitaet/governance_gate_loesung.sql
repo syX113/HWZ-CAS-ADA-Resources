@@ -1,14 +1,14 @@
--- =============================================================================
--- sql/40_qualitaet/governance_gate.sql                                  Lösung
--- Übergabe: Quality Gate für die fünf Governance-Angaben
+-- Lösung: Übergabe: Quality Gate für die fünf Governance-Angaben
+-- Format: Code lesen | Richtzeit: 5 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/40_qualitaet/governance_gate.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/governance_gate.md
 --
 -- Prüft           jede Tabelle und View in CORE und MART
 -- Erwartet        keine Zeile. Jede Zeile nennt ein Objekt und die fehlenden Angaben.
 -- Kontext         beliebige Teamrolle; die Prüfung liest nur
--- =============================================================================
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Gate: Objekte ohne vollständige Angaben. INFORMATION_SCHEMA führt
 --    Schemanamen in Grossbuchstaben.
 SELECT table_schema,
@@ -30,6 +30,7 @@ WHERE table_schema IN ('CORE', 'MART')
        OR comment NOT ILIKE '%freshness_slo:%')
 ORDER BY table_schema, table_name;
 
+-- ---------------------------------------------------------------
 -- 2  Übersicht für das Review: die Angaben je Objekt als Spalten.
 --    Ein Muster in $$...$$ braucht keine doppelten Backslashes.
 SELECT table_schema,
@@ -42,6 +43,7 @@ FROM information_schema.tables
 WHERE table_schema IN ('CORE', 'MART')
 ORDER BY table_schema, table_name;
 
+-- ---------------------------------------------------------------
 -- 3  Regel für Fact Tables: classification ist die strengste aller Beiträge.
 --    Erwartet: fakt_bestellung, fakt_ansicht und fakt_retoure vertraulich
 --    (dim_kunde oder core.event), fakt_lagerbestand intern.

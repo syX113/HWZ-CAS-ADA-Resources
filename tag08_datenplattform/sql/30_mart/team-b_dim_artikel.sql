@@ -1,17 +1,16 @@
--- =============================================================================
--- sql/30_mart/team-b_dim_artikel.sql
 -- Team B, Sprint 2b: dim_artikel, Slowly Changing Dimension Type 2
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_dim_artikel.md
 --
 -- Objekt            mart.dim_artikel
 -- Grain             eine Zeile je artikel_id und Gültigkeitszeitraum
--- Schlüssel         artikel_sid aus mart.seq_artikel, Business Key artikel_id
+-- Keys              artikel_sid aus mart.seq_artikel, Business Key artikel_id
 -- Historisierung    nach Beschluss 1.2: Type 2 für ..., Type 1 für ...
 -- Platzhalter       -1 UNBEKANNT
 -- Kontrollwert      ein Satz je Preisstand und der Platzhalter (Abschnitt 4)
 -- Kontext           Rolle TEAM_B, Warehouse WH_TEAM_B
 -- Ladelauf          MERGE: bestehende Sätze behalten ihren Surrogate Key
 -- Aufgabe           4.1 und 4.3 in sprint-2b_dimensionen.md; vier Lücken
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -30,6 +29,7 @@ CREATE TABLE IF NOT EXISTS mart.dim_artikel (
   ist_aktuell   BOOLEAN
 );
 
+-- ---------------------------------------------------------------
 -- 1  Platzhalter
 MERGE INTO mart.dim_artikel t
 USING (SELECT -1 AS artikel_sid, 'UNBEKANNT' AS artikel_id, 'UNBEKANNT' AS bezeichnung,
@@ -40,11 +40,12 @@ WHEN NOT MATCHED THEN INSERT (artikel_sid, artikel_id, bezeichnung, marke, kateg
   VALUES (s.artikel_sid, s.artikel_id, s.bezeichnung, s.marke, s.kategorie, s.abteilung,
           '1900-01-01'::DATE, '9999-12-31'::DATE, TRUE);
 
+-- ---------------------------------------------------------------
 -- 2  Versionen aus der Preishistorie
 --    Lücke 1: Beginn der nächsten Version desselben Artikels
 --    Lücke 2: Ende der Version; die letzte bleibt offen bis 9999-12-31
 --    Lücke 3: Wann ist eine Version die aktuelle?
---    Lücke 4: Schlüssel des MERGE
+--    Lücke 4: Key des MERGE
 MERGE INTO mart.dim_artikel t
 USING (
   WITH prices AS (
@@ -71,7 +72,8 @@ VALUES
   (s.artikel_id, s.bezeichnung, s.marke, s.kategorie, s.abteilung, s.listenpreis,
    s.gueltig_ab, s.gueltig_bis, s.ist_aktuell);
 
--- 3  Governance-Angaben, identisch mit dem Vertrag aus Aufgabe 1.5
+-- ---------------------------------------------------------------
+-- 3  Governance-Angaben, identisch mit dem Data Contract aus Aufgabe 1.5
 COMMENT ON TABLE mart.dim_artikel IS $$
 owner:            Team B
 classification:   intern
@@ -80,7 +82,8 @@ contract_version: 1.0
 freshness_slo:    verfügbar bis 07.00 des Folgetags
 $$;
 
--- 4  Kontrolle: zweimal ausführen; Zeilen und höchster Schlüssel bleiben gleich
+-- ---------------------------------------------------------------
+-- 4  Kontrolle: zweimal ausführen; Zeilen und höchster Key bleiben gleich
 SELECT COUNT(*)                   AS row_count,
        COUNT_IF(ist_aktuell)      AS current_rows,
        COUNT_IF(NOT ist_aktuell)  AS closed_rows,

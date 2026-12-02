@@ -1,25 +1,24 @@
--- =============================================================================
--- sql/00_setup/00_setup_plattform.sql
+-- Plattform einrichten
 -- Plattform-Team (Dozierende), einmal vor dem Kurstag, Rolle ACCOUNTADMIN
 --
 -- Richtet auf der Kursinstanz die Datenbank CAS_ADA für den Projekttag ein:
--- Schemas je Schicht, je Team eine Rolle und ein Warehouse, Dateiformate und
--- die Landezone mit den Lieferdateien (ohne die drei Nachlieferungen).
+-- Schemas je Layer, je Team eine Rolle und ein Warehouse, File Formats und
+-- die Landing Zone mit den Lieferdateien (ohne die drei Nachlieferungen).
 --
 -- Voraussetzung: `Snowflake Setup/setup.sql` und `Snowflake Setup/kursbenutzer.sql`
 -- sind auf der Kursinstanz gelaufen (Warehouse CAS_WH, Resource Monitor
 -- CAS_WH_RM, Git-Repository WERKSTATT.GIT.KURSREPOSITORY, Benutzer KURS01 bis
 -- KURS20).
 -- Das Skript ist wiederholbar.
--- =============================================================================
 
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE CAS_WH;
 
+-- ---------------------------------------------------------------
 -- 1  Datenbank und Schemas: ein RAW-Namensraum je Quellsystem, dann CORE und MART
 CREATE DATABASE IF NOT EXISTS cas_ada
   COMMENT = 'Projekttag 8: gemeinsame Datenplattform der vier Teams';
-CREATE SCHEMA IF NOT EXISTS cas_ada.plattform    COMMENT = 'Landezone und Dateiformate';
+CREATE SCHEMA IF NOT EXISTS cas_ada.plattform    COMMENT = 'Landing Zone und File Formats';
 CREATE SCHEMA IF NOT EXISTS cas_ada.raw_referenz COMMENT = 'Referenzdaten des Plattform-Teams';
 CREATE SCHEMA IF NOT EXISTS cas_ada.raw_shop     COMMENT = 'Shop-Backend, Team A';
 CREATE SCHEMA IF NOT EXISTS cas_ada.raw_crm      COMMENT = 'CRM, Team A';
@@ -29,24 +28,30 @@ CREATE SCHEMA IF NOT EXISTS cas_ada.raw_lager    COMMENT = 'Lagerverwaltung, Tea
 CREATE SCHEMA IF NOT EXISTS cas_ada.raw_retoure  COMMENT = 'Retourenportal, Team D';
 CREATE SCHEMA IF NOT EXISTS cas_ada.core         COMMENT = 'bereinigt, typisiert, konformiert';
 CREATE SCHEMA IF NOT EXISTS cas_ada.mart         COMMENT = 'Dimensionen und Fact Tables';
-CREATE SCHEMA IF NOT EXISTS cas_ada.qualitaet    COMMENT = 'Prüfabfragen und Zwischenstände';
+CREATE SCHEMA IF NOT EXISTS cas_ada.qualitaet    COMMENT = 'Prüf-Queries und Zwischenstände';
 DROP SCHEMA IF EXISTS cas_ada.public;
 
--- 2  Je Team ein Warehouse: Kosten sind zuordenbar, Teams blockieren sich nicht
+-- ---------------------------------------------------------------
+-- 2  Je Team ein Warehouse: Kosten sind zuordenbar, Teams blockieren sich nicht.
+--    Neue Warehouses entstehen seit Juni 2026 als Gen2 (BCR-2250) und hätten
+--    Query Acceleration eingeschaltet (BCR-2269). Deren Credits rechnet
+--    Snowflake getrennt vom Warehouse ab; deshalb ausgeschaltet wie bei CAS_WH.
 CREATE WAREHOUSE IF NOT EXISTS wh_team_a WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60
-  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE ENABLE_QUERY_ACCELERATION = FALSE;
 CREATE WAREHOUSE IF NOT EXISTS wh_team_b WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60
-  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE ENABLE_QUERY_ACCELERATION = FALSE;
 CREATE WAREHOUSE IF NOT EXISTS wh_team_c WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60
-  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE ENABLE_QUERY_ACCELERATION = FALSE;
 CREATE WAREHOUSE IF NOT EXISTS wh_team_d WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60
-  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
--- derselbe Resource Monitor wie CAS_WH begrenzt das Guthaben
-ALTER WAREHOUSE wh_team_a SET RESOURCE_MONITOR = CAS_WH_RM;
-ALTER WAREHOUSE wh_team_b SET RESOURCE_MONITOR = CAS_WH_RM;
-ALTER WAREHOUSE wh_team_c SET RESOURCE_MONITOR = CAS_WH_RM;
-ALTER WAREHOUSE wh_team_d SET RESOURCE_MONITOR = CAS_WH_RM;
+  AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE ENABLE_QUERY_ACCELERATION = FALSE;
+-- derselbe Resource Monitor wie CAS_WH begrenzt die Credits der Warehouses;
+-- ENABLE_QUERY_ACCELERATION auch hier, falls ein Warehouse schon bestand
+ALTER WAREHOUSE wh_team_a SET RESOURCE_MONITOR = CAS_WH_RM ENABLE_QUERY_ACCELERATION = FALSE;
+ALTER WAREHOUSE wh_team_b SET RESOURCE_MONITOR = CAS_WH_RM ENABLE_QUERY_ACCELERATION = FALSE;
+ALTER WAREHOUSE wh_team_c SET RESOURCE_MONITOR = CAS_WH_RM ENABLE_QUERY_ACCELERATION = FALSE;
+ALTER WAREHOUSE wh_team_d SET RESOURCE_MONITOR = CAS_WH_RM ENABLE_QUERY_ACCELERATION = FALSE;
 
+-- ---------------------------------------------------------------
 -- 3  Je Team eine Rolle. Leserecht haben alle überall; Schreibrecht im eigenen
 --    RAW-Namensraum sowie in CORE, MART und QUALITAET. Wer ein Objekt anlegt,
 --    besitzt es: Die Rolle ist der technische Teil von «owner».
@@ -75,8 +80,6 @@ BEGIN
     EXECUTE IMMEDIATE 'GRANT SELECT ON FUTURE TABLES IN DATABASE cas_ada TO ROLE ' || t;
     EXECUTE IMMEDIATE 'GRANT SELECT ON ALL VIEWS IN DATABASE cas_ada TO ROLE ' || t;
     EXECUTE IMMEDIATE 'GRANT SELECT ON FUTURE VIEWS IN DATABASE cas_ada TO ROLE ' || t;
-    EXECUTE IMMEDIATE 'GRANT READ ON STAGE cas_ada.plattform.landezone TO ROLE ' || t;
-    EXECUTE IMMEDIATE 'GRANT USAGE ON ALL FILE FORMATS IN SCHEMA cas_ada.plattform TO ROLE ' || t;
     FOR j IN 0 TO ARRAY_SIZE(shared) - 1 DO
       s := shared[j];
       EXECUTE IMMEDIATE 'GRANT CREATE TABLE, CREATE VIEW, CREATE SEQUENCE ON SCHEMA cas_ada.'
@@ -102,7 +105,8 @@ GRANT ROLE team_b TO USER KURS04;  GRANT ROLE team_b TO USER KURS05;  GRANT ROLE
 GRANT ROLE team_c TO USER KURS07;  GRANT ROLE team_c TO USER KURS08;  GRANT ROLE team_c TO USER KURS09;
 GRANT ROLE team_d TO USER KURS10;  GRANT ROLE team_d TO USER KURS11;  GRANT ROLE team_d TO USER KURS12;
 
--- 4  Dateiformate: Semikolon, Kopfzeile, leeres Feld wird NULL
+-- ---------------------------------------------------------------
+-- 4  File Formats: Semikolon, Kopfzeile, leeres Feld wird NULL
 CREATE FILE FORMAT IF NOT EXISTS cas_ada.plattform.ff_csv
   TYPE = CSV FIELD_DELIMITER = ';' SKIP_HEADER = 1 FIELD_OPTIONALLY_ENCLOSED_BY = '"'
   EMPTY_FIELD_AS_NULL = TRUE ENCODING = 'UTF8'
@@ -122,7 +126,8 @@ GRANT USAGE ON ALL FILE FORMATS IN SCHEMA cas_ada.plattform TO ROLE team_b;
 GRANT USAGE ON ALL FILE FORMATS IN SCHEMA cas_ada.plattform TO ROLE team_c;
 GRANT USAGE ON ALL FILE FORMATS IN SCHEMA cas_ada.plattform TO ROLE team_d;
 
--- 5  Landezone: interne Stage mit Verzeichnistabelle, ein Ordner je Quellsystem
+-- ---------------------------------------------------------------
+-- 5  Landing Zone: interne Stage mit Verzeichnistabelle, ein Ordner je Quellsystem
 CREATE STAGE IF NOT EXISTS cas_ada.plattform.landezone
   DIRECTORY = (ENABLE = TRUE)
   COMMENT = 'Lieferdateien wie geliefert, ein Ordner je Quellsystem';
@@ -131,8 +136,9 @@ GRANT READ ON STAGE cas_ada.plattform.landezone TO ROLE team_b;
 GRANT READ ON STAGE cas_ada.plattform.landezone TO ROLE team_c;
 GRANT READ ON STAGE cas_ada.plattform.landezone TO ROLE team_d;
 
--- 6  Lieferdateien aus dem Kursrepository in die Landezone kopieren.
---    Die drei Nachlieferungen des Stroms folgen am Kurstag (20_setup_nachlieferung.sql).
+-- ---------------------------------------------------------------
+-- 6  Lieferdateien aus dem Kursrepository in die Landing Zone kopieren.
+--    Die drei Nachlieferungen des Event Streams folgen am Kurstag (20_setup_nachlieferung.sql).
 --    Ohne Git-Anbindung: in Snowsight unter Data, Databases, CAS_ADA, PLATTFORM,
 --    Stages, LANDEZONE die Dateien mit «+ Files» in dieselben Ordner hochladen.
 ALTER GIT REPOSITORY WERKSTATT.GIT.KURSREPOSITORY FETCH;

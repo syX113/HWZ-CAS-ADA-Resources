@@ -1,6 +1,8 @@
-# Sprint 2a: Kernschicht, Lösungen
+# Sprint 2a: Core Layer
 
-## Aufgabe 3.1: Kernschicht aufbauen
+Aufgabe: [tag08_datenplattform/sprint-2a_core-layer.md](../../tag08_datenplattform/sprint-2a_core-layer.md)
+
+## Aufgabe 3.1: Core Layer aufbauen
 
 | Team | Tipps und Lösung | Lösungs-SQL |
 |---|---|---|
@@ -12,7 +14,7 @@
 ## Aufgabe 3.2: Bereinigen oder verwerfen
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Fragen Sie je Fall: Ist der richtige Wert eindeutig bekannt? Dann lässt er
 sich korrigieren. Trägt die Zeile Information, die sonst fehlt? Dann wird sie
@@ -21,15 +23,17 @@ behalten. Verwerfen bleibt für Zeilen, die nichts Neues enthalten.
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
-Die Kosten der Komma-Preise stehen in der letzten Abfrage des Gerüsts von
+Die Kosten der Komma-Preise stehen in der letzten Query des Gerüsts von
 Team A: `valid_revenue` gegen `revenue_if_dropped`.
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Fall | Entscheidung | Begründung und Kosten |
 |---|---|---|
@@ -42,43 +46,49 @@ Team A: `valid_revenue` gegen `revenue_if_dropped`.
 Jede Entscheidung steht im Kopfkommentar der Datei, mit der Zahl, die sie
 betrifft. Verworfen wird hier nur, was keine eigene Information trägt.
 
-**Typischer Denkfehler:** Positionen ohne Bestellung löschen. Damit
-verschwindet auch der Hinweis auf die leere Datei vom 12.2.; behält man sie
-gekennzeichnet, lässt sich nach einer Nachlieferung prüfen, ob sie nun eine
-Bestellung finden.
+### Typische Denkfehler
+
+- Positionen ohne Bestellung löschen. Damit
+  verschwindet auch der Hinweis auf die leere Datei vom 12.2.; behält man sie
+  gekennzeichnet, lässt sich nach einer Nachlieferung prüfen, ob sie nun eine
+  Bestellung finden.
 
 </details>
 
-## Aufgabe 3.3: Zwei Zahlen für Sitzungen
+## Aufgabe 3.3: Zwei Zahlen für Sessions
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Spielen Sie den Fall auf einem Zeitstrahl durch: Ereignis um 10.00 Uhr,
-nächstes um 10.50 Uhr. Wie viele Sitzungen nach der 30-Minuten-Regel? Und
-wenn ein Nachzügler um 10.25 Uhr eintrifft?
+Spielen Sie den Fall auf einem Zeitstrahl durch: Event um 10.00 Uhr,
+nächstes um 10.50 Uhr. Wie viele Sessions nach der 30-Minuten-Regel? Und
+wenn ein Late Event um 10.25 Uhr eintrifft?
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 Keine der beiden Zahlen ist falsch. Es sind zwei Definitionen: `sitzung_id`
 folgt der Regel des Tracking-Werkzeugs, die die Plattform nicht kennt;
 `core.event_sitzung` folgt der Regel aus Tag 7, die die Plattform selbst
-festlegt. Fällt ein Nachzügler mitten in eine Pause von 50 Minuten, werden
+festlegt. Fällt ein Late Event mitten in eine Pause von 50 Minuten, werden
 daraus zwei Pausen von je rund 25 Minuten: Nach der 30-Minuten-Regel
-verschmelzen zwei Sitzungen zu einer, die Zahl sinkt um eins. Die Zahl laut
-Quelle bleibt gleich, solange der Nachzügler eine bekannte `sitzung_id`
-trägt. Welche Zählweise gilt, steht im Kommentar und im Vertrag von
-`core.event_sitzung`; eine Kennzahl «Sitzungen» ohne Definition ist nicht
-vergleichbar.
+verschmelzen zwei Sessions zu einer, die Zahl sinkt um eins. Die Zahl laut
+Quelle bleibt gleich, solange das Late Event eine bekannte `sitzung_id`
+trägt. Welche Zählweise gilt, steht im Kommentar von `core.event_sitzung`;
+geht die Zahl an andere, gehört die Regel in einen Data Contract. Eine
+Kennzahl «Sessions» ohne Definition ist nicht vergleichbar.
 
-Nach allen drei Nachlieferungen: 206'073 Sitzungen nach der 30-Minuten-Regel,
+Nach allen drei Nachlieferungen: 206'073 Sessions nach der 30-Minuten-Regel,
 184'048 laut Quelle.
 
-**Typischer Denkfehler:** Eine Zahl, die sich nach einer Nachlieferung
-verringert, für einen Fehler halten. Bei einer abgeleiteten Grösse wie der
-Sitzung ist das erwartbar.
+### Typische Denkfehler
+
+- Eine Zahl, die sich nach einer Nachlieferung
+  verringert, für einen Fehler halten. Bei einer abgeleiteten Grösse wie der
+  Session ist das erwartbar.
 
 </details>

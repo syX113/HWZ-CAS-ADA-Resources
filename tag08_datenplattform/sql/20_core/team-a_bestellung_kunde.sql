@@ -1,21 +1,21 @@
--- =============================================================================
--- sql/20_core/team-a_bestellung_kunde.sql
 -- Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
 --
 -- Objekte           core.bestellung, core.bestellposition, core.kunde_abzug
 -- Grain             je Bestellung; je Bestellposition; je Kunde und Abzug
 -- Kontrollwert      Zeilen wie in RAW, ausser Dubletten im CRM (Abschnitt 6)
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich (wirkt erst in MART)
 -- Kontext           Rolle TEAM_A, Warehouse WH_TEAM_A
--- Ladelauf          Vollaufbau aus RAW: jeder Lauf ersetzt die Tabellen ganz
--- Aufgabe           3.1 und 3.2 in sprint-2a_kernschicht.md; fünf Lücken
--- =============================================================================
+-- Ladelauf          Full Load aus RAW: jeder Lauf ersetzt die Tabellen ganz
+-- Aufgabe           3.1 und 3.2 in sprint-2a_core-layer.md; fünf Lücken
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Bestellung. bestelldatum ist Lokalzeit Europe/Zurich.
 --    Lücke 1: bestelltag ist der Tag für Kalender und Gültigkeitszeiträume.
---    Aus welchem Zeitstempel wird er abgeleitet, und warum nicht aus
+--    Aus welchem Timestamp wird er abgeleitet, und warum nicht aus
 --    bestellzeit_utc? (Aufgabe 1.3)
 CREATE OR REPLACE TABLE core.bestellung AS
 SELECT bestell_id,
@@ -30,6 +30,7 @@ SELECT bestell_id,
        quelldatei
 FROM raw_shop.bestellung;
 
+-- ---------------------------------------------------------------
 -- 2  Positionen
 --    Lücke 2: Zwölf Preise stehen mit Dezimalkomma. Korrigieren oder
 --    verwerfen? Wer korrigiert, schreibt hier den Ausdruck für den Preis.
@@ -50,6 +51,7 @@ SELECT p.bestell_id,
 FROM raw_shop.bestellposition p
 LEFT JOIN core.bestellung b ON b.bestell_id = p.bestell_id;
 
+-- ---------------------------------------------------------------
 -- 3  Kundenabzüge: je Abzug eine Zeile je Kunde.
 --    Lücke 4: Die Dubletten unterscheiden sich nur im Namen, der in
 --    Grossbuchstaben steht. Welche Sortierung behält die normale Schreibweise?
@@ -74,6 +76,7 @@ SELECT TO_DATE(REGEXP_SUBSTR(quelldatei, '[0-9]{4}-[0-9]{2}-[0-9]{2}')) AS abzug
 FROM raw_crm.kunde
 QUALIFY ROW_NUMBER() OVER (PARTITION BY quelldatei, kunde_id ORDER BY /* Lücke 4 */) = 1;
 
+-- ---------------------------------------------------------------
 -- 4  Governance-Angaben. CREATE OR REPLACE löscht den Kommentar; deshalb
 --    steht er in derselben Datei.
 --    Lücke 5: classification von core.bestellposition. Die Quelle
@@ -100,7 +103,8 @@ contract_version: 1.0
 freshness_slo:    nach jedem Vollabzug, bis 07.00 des Folgetags
 $$;
 
--- 5  Zusicherungen: Business Key eindeutig. Jede Zeile muss 0 zeigen.
+-- ---------------------------------------------------------------
+-- 5  Assertions: Business Key eindeutig. Jede Zeile muss 0 zeigen.
 SELECT 'core.bestellung' AS object_name,
        COUNT(*) - COUNT(DISTINCT bestell_id) AS duplicate_keys
 FROM core.bestellung
@@ -111,7 +115,8 @@ UNION ALL
 SELECT 'core.kunde_abzug', COUNT(*) - COUNT(DISTINCT kunde_id, abzug_am)
 FROM core.kunde_abzug;
 
--- 6  Abweichung zur Rohschicht beziffern
+-- ---------------------------------------------------------------
+-- 6  Abweichung zum Raw Layer beziffern
 SELECT (SELECT COUNT(*) FROM raw_crm.kunde)                        AS raw_rows,
        (SELECT COUNT(*) FROM core.kunde_abzug)                     AS core_rows,
        (SELECT COUNT(DISTINCT kunde_id) FROM core.kunde_abzug)     AS customers,

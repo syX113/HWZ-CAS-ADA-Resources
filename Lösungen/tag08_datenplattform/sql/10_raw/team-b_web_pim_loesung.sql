@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/10_raw/team-b_web_pim.sql                                         Lösung
--- Team B, Sprint 1: PIM laden, Strom laden und laufend nachladen
+-- Lösung: Team B, Sprint 1: PIM laden, Event Stream laden und laufend nachladen
+-- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/10_raw/team-b_web_pim.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-b_web_pim.md
 --
 -- Objekte           raw_pim.artikel, raw_pim.preishistorie, raw_web.event,
 --                   Stream raw_web.event_neu, Task raw_web.t_laden
@@ -9,10 +9,10 @@
 --                   822'587 nach Nachlieferung 1, 826'457 nach 2, 830'157 nach 3
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich
 -- Kontext           Rolle TEAM_B, Warehouse WH_TEAM_B
--- =============================================================================
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  PIM: Artikelstamm und Preishistorie, Text wie geliefert
 CREATE TABLE IF NOT EXISTS raw_pim.artikel (
   artikel_id VARCHAR, bezeichnung VARCHAR, marke VARCHAR, kategorie VARCHAR, abteilung VARCHAR,
@@ -36,7 +36,8 @@ FROM (SELECT $1, $2, $3,
 FILE_FORMAT = (FORMAT_NAME = 'plattform.ff_csv')
 ON_ERROR = ABORT_STATEMENT;
 
--- 2  Strom: die Reihenfolge entscheidet.
+-- ---------------------------------------------------------------
+-- 2  Event Stream: die Reihenfolge entscheidet.
 --    Tabelle, dann Stream, dann erster COPY: So erscheint schon die
 --    Erstlieferung im Stream. Ein Stream, der nach dem ersten COPY entsteht,
 --    sieht nur, was danach hinzukommt.
@@ -48,7 +49,7 @@ CREATE TABLE IF NOT EXISTS raw_web.event (
 );
 
 -- Der Stream speichert keine Daten, nur einen Offset. APPEND_ONLY genügt,
--- weil die RAW-Schicht nur wächst.
+-- weil der Raw Layer nur wächst.
 CREATE STREAM IF NOT EXISTS raw_web.event_neu ON TABLE raw_web.event APPEND_ONLY = TRUE;
 
 -- Landen: nur Dateien, die noch nicht geladen sind (Load-Metadaten, 64 Tage)
@@ -74,6 +75,7 @@ ALTER TASK raw_web.t_laden RESUME;
 -- am Ende des Kurstags: ALTER TASK raw_web.t_laden SUSPEND;
 -- Jeder Lauf startet das Warehouse, abgerechnet werden mindestens 60 Sekunden.
 
+-- ---------------------------------------------------------------
 -- 3  Governance-Angaben
 COMMENT ON TABLE raw_pim.artikel IS $$
 owner:            Team B
@@ -97,6 +99,7 @@ contract_version: 1.0
 freshness_slo:    neue Dateien innert 10 Minuten geladen
 $$;
 
+-- ---------------------------------------------------------------
 -- 4  Kontrolle
 SELECT (SELECT COUNT(*) FROM raw_pim.artikel)       AS articles,       -- 29'120
        (SELECT COUNT(*) FROM raw_pim.preishistorie) AS prices,         -- 49'429

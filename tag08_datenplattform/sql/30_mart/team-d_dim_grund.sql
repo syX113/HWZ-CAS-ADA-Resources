@@ -1,16 +1,15 @@
--- =============================================================================
--- sql/30_mart/team-d_dim_grund.sql
 -- Team D, Sprint 2b: dim_grund, ohne Historisierung
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund.md
 --
 -- Objekt            mart.dim_grund
 -- Grain             eine Zeile je Retourengrund
--- Schlüssel         grund_sid aus mart.seq_grund, Business Key grund_id
+-- Keys              grund_sid aus mart.seq_grund, Business Key grund_id
 -- Historisierung    Type 1
 -- Platzhalter       -1 UNBEKANNT
 -- Kontrollwert      Gründe und Platzhalter (Abschnitt 3)
 -- Kontext           Rolle TEAM_D, Warehouse WH_TEAM_D
 -- Aufgabe           4.1 in sprint-2b_dimensionen.md; zwei Lücken
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -30,7 +29,8 @@ ON t.grund_sid = s.grund_sid
 WHEN NOT MATCHED THEN INSERT (grund_sid, grund_id, bezeichnung, obergruppe)
   VALUES (s.grund_sid, s.grund_id, s.bezeichnung, s.obergruppe);
 
--- Lücke 1: Schlüssel des MERGE
+-- ---------------------------------------------------------------
+-- Lücke 1: Key des MERGE
 -- Lücke 2: Welche Spalte fehlt im INSERT, und warum ist das richtig?
 MERGE INTO mart.dim_grund t
 USING core.retourengrund s
@@ -47,6 +47,7 @@ contract_version: 1.0
 freshness_slo:    bei Änderung, verfügbar am Folgetag
 $$;
 
+-- ---------------------------------------------------------------
 -- 3  Kontrolle: Sätze; jede grund_id der Retouren findet ihren Satz.
 --    Zweimal ausführen: Welche grund_sid hat G1 nach dem ersten, welche nach
 --    dem zweiten Lauf?

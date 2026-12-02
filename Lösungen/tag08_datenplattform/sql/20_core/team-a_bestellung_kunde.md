@@ -1,9 +1,9 @@
 # Team A: Bestellungen, Positionen und Kundenabzüge typisieren
 
-Aufgaben 3.1 und 3.2, Gerüst `tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql`.
+Aufgabe: [tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql](../../../../tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql) (Aufgaben 3.1 und 3.2)
 
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Drei Lücken sind Regeln, die später jede Zahl bestimmen: welcher Tag gilt,
 welche Position zählt, welche Kundenzeile bleibt. Formulieren Sie jede Regel
@@ -12,9 +12,9 @@ zuerst als Satz, dann als Ausdruck.
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
-- `TO_DATE(...)` schneidet von einem Zeitstempel die Uhrzeit ab.
+- `TO_DATE(...)` schneidet von einem Timestamp die Uhrzeit ab.
 - `REPLACE(text, ',', '.')` ersetzt das Komma durch einen Punkt.
 - In `ORDER BY` sortiert `IFF(bedingung, 1, 0)` die Zeilen, für die die
   Bedingung nicht zutrifft, nach vorn.
@@ -23,7 +23,9 @@ zuerst als Satz, dann als Ausdruck.
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
+
+### Ergebnis
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -33,7 +35,7 @@ zuerst als Satz, dann als Ausdruck.
 | 4 | `IFF(name = UPPER(name), 1, 0), name` | Die Dublette mit dem Namen in Grossbuchstaben kommt nach hinten; `ROW_NUMBER() = 1` behält die normale Schreibweise. |
 | 5 | vertraulich | `core.bestellposition` entsteht aus `raw_shop.bestellposition` (intern) und `core.bestellung` (vertraulich). Es gilt die strengste Stufe. |
 
-Ergebnisse:
+### Kontrollwerte
 
 | Prüfung | Wert |
 |---|---|
@@ -43,12 +45,12 @@ Ergebnisse:
 | `core.kunde_abzug` | 262'764 Zeilen (262'878 in RAW, 114 Dubletten), 94'043 Kunden, 2'727 Zeilen ohne Ort: 220 leer (75, 65, 80 je Abzug), 2'507 mit 'nan' |
 | Bestellungen, die in UTC auf den Vortag fielen | 4'760 |
 | Bestellungen mit Kundennummer ohne Stammsatz | 1'495 mit 1'164 Kundennummern |
-| Zusicherungen | dreimal 0 |
+| Assertions | dreimal 0 |
 
 Die 1'495 Bestellungen sind ein Fall für den Platzhalter `-1` «unbekannt»:
 Die Kundennummer ist bekannt, der Stammsatz fehlt.
 
-**Typische Denkfehler**
+### Typische Denkfehler
 
 - `ist_gueltig` aus dem Status der Position ableiten. Massgebend ist wie an
   Tag 7 der Status der Bestellung; sonst gälten auch die 141 Positionen ohne

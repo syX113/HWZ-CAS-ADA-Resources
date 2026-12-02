@@ -1,6 +1,6 @@
--- =============================================================================
--- sql/20_core/team-d_retoure.sql
 -- Team D, Sprint 2a: Retouren typisieren, Bestellbezug und Ladeschnitt kennzeichnen
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure.md
 --
 -- Objekte           core.retoure, core.retourengrund
 -- Grain             je Retoure (retoure_id); je Retourengrund
@@ -8,16 +8,17 @@
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich, als Kennzeichen
 --                   ist_nach_ladeschnitt; der Filter folgt in MART
 -- Kontext           Rolle TEAM_D, Warehouse WH_TEAM_D
--- Ladelauf          Vollaufbau aus RAW
--- Aufgabe           3.1 und 3.2 in sprint-2a_kernschicht.md; drei Lücken
--- =============================================================================
+-- Ladelauf          Full Load aus RAW
+-- Aufgabe           3.1 und 3.2 in sprint-2a_core-layer.md; drei Lücken
 
 USE DATABASE cas_ada;
 
+-- ---------------------------------------------------------------
 -- 1  Retouren. Nichts wird entfernt: Auffällige Zeilen erhalten ein Kennzeichen.
 --    Lücke 1: Kennzeichen für Retouren, deren Bestellnummer es im Shop nicht
 --             gibt. Gegen welche Tabelle prüfen Sie, wenn Team A mit
---             core.bestellung noch nicht fertig ist?
+--             core.bestellung noch nicht fertig ist? Die Tabelle gehört in
+--             den LEFT JOIN, das Kennzeichen in die Spaltenliste.
 --    Lücke 2: Kennzeichen für Retouren nach dem Ladeschnitt
 CREATE OR REPLACE TABLE core.retoure AS
 SELECT r.retoure_id,
@@ -31,13 +32,17 @@ SELECT r.retoure_id,
        CAST(r.retourwert AS NUMBER(12, 2))    AS retourwert,
        /* Lücke 1 */                          AS ist_ohne_bestellbezug,
        /* Lücke 2 */                          AS ist_nach_ladeschnitt
-FROM raw_retoure.retoure r;
+FROM raw_retoure.retoure r
+LEFT JOIN (SELECT DISTINCT bestell_id FROM /* Lücke 1 */) b
+       ON b.bestell_id = r.bestell_id;
 
+-- ---------------------------------------------------------------
 -- 2  Codeliste, bereits korrekt dekodiert (Latin-1 in Sprint 1)
 CREATE OR REPLACE TABLE core.retourengrund AS
 SELECT grund_id, bezeichnung, obergruppe
 FROM raw_retoure.retourengrund;
 
+-- ---------------------------------------------------------------
 -- 3  Governance-Angaben
 --    Lücke 3: classification von core.retoure, geerbt von den Quellen
 COMMENT ON TABLE core.retoure IS $$
@@ -55,7 +60,8 @@ contract_version: 1.0
 freshness_slo:    bei Änderung, verfügbar am Folgetag
 $$;
 
--- 4  Zusicherung: retoure_id eindeutig (0)
+-- ---------------------------------------------------------------
+-- 4  Assertion: retoure_id eindeutig (0)
 SELECT COUNT(*) - COUNT(DISTINCT retoure_id) AS duplicate_keys FROM core.retoure;
 
 -- Kennzeichen beziffern

@@ -1,18 +1,18 @@
--- =============================================================================
--- sql/10_raw/team-a_shop_crm.sql
 -- Team A, Sprint 1: Shop-Backend und CRM unverändert laden
+-- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm.md
 --
 -- Objekte           raw_shop.bestellung, raw_shop.bestellposition, raw_crm.kunde
 -- Grain             eine Zeile je Zeile der Lieferdatei
--- Kontrollwert      Zeilen der Dateien in der Landezone (Abfrage in Abschnitt 4)
+-- Kontrollwert      Zeilen der Dateien in der Landing Zone (Query in Abschnitt 4)
 -- Ladeschnitt       1.1.2026, 00.00 Uhr Europe/Zurich
 -- Kontext           Rolle TEAM_A, Warehouse WH_TEAM_A
--- Aufgabe           2.1 in sprint-1_rohschicht.md; vier Lücken
--- =============================================================================
+-- Aufgabe           2.1 in sprint-1_raw-layer.md; vier Lücken
 
 USE DATABASE cas_ada;
 
--- 1  Rohtabellen: alle Fachspalten als Text, wie geliefert; dazu die Herkunft.
+-- ---------------------------------------------------------------
+-- 1  Raw-Tabellen: alle Fachspalten als Text, wie geliefert; dazu die Herkunft.
 --    Lücke 1: OR REPLACE oder IF NOT EXISTS? Entscheiden Sie mit Blick auf den
 --    zweiten Lauf: COPY INTO merkt sich je Tabelle, welche Dateien geladen sind.
 CREATE /* Lücke 1 */ TABLE raw_shop.bestellung (
@@ -22,7 +22,7 @@ CREATE /* Lücke 1 */ TABLE raw_shop.bestellung (
   status          VARCHAR,
   kanal           VARCHAR,
   anzahl_artikel  VARCHAR,
-  quelldatei      VARCHAR,          -- Pfad in der Landezone
+  quelldatei      VARCHAR,          -- Pfad in der Landing Zone
   zeilennummer    NUMBER,           -- Zeile in der Datei
   geladen_am      TIMESTAMP_LTZ     -- Beginn des Ladelaufs
 );
@@ -40,6 +40,7 @@ CREATE /* Lücke 1 */ TABLE raw_crm.kunde (
   quelldatei VARCHAR, zeilennummer NUMBER, geladen_am TIMESTAMP_LTZ
 );
 
+-- ---------------------------------------------------------------
 -- 2  Laden mit Herkunft je Zeile
 --    Lücke 2: ABORT_STATEMENT oder CONTINUE? Was erfährt man bei CONTINUE über
 --    eine Zeile, die nicht passt?
@@ -69,6 +70,7 @@ FILE_FORMAT = (FORMAT_NAME = 'plattform.ff_csv')
 PATTERN = /* Lücke 3 */
 ON_ERROR = /* Lücke 2 */;
 
+-- ---------------------------------------------------------------
 -- 3  Fünf Governance-Angaben am geladenen Objekt
 --    Lücke 4: classification für die beiden Quellen. Was steht im CRM, was im
 --    Shop? Stufen: öffentlich, intern, vertraulich, streng vertraulich.
@@ -94,8 +96,9 @@ contract_version: 1.0
 freshness_slo:    Vollabzug dreimal jährlich, verfügbar am Folgetag
 $$;
 
+-- ---------------------------------------------------------------
 -- 4  Vollständigkeit: Zeilen der Quelle gegen Zeilen der Tabelle.
---    Die Abfrage auf die Stage zählt die Zeilen der Dateien, ohne zu laden.
+--    Die Query auf die Stage zählt die Zeilen der Dateien, ohne zu laden.
 SELECT 'bestellung' AS object_name,
        (SELECT COUNT(*) FROM @plattform.landezone/shop/bestellung/ (FILE_FORMAT => 'plattform.ff_csv')) AS source_rows,
        (SELECT COUNT(*) FROM raw_shop.bestellung)                                                    AS table_rows
@@ -108,7 +111,7 @@ SELECT 'kunde',
        (SELECT COUNT(*) FROM @plattform.landezone/crm/ (FILE_FORMAT => 'plattform.ff_csv')),
        (SELECT COUNT(*) FROM raw_crm.kunde);
 
--- Frage für Review 1: Dateien in der Landezone und Dateien mit Zeilen in der
+-- Frage für Review 1: Dateien in der Landing Zone und Dateien mit Zeilen in der
 -- Tabelle. Welche Tagesdatei fehlt in der Tabelle, und ist das ein Ladefehler?
 SELECT (SELECT COUNT(*) FROM DIRECTORY(@plattform.landezone)
         WHERE relative_path LIKE 'shop/bestellung/%')               AS files_in_landing_zone,

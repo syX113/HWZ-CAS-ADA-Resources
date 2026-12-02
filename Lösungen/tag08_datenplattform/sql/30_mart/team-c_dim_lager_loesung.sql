@@ -1,15 +1,14 @@
--- =============================================================================
--- sql/30_mart/team-c_dim_lager.sql                                      Lösung
--- Team C, Sprint 2b: dim_lager, ohne Historisierung
+-- Lösung: Team C, Sprint 2b: dim_lager, ohne Historisierung
+-- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-c_dim_lager.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_dim_lager.md
 --
 -- Objekt            mart.dim_lager
 -- Grain             eine Zeile je Verteilzentrum
--- Schlüssel         lager_sid aus mart.seq_lager, Business Key lager_id
+-- Keys              lager_sid aus mart.seq_lager, Business Key lager_id
 -- Historisierung    Type 1: Eine neue Bezeichnung überschreibt die alte.
 -- Platzhalter       -1 unbekannt
 -- Kontrollwert      11 Sätze (10 Verteilzentren und Platzhalter)
 -- Kontext           Rolle TEAM_C, Warehouse WH_TEAM_C
--- =============================================================================
 
 USE DATABASE cas_ada;
 
@@ -45,6 +44,7 @@ contract_version: 1.0
 freshness_slo:    bei Änderung, verfügbar am Folgetag
 $$;
 
+-- ---------------------------------------------------------------
 -- Kontrolle: 11 Sätze; jede lager_id aus Bestand und Retouren findet ihren Satz (0)
 SELECT (SELECT COUNT(*) FROM mart.dim_lager) AS row_count,
        (SELECT COUNT(DISTINCT b.lager_id) FROM core.bestand b
