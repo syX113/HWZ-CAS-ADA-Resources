@@ -90,5 +90,9 @@ Diskutieren Sie im Team und halten Sie je Frage zwei bis drei Sätze fest:
 
 Vier kurze Antworten; eine davon stellt das Team im Plenum vor.
 
+Zum Nachbereiten, ausserhalb der Richtzeit: Legen Sie Ihre Skizze der
+Zielarchitektur aus Tag 3, Übungsblock 4, neben die Plattform von heute.
+Was hat sich bestätigt, was ist anders gebaut, und warum?
+
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/uebergabe-und-rueckschau.md](../Lösungen/tag08_datenplattform/uebergabe-und-rueckschau.md)

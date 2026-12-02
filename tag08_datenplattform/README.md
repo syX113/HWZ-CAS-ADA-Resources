@@ -38,7 +38,7 @@ flowchart TB
 
 | Nr. | Aufgabe | Format | Richtzeit | nach Teil |
 |---:|---|---|---|---|
-| 1.1 | [Bus Matrix](teil-1_auftrag-und-abstimmung.md#aufgabe-11-bus-matrix) | Skizze | 10 min | 1 Auftrag und Abstimmung |
+| 1.1 | [Bus Matrix](teil-1_auftrag-und-abstimmung.md#aufgabe-11-bus-matrix) | Skizze | 5 min | 1 Auftrag und Abstimmung |
 | 1.2 | [Beschlüsse zur eigenen Dimension](teil-1_auftrag-und-abstimmung.md#aufgabe-12-beschlüsse-zur-eigenen-dimension) | Entscheidung | 10 min | 1 Auftrag und Abstimmung |
 | 1.3 | [Ein Vorgang, zwei Kalendertage](teil-1_auftrag-und-abstimmung.md#aufgabe-13-ein-vorgang-zwei-kalendertage) | Vorhersage | 5 min | 1 Auftrag und Abstimmung |
 | 1.4 | [Gemeinsame Werte](teil-1_auftrag-und-abstimmung.md#aufgabe-14-gemeinsame-werte) | Entscheidung | 5 min | 1 Auftrag und Abstimmung |
@@ -74,7 +74,11 @@ Teil 1: Auftrag und Abstimmung, Teil 2: Laden und Bereinigen, Teil 3:
 Dimensionen, Stream und Batch, Teil 4: Facts, Galaxy Schema und Übergabe.
 Die Aufgaben 2.1, 3.1, 4.1 und 5.1 löst jedes Team in seiner
 eigenen Datei (`team-a` bis `team-d`), die übrigen Aufgaben bearbeiten alle
-Teams. Die drei Reflexionen sind kurze Unterbrüche zwischen den Sprints: Sie
+Teams. Im Sprint arbeiten die drei Rollen parallel: Während eine Person das
+Gerüst ausführt, lösen die beiden anderen die Kurzaufgaben. Fehlt zu Beginn
+eines Sprints ein Objekt, das ein anderes Team liefert, stellt die
+Kursleitung es mit der Lösungsdatei dieses Teams her; kein Team wartet auf
+ein anderes. Die drei Reflexionen sind kurze Unterbrüche zwischen den Sprints: Sie
 prüfen, ob das Bild der Plattform stimmt, und werden im Plenum besprochen.
 Zusammen brauchen sie 45 Minuten, und der Zeitplan hat dafür keinen Puffer;
 welche stattfinden und wann, legt die Kursleitung fest.

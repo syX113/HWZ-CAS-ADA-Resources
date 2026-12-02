@@ -47,6 +47,9 @@ Fremde Dimensionen je Team (Zeilensumme ohne die eigene): A 3, B 3, C 2, D 4.
    bereit.
 2. Am stärksten abhängig ist Team D: Vier der fünf Dimensionen von
    `fakt_retoure` stammen von Team A, B, C und dem Plattform-Team.
+3. Abgestimmt wird nach der Spaltensumme: zuerst `dim_artikel` und
+   `dim_datum`, dann `dim_kunde`, danach `dim_kanal` und `dim_lager`.
+   `dim_grund` verwendet nur Team D und entscheidet allein.
 
 Zur Leitfrage: `fakt_bestellung` und `fakt_ansicht` teilen `dim_datum`,
 `dim_artikel`, `dim_kunde` und `dim_kanal`. Die Auswertung in Sprint 4 braucht
@@ -124,6 +127,14 @@ neue Bezeichnung ersetzt die alte.
 
 `grund_id` als Business Key, `bezeichnung` und
 `obergruppe` je Type 1. Ein umformulierter Grund meint dasselbe.
+
+Datum von `fakt_retoure`: der Retourentag `retourdatum`, wie im ersten
+Entwurf der Kurzübung «Retourenquote je Monat» an Tag 7. Mit ihm plant die
+Logistik das Retourenlager, und auf ihm gilt der Ladeschnitt: 8'357 der
+8'581 Retouren liegen im Geschäftsjahr. Vertretbar wäre zusätzlich der
+Bestelltag, `dim_datum` in zwei Rollen; das Modell des Tages führt ihn nicht.
+Die Retourenquote steht nicht als Spalte in `fakt_retoure`; sie entsteht in
+einer Query über `fakt_retoure` und `fakt_bestellung`.
 
 ### Typische Denkfehler
 

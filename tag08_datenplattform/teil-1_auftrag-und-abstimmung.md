@@ -92,14 +92,15 @@ vertraulich, streng vertraulich. Zwei Regeln der Plattform:
 
 | Format | Richtzeit | Sozialform |
 |---|---|---|
-| Skizze | 10 Minuten | Plenum, ein Team je Zeile |
+| Skizze | 5 Minuten | Plenum, ein Team je Zeile |
 
 ### Ausgangslage
 
-Bevor eine Zeile Code entsteht, muss feststehen, welcher Prozess welche
-Dimension braucht. Eine Dimension, die zwei Teams verwenden, muss bei beiden
-gleich aussehen; eine spätere Änderung am Key trifft jede Fact Table, die sie
-verwendet.
+Tag 7 hat die Bus Matrix der vier Prozesse als Zielbild gezeigt. Bevor eine
+Zeile Code entsteht, wird sie verbindlich: Jedes Team bestätigt seine Zeile
+und begründet jedes Kreuz mit dem Grain. Eine Dimension, die zwei Teams
+verwenden, muss bei beiden gleich aussehen; eine spätere Änderung am Key
+trifft jede Fact Table, die sie verwendet.
 
 ### Material
 
@@ -109,14 +110,16 @@ verwendet.
 
 ### Aufgabe
 
-1. Welche der sechs Dimensionen braucht jede der vier Fact Tables?
+1. Welche der sechs Dimensionen braucht jede der vier Fact Tables? Jedes Team
+   bestätigt seine Zeile und begründet jedes Kreuz mit dem Grain.
 2. Welche Dimension verlangt die meiste Abstimmung, und welches Team hängt am
    stärksten von der Arbeit der anderen ab?
+3. In welcher Reihenfolge stimmen die Teams die Dimensionen ab?
 
 ### Ergebnis
 
-Ausgefüllte Bus Matrix mit Spalten- und Zeilensummen, dazu zwei Sätze zur
-Auswertung.
+Bestätigte Bus Matrix mit Spalten- und Zeilensummen, zwei Sätze zur
+Auswertung und die Reihenfolge der Abstimmung.
 
 ## Aufgabe 1.2: Beschlüsse zur eigenen Dimension
 
@@ -149,10 +152,15 @@ nächsten Abzug wieder derselbe.
    Version)?
 3. Welche Spalten der Quelle bleiben bewusst draussen?
 
+Team D legt zusätzlich fest, welches Datum den Tag einer Zeile von
+`fakt_retoure` bestimmt. Die Kurzübung «Retourenquote je Monat» an Tag 7 hat
+die Frage vorbereitet.
+
 ### Ergebnis
 
 Eine Tabelle mit einer Zeile je Spalte der Quelle: aufnehmen ja oder nein,
-Type, Begründung in einem Satz.
+Type, Begründung in einem Satz. Team D dazu das Datum von `fakt_retoure` mit
+Begründung.
 
 ## Aufgabe 1.3: Ein Vorgang, zwei Kalendertage
 
@@ -254,8 +262,10 @@ Versionsnummer.
 ### Ausgangslage
 
 Team B lädt den Event Stream. Die Erstlieferung liegt schon in der Landing
-Zone, drei Nachlieferungen folgen im Lauf des Tages. Fünf Anweisungen stehen
-bereit, hier ungeordnet.
+Zone, drei Nachlieferungen folgen im Lauf des Tages. Ein Task führt eine
+Anweisung nach Zeitplan aus; ein Stream merkt sich, welche Zeilen einer
+Tabelle seit dem letzten Lesen neu sind. Fünf Anweisungen stehen bereit,
+hier ungeordnet.
 
 ### Material
 
