@@ -1,12 +1,16 @@
 # Golden Record für Kunden
 
-**Format:** Fall mit Entscheidung · **Richtzeit:** 12 Minuten
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Fall mit Entscheidung | 12 Minuten | Zweiergruppen |
 
-## Situation
+## Ausgangslage
 
 Der Data Steward Kunde baut aus den drei CRM-Abzügen vom 15.3., 15.7. und 15.11.2025 den Golden Record: je Kunde ein gültiger Satz. Er legt Ihnen drei Fälle vor. Je Fall will er eine Entscheidung und die Regel dahinter, damit gleiche Fälle künftig gleich entschieden werden.
 
-## Fall 1: K035469
+## Material
+
+### Fall 1: K035469
 
 | Abzug | name | email | alter | ort | segment |
 |---|---|---|---:|---|---|
@@ -17,7 +21,7 @@ Der Data Steward Kunde baut aus den drei CRM-Abzügen vom 15.3., 15.7. und 15.11
 | 15.11. | Lawrence Gonzalez | lawrencegonzalez@example.com | 64 | Beijing | privat |
 | 15.11. | LAWRENCE GONZALEZ | lawrencegonzalez@example.com | 64 | Beijing | privat |
 
-## Fall 2: K009622
+### Fall 2: K009622
 
 | Abzug | name | ort | plz | region | segment |
 |---|---|---|---|---|---|
@@ -27,7 +31,7 @@ Der Data Steward Kunde baut aus den drei CRM-Abzügen vom 15.3., 15.7. und 15.11
 
 Im Abzug vom 15.11. fehlt bei 77 Kunden der Ort, der am 15.7. noch gefüllt war.
 
-## Fall 3: K054655 und K099718
+### Fall 3: K054655 und K099718
 
 | kunde_id | name | email | alter | geschlecht | ort | land | erfasst_am |
 |---|---|---|---:|---|---|---|---|
@@ -36,7 +40,7 @@ Im Abzug vom 15.11. fehlt bei 77 Kunden der Ort, der am 15.7. noch gefüllt war.
 
 Aus dem Profiling des Abzugs vom 15.11. (94'043 Kunden ohne Dubletten): 24'027 Kunden (25.5 %) teilen ihre E-Mail-Adresse mit mindestens einem anderen Kunden, bis zu 20 Kunden je Adresse. 797 Kunden stimmen mit einem anderen in Name, E-Mail, Alter und Geschlecht überein.
 
-## Fragen
+## Aufgabe
 
 1. Fall 1: Wie viele Golden Records entstehen? Welcher Name und welches Segment gelten, und ab wann?
 2. Fall 2: Welcher Ort gilt? Wählen Sie zwischen den Regeln «jüngster Wert» und «jüngster gefüllter Wert». Welche Frage stellen Sie dem CRM-Team, bevor die Regel für alle 77 Fälle gilt?
@@ -45,3 +49,6 @@ Aus dem Profiling des Abzugs vom 15.11. (94'043 Kunden ohne Dubletten): 24'027 K
 ## Ergebnis
 
 Je Fall eine Entscheidung, die angewandte Regel und ein Satz Begründung.
+
+> [!TIP]
+> Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-2_golden-record.md](../Lösungen/tag04_architektur_governance/uebung-2_golden-record.md)

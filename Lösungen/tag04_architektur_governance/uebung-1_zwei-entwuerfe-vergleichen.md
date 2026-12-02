@@ -1,23 +1,27 @@
 # Zwei Entwürfe vergleichen
 
+Aufgabe: [tag04_architektur_governance/uebung-1_zwei-entwuerfe-vergleichen.md](../../tag04_architektur_governance/uebung-1_zwei-entwuerfe-vergleichen.md)
+
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Gehen Sie jede Frage als Weg durch das Diagramm. Wo starten Sie, über welche Linie kommen Sie zur Antwort? Endet der Weg in einem Textattribut, ist die Antwort unsicher oder unmöglich.
 
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 Drei Stellen in A: das Linienende bei BESTELLUNG, die Linie von MATERIAL zu sich selbst, das Attribut `zustand`. Zwei Stellen in B: die Attribute `kleidungsstueck` und `qualifikationen`.
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
 
-### Fünf Fragen
+### Ergebnis
+
+#### Fünf Fragen
 
 | Frage der Leiterin | A | B |
 |---|---|---|
@@ -27,31 +31,38 @@ Drei Stellen in A: das Linienende bei BESTELLUNG, die Linie von MATERIAL zu sich
 | Stück annehmen, das nicht bei uns gekauft wurde | nein, jeder Auftrag braucht genau eine Bestellung | ja, Bestellung optional |
 | In welchen Sets steckt der Reissverschluss 20 cm? | nein, ein Material gehört höchstens zu einem Set | ja, über SET_BESTANDTEIL |
 
-### Fehler und vertretbare Unterschiede
+#### Empfehlung
+
+Entwurf B als Basis. Er braucht zwei Korrekturen: KLEIDUNGSSTÜCK als eigener Entitätstyp, QUALIFIKATION mit QUALIFIKATIONSNACHWEIS statt Textliste. Entwurf A braucht drei, darunter eine Kardinalität, die den Betrieb blockiert (Pflichtbestellung).
+
+#### Regel als Satz
+
+> Ein Arbeitsschritt wird nur einer Schneiderin zugeordnet, die die vorausgesetzte Qualifikation besitzt; sonst wird die Zuordnung abgewiesen und die Atelierleitung informiert.
+
+Nur in A kann das Modell die Regel selbst durchsetzen.
+
+### Begründung
+
+#### Fehler und vertretbare Unterschiede
 
 Fehler in A:
+
 - Zustand als Attribut statt Zustandswechsel. Die Zeitpunkte verlangt der Text ausdrücklich.
 - Bestellung als Pflicht (`||` bei BESTELLUNG). Aufträge auf Rechnung und fremd gekaufte Stücke sind so nicht erfassbar.
 - Set als 1:n (`|o` bei MATERIAL). Der Text sagt, ein Material kann in mehreren Sets stecken.
 
 Fehler in B:
+
 - Kleidungsstück als Textattribut des Auftrags. Vertretbar nur, wenn «Kleidungsstück» als Artikel verstanden wird; F1 verlangt das Exemplar.
 - Qualifikationen als Textliste. Die Regel aus Frage 4 ist so nicht prüfbar.
 
-Vertretbar:
-- ANMELDUNG als eigener Entitätstyp in A, 1:1 zum Auftrag. Sinnvoll, wenn es Anmeldungen ohne Auftrag gibt, etwa abgelehnte. Sonst genügt der Auftrag.
-
-### Empfehlung
-
-Entwurf B als Basis. Er braucht zwei Korrekturen: KLEIDUNGSSTÜCK als eigener Entitätstyp, QUALIFIKATION mit QUALIFIKATIONSNACHWEIS statt Textliste. Entwurf A braucht drei, darunter eine Kardinalität, die den Betrieb blockiert (Pflichtbestellung).
+Vertretbar ist ANMELDUNG als eigener Entitätstyp in A, 1:1 zum Auftrag. Das ist sinnvoll, wenn es Anmeldungen ohne Auftrag gibt, etwa abgelehnte. Sonst genügt der Auftrag.
 
 Wer A wählt und alle drei Korrekturen nennt, liegt nicht falsch. Entscheidend ist die Begründung über die Fragen der Leiterin, nicht die Zahl der Entitätstypen.
 
-### Regel als Satz
+#### Durchsetzung der Regel im Modell
 
-> Ein Arbeitsschritt wird nur einer Schneiderin zugeordnet, die die vorausgesetzte Qualifikation besitzt; sonst wird die Zuordnung abgewiesen und die Atelierleitung informiert.
-
-Nur in A kann das Modell die Regel selbst durchsetzen. ARBEITSSCHRITT verweist dann nicht getrennt auf SCHNEIDERIN und QUALIFIKATION, sondern mit dem Paar (Personalnummer, Qualifikationscode) auf QUALIFIKATIONSNACHWEIS:
+In A verweist ARBEITSSCHRITT dann nicht getrennt auf SCHNEIDERIN und QUALIFIKATION, sondern mit dem Paar (Personalnummer, Qualifikationscode) auf QUALIFIKATIONSNACHWEIS:
 
 ```mermaid
 erDiagram
@@ -61,11 +72,11 @@ erDiagram
     AUFTRAG ||--|{ ARBEITSSCHRITT : "umfasst"
 ```
 
-Eine Zuordnung ohne Nachweis verweist dann ins Leere und ist referenziell unmöglich. Durchgesetzt wird das im operativen System des Service. Auf einer Analyseplattform wie Snowflake werden Fremdschlüssel auf Standardtabellen nicht erzwungen; dort bleibt die Regel eine Prüfung in der Verarbeitungsstrecke. In B ist nur eine Prüfung in der Anwendung möglich, die Textlisten vergleicht.
+Eine Zuordnung ohne Nachweis verweist dann ins Leere und ist referenziell unmöglich. Durchgesetzt wird das im operativen System des Service. Auf einer Analyseplattform wie Snowflake werden Foreign Keys auf Standardtabellen nicht erzwungen; dort bleibt die Regel eine Prüfung in der Pipeline. In B ist nur eine Prüfung in der Anwendung möglich, die Textlisten vergleicht.
 
 ### Typische Denkfehler
 
-- Den Entwurf mit mehr Entitätstypen für besser halten. A hat mehr, beantwortet aber zwei Fragen nicht.
+- Den Entwurf mit mehr Entitätstypen für besser halten. A hat mehr, beantwortet aber drei Fragen nicht.
 - ANMELDUNG in A als Fehler werten. 1:1 ist ein Hinweis zum Prüfen, kein Fehler.
 
 </details>

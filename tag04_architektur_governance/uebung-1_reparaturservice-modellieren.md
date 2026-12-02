@@ -1,16 +1,20 @@
 # Reparaturservice modellieren
 
-**Format:** Skizze in Dreiergruppen, Papier oder Whiteboard · **Richtzeit:** 25 Minuten
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Skizze, ER-Modell in Crow's-Foot-Notation | 25 Minuten | Dreiergruppen, Papier oder Whiteboard |
 
-## Situation
+## Ausgangslage
 
 Der Händler plant einen Änderungs- und Reparaturservice für Bekleidung. Den Bereich gibt es im Kursstand noch nicht. Die künftige Leiterin des Service will vor der Wahl einer Software ein konzeptionelles Modell sehen. Es muss drei Fragen beantworten können:
 
-- **F1** Wie oft wurde dieses Stück schon bei uns repariert?
-- **F2** Wie lange warten Aufträge auf Material?
-- **F3** War die Garantiefrist bei der Anmeldung eingehalten?
+- **F1:** Wie oft wurde dieses Stück schon bei uns repariert?
+- **F2:** Wie lange warten Aufträge auf Material?
+- **F3:** War die Garantiefrist bei der Anmeldung eingehalten?
 
-## Anforderungstext
+## Material
+
+### Anforderungstext
 
 1. Der Händler bietet einen Änderungs- und Reparaturservice für Bekleidung an. Die Aufträge werden in drei Ateliers bearbeitet.
 2. Eine Kundin meldet ein Kleidungsstück an. Erfasst werden das Kleidungsstück, das Lieferdatum und eine Beschreibung des Anliegens. Aus der Anmeldung entsteht ein Auftrag an einem Atelier.
@@ -22,24 +26,17 @@ Der Händler plant einen Änderungs- und Reparaturservice für Bekleidung. Den B
 
 Der Service nimmt auch Kleidung an, die nicht beim Händler gekauft wurde. Kunde und Bestellung gibt es bereits im Verkaufsmodell. Sie erscheinen im Diagramm, werden aber nicht neu modelliert.
 
-## Arbeitsauftrag
+### Vorlage für die Begriffe
 
-**Schritt 1: Begriffe (8 Minuten).** Schreiben Sie acht Begriffe aus dem Text heraus und definieren Sie jeden in einem Satz. Mindestens zwei Begriffe sind mehrdeutig. Notieren Sie für diese je zwei Auslegungen und welche der Fragen F1 bis F3 nur mit einer davon beantwortbar ist.
-
-| Begriff | Definition in einem Satz | Mehrdeutig? Auslegungen und betroffene Frage |
+| Begriff | Definition in einem Satz | mehrdeutig? Auslegungen, betroffene Frage |
 |---|---|---|
 | Auftrag | | |
 | | | |
 | | | |
 
-**Schritt 2: Modell (17 Minuten).** Zeichnen Sie das Modell in Krähenfussnotation: Entitätstypen, Beziehungen, Kardinalität und Optionalität.
+### Zeichen am Linienende
 
-- Beziehungen, die eigene Attribute tragen, lösen Sie in einen eigenen Entitätstyp auf.
-- Die rekursive Beziehung erhält Rollennamen.
-- Schwache Entitätstypen markieren Sie und notieren ihren Schlüssel.
-- Zum Schluss zeigen Sie für F1 bis F3 je den Weg durch Ihr Modell.
-
-Zeichen am Linienende, gelesen vom anderen Entitätstyp her:
+Gelesen vom anderen Entitätstyp her:
 
 ```text
 --||    genau eins
@@ -48,8 +45,20 @@ Zeichen am Linienende, gelesen vom anderen Entitätstyp her:
 --o<    keins, eins oder mehrere
 ```
 
+## Aufgabe
+
+1. Begriffe, 8 Minuten: Schreiben Sie acht Begriffe aus dem Text heraus und definieren Sie jeden in einem Satz. Mindestens zwei Begriffe sind mehrdeutig. Notieren Sie für diese je zwei Auslegungen und welche der Fragen F1 bis F3 nur mit einer davon beantwortbar ist.
+2. Modell, 17 Minuten: Zeichnen Sie das Modell in Crow's-Foot-Notation mit Entitätstypen, Beziehungen, Kardinalität und Optionalität.
+   - Beziehungen, die eigene Attribute tragen, lösen Sie in einen eigenen Entitätstyp auf.
+   - Die rekursive Beziehung erhält Rollennamen.
+   - Schwache Entitätstypen markieren Sie und notieren ihren Key.
+3. Zeigen Sie zum Schluss für F1 bis F3 je den Weg durch Ihr Modell.
+
 ## Ergebnis
 
 - Begriffstabelle mit acht Zeilen, zwei mehrdeutige Begriffe markiert
-- ER-Diagramm, schwache Entitätstypen mit Schlüssel
+- ER-Diagramm, schwache Entitätstypen mit Key
 - je Frage F1 bis F3 ein Weg durch das Modell
+
+> [!TIP]
+> Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-1_reparaturservice-modellieren.md](../Lösungen/tag04_architektur_governance/uebung-1_reparaturservice-modellieren.md)

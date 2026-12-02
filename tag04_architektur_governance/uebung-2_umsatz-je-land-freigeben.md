@@ -1,10 +1,14 @@
 # Umsatz je Land freigeben
 
-**Format:** Fall mit Entscheidung · **Richtzeit:** 8 Minuten
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| Fall mit Entscheidung | 8 Minuten | Zweiergruppen |
 
-## Situation
+## Ausgangslage
 
 Das Controlling will den Umsatz 2025 des britischen Altsystems je Land im Intranet veröffentlichen, sichtbar für alle Mitarbeitenden. Die Tabelle hat 38 Zeilen. Bevor sie online geht, prüft die Datenschutzstelle mit Ihnen, ob sie in dieser Form freigegeben werden kann.
+
+## Material
 
 Ausschnitt, Umsatz in GBP ohne Stornozeilen:
 
@@ -24,7 +28,7 @@ Ausschnitt, Umsatz in GBP ohne Stornozeilen:
 
 Verteilung über alle 38 Zeilen: 9 Länder mit genau einer Kundennummer, 9 mit zwei bis vier, 19 mit fünf oder mehr. Hong Kong hat 288 Rechnungszeilen, keine davon mit Kundennummer.
 
-## Fragen
+## Aufgabe
 
 1. Stufen Sie die Tabelle in dieser Form ein: öffentlich, intern, vertraulich oder streng vertraulich. Begründen Sie mit der empfindlichsten Zeile.
 2. Vorschlag: Ein Land wird nur ausgewiesen, wenn mindestens 5 Kundennummern dahinterstehen; die übrigen werden zusammengefasst. Wie viele Zeilen hat die Tabelle danach? Was geschieht mit Hong Kong, Unspecified und European Community?
@@ -33,3 +37,6 @@ Verteilung über alle 38 Zeilen: 9 Länder mit genau einer Kundennummer, 9 mit z
 ## Ergebnis
 
 Eine Stufe mit Begründung, die Zahl der Zeilen nach der Regel, drei Rollen mit Aufgabe.
+
+> [!TIP]
+> Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-2_umsatz-je-land-freigeben.md](../Lösungen/tag04_architektur_governance/uebung-2_umsatz-je-land-freigeben.md)

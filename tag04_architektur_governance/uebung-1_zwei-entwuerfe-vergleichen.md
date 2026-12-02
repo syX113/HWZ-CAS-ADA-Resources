@@ -1,10 +1,16 @@
 # Zwei Entwürfe vergleichen
 
-**Format:** zwei Lösungen vergleichen, Entscheidung mit Begründung · **Richtzeit:** 10 Minuten
+| Format | Richtzeit | Sozialform |
+|---|---|---|
+| zwei Lösungen vergleichen, Entscheidung mit Begründung | 10 Minuten | Dreiergruppen |
 
-## Situation
+## Ausgangslage
 
 Für den Änderungs- und Reparaturservice legen zwei Softwareanbieter je ein Datenmodell vor. Die Leiterin des Service will einen Entwurf als Basis wählen und wissen, welche Korrekturen nötig sind.
+
+## Material
+
+### Anforderungen
 
 <details>
 <summary>Anforderungen in Kürze</summary>
@@ -20,7 +26,7 @@ Für den Änderungs- und Reparaturservice legen zwei Softwareanbieter je ein Dat
 
 </details>
 
-## Entwurf A
+### Entwurf A
 
 ```mermaid
 erDiagram
@@ -44,7 +50,7 @@ erDiagram
     }
 ```
 
-## Entwurf B
+### Entwurf B
 
 ```mermaid
 erDiagram
@@ -74,20 +80,23 @@ erDiagram
     }
 ```
 
-Lesehilfe: `||` genau eins, `|o` keins oder eins, `|{` eins oder mehrere, `o{` keins, eins oder mehrere. Durchgezogene Linie: der Schlüssel des abhängigen Entitätstyps enthält den des anderen.
+### Lesehilfe
 
-## Fragen
+`||` genau eins, `|o` keins oder eins, `|{` eins oder mehrere, `o{` keins, eins oder mehrere. Durchgezogene Linie: Der Key des abhängigen Entitätstyps enthält den des anderen. Gestrichelte Linie: einfacher Verweis.
 
-1. Prüfen Sie beide Entwürfe an fünf Fragen der Leiterin. Notieren Sie je Entwurf «ja» oder «nein» und ein Stichwort.
+### Vorlage für den Vergleich
 
-   | Frage der Leiterin | A | B |
-   |---|---|---|
-   | Wie lange warten Aufträge auf Material? | | |
-   | Wie oft wurde dieses Stück schon repariert? | | |
-   | Wer darf Lederarbeiten ausführen? | | |
-   | Kann der Service ein Stück annehmen, das nicht bei uns gekauft wurde? | | |
-   | In welchen Sets steckt der Reissverschluss 20 cm? | | |
+| Frage der Leiterin | A | B |
+|---|---|---|
+| Wie lange warten Aufträge auf Material? | | |
+| Wie oft wurde dieses Stück schon repariert? | | |
+| Wer darf Lederarbeiten ausführen? | | |
+| Kann der Service ein Stück annehmen, das nicht bei uns gekauft wurde? | | |
+| In welchen Sets steckt der Reissverschluss 20 cm? | | |
 
+## Aufgabe
+
+1. Prüfen Sie beide Entwürfe an den fünf Fragen der Leiterin. Notieren Sie je Entwurf «ja» oder «nein» und ein Stichwort.
 2. Welche Unterschiede sind Fehler, welcher ist vertretbar?
 3. Welchen Entwurf empfehlen Sie als Basis, mit welchen Korrekturen?
 4. Formulieren Sie die Regel «Nur wer die Qualifikation besitzt, führt den Arbeitsschritt aus» als vollständigen Satz mit Reaktion. In welchem Entwurf kann das Modell selbst die Regel durchsetzen?
@@ -95,3 +104,6 @@ Lesehilfe: `||` genau eins, `|o` keins oder eins, `|{` eins oder mehrere, `o{` k
 ## Ergebnis
 
 Ausgefüllte Tabelle, Liste der Fehler, Empfehlung in zwei Sätzen, Regel als Satz.
+
+> [!TIP]
+> Tipps und Lösung: [Lösungen/tag04_architektur_governance/uebung-1_zwei-entwuerfe-vergleichen.md](../Lösungen/tag04_architektur_governance/uebung-1_zwei-entwuerfe-vergleichen.md)

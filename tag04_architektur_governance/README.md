@@ -1,41 +1,50 @@
-# Tag 4: Data Architecture und Governance
+# Tag 4: Data Architecture & Governance
 
-Übungen zum Kursstand 2025. Alle Aufgaben werden auf Papier oder am Whiteboard gelöst, in Zweier- oder Dreiergruppen. Es wird kein Code geschrieben. Die Zahlen in den Aufgaben sind aus `daten/` berechnet; Sie müssen die Dateien nicht öffnen.
+Übungen zum Kursstand 2025, gelöst auf Papier oder am Whiteboard in Zweier- oder
+Dreiergruppen. Es wird kein Code geschrieben. Die Zahlen in den Aufgaben sind aus
+`daten/` berechnet; Sie müssen die Dateien nicht öffnen. Wie die Quellen über ihre
+Keys zusammenhängen, zeigt der Abschnitt
+[Zusammenhänge](../daten/LIESMICH.md#zusammenhänge) im Datenbestand.
 
-## Start
+## Ablauf
 
-1. Aufgabe öffnen, Situation und Fragen lesen.
-2. In der Gruppe bearbeiten und das Ergebnis festhalten.
-3. Erst danach die Lösung öffnen: gleicher Dateiname unter [`Lösungen/tag04_architektur_governance/`](../Lösungen/tag04_architektur_governance/). Grössere Lösungen haben Tipp 1, Tipp 2 und die Lösung, jeweils zum Aufklappen.
+Der Tag hat vier Teile: 1 Bedeutung & Modell, 2 Konzeptionelle Modellierung,
+3 Übung A & Master Data, 4 Governance & Datenqualität. Jede Aufgabe ist für sich
+lösbar; die Sozialform steht in der Aufgabe.
 
-## Übungsblock 1: Modelle, Schlüssel, Begriffe
+| Nr. | Aufgabe | Format | Richtzeit | nach Teil |
+|---:|---|---|---|---|
+| 1 | Kurzaufgabe: [Kardinalitäten an den Daten prüfen](uebung-1_kardinalitaeten-pruefen.md) | Zahl plausibilisieren, Vorhersage | 10 min | 2 Konzeptionelle Modellierung |
+| 2 | Kurzaufgabe: [Keys prüfen](uebung-1_keys-pruefen.md) | Vorhersage, dann Prüfung an Messwerten | 15 min | 2 Konzeptionelle Modellierung |
+| 3 | Kurzaufgabe: [Session definieren](uebung-1_session-definieren.md) | Lücke im Gerüst ergänzen, Einordnung | 10 min | 2 Konzeptionelle Modellierung |
+| 4 | Übung A: [Reparaturservice modellieren](uebung-1_reparaturservice-modellieren.md) | Skizze, ER-Modell in Crow's-Foot-Notation | 25 min | 3 Übung A & Master Data |
+| 5 | Übung A: [Zwei Entwürfe vergleichen](uebung-1_zwei-entwuerfe-vergleichen.md) | zwei Lösungen vergleichen, Entscheidung | 10 min | 3 Übung A & Master Data |
+| 6 | Kurzaufgabe: [Golden Record für Kunden](uebung-2_golden-record.md) | Fall mit Entscheidung | 12 min | 3 Übung A & Master Data |
+| 7 | Kurzaufgabe: [Umsatz je Land freigeben](uebung-2_umsatz-je-land-freigeben.md) | Fall mit Entscheidung | 8 min | 4 Governance & Datenqualität |
+| 8 | Kurzaufgabe: [Befunde einordnen](uebung-2_befunde-einordnen.md) | offene Analysefrage | 10 min | 4 Governance & Datenqualität |
+| 9 | Übung B: [Vorfälle zuordnen](uebung-2_vorfaelle-zuordnen.md) | Fehlersuche in einem Entwurf | 12 min | 4 Governance & Datenqualität |
+| 10 | Übung B: [Vereinbarung für den Bestand «Kunde»](uebung-2_vereinbarung-kunde.md) | Entwurf prüfen, Lücken ergänzen | 8 min | 4 Governance & Datenqualität |
 
-Stoff des Vormittags. Die ersten zwei Aufgaben bilden Übung A nach der Mittagspause (45 Minuten mit Besprechung). Die übrigen drei sind Kurzaufgaben im Lauf des Vormittags.
+Übung A dauert 45 Minuten: 35 Minuten Arbeit in Dreiergruppen und zusammen
+10 Minuten Auflösung im Plenum. Übung B dauert 30 Minuten: 20 Minuten Arbeit in Zweiergruppen,
+beide Aufgaben zugleich, danach 10 Minuten Auflösung. Die Kurzaufgaben folgen direkt
+auf das Kapitel, dessen Stoff sie voraussetzen.
 
-| Aufgabe | Format | Richtzeit | Daten | Datei |
-|---|---|---|---|---|
-| Reparaturservice modellieren | Skizze, ER-Modell in Krähenfussnotation | 25 min | Anforderungstext in der Aufgabe | [uebung-1_reparaturservice-modellieren.md](uebung-1_reparaturservice-modellieren.md) |
-| Zwei Entwürfe vergleichen | zwei Lösungen vergleichen | 10 min | zwei Modelle in der Aufgabe | [uebung-1_zwei-entwuerfe-vergleichen.md](uebung-1_zwei-entwuerfe-vergleichen.md) |
-| Schlüssel prüfen | Vorhersage, dann Prüfung an Messwerten | 15 min | Messwerte aus `crm/`, `altsystem/`, `lager/`, `web/` | [uebung-1_schluessel-pruefen.md](uebung-1_schluessel-pruefen.md) |
-| Kardinalitäten an den Daten prüfen | Zahl plausibilisieren, Vorhersage | 10 min | Befunde aus `shop/`, `crm/`, `pim/`, `lager/` | [uebung-1_kardinalitaeten-pruefen.md](uebung-1_kardinalitaeten-pruefen.md) |
-| Sitzung definieren | Lücke im Gerüst, Einordnung | 10 min | Ausschnitte aus `web/` | [uebung-1_sitzung-definieren.md](uebung-1_sitzung-definieren.md) |
+## Arbeiten mit den Lösungen
 
-## Übungsblock 2: Governance, Schutz, Qualität
+> [!TIP]
+> Tipps und Lösungen mit gleichem Dateinamen liegen in
+> [Lösungen/tag04_architektur_governance/](../Lösungen/tag04_architektur_governance/).
+> Wie die Hilfen aufgebaut sind, steht unter
+> [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
 
-Stoff des Nachmittags. Die ersten zwei Aufgaben bilden Übung B am Ende des Tages (20 Minuten). Die übrigen drei sind Kurzaufgaben im Lauf des Nachmittags.
-
-| Aufgabe | Format | Richtzeit | Daten | Datei |
-|---|---|---|---|---|
-| Vorfälle zuordnen | Fehlersuche in einem Entwurf | 12 min | vier Vorfälle in der Aufgabe | [uebung-2_vorfaelle-zuordnen.md](uebung-2_vorfaelle-zuordnen.md) |
-| Vereinbarung für den Bestand «Kunde» | Entwurf prüfen, Lücken ergänzen | 8 min | Fakten aus `crm/` und `shop/` | [uebung-2_vereinbarung-kunde.md](uebung-2_vereinbarung-kunde.md) |
-| Befunde einordnen | offene Analysefrage | 10 min | fünf Befunde in der Aufgabe | [uebung-2_befunde-einordnen.md](uebung-2_befunde-einordnen.md) |
-| Golden Record für Kunden | Fall mit Entscheidung | 12 min | Auszüge aus `crm/` | [uebung-2_golden-record.md](uebung-2_golden-record.md) |
-| Umsatz je Land freigeben | Fall mit Entscheidung | 8 min | Auszug aus `altsystem/` | [uebung-2_umsatz-je-land-freigeben.md](uebung-2_umsatz-je-land-freigeben.md) |
-
-## Zahlen nachrechnen
-
-Alle Zahlen in Aufgaben und Lösungen lassen sich im Repository-Ordner nachrechnen:
+Alle Zahlen in Aufgaben und Lösungen rechnet ein Skript aus `daten/` nach. Es
+braucht das Virtual Environment aus
+[Einrichten für die Tage 5 und 6](../README.md#einrichten-für-die-tage-5-und-6) und
+läuft im Repository-Ordner, etwa eine Minute:
 
 ```bash
 .venv/bin/python "Lösungen/tag04_architektur_governance/check_figures.py"
 ```
+
+Je Zahl erscheint `OK` oder `Abweichung`, am Ende eine Zusammenfassung.

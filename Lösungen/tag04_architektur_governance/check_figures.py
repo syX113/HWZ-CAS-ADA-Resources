@@ -2,7 +2,7 @@
 
 Aufruf im Repository-Ordner:
     .venv/bin/python "Lösungen/tag04_architektur_governance/check_figures.py"
-Laufzeit rund eine Minute (Web-Ereignisse und Altsystem sind gross).
+Laufzeit rund eine Minute (Web-Events und Altsystem sind gross).
 """
 from __future__ import annotations
 
@@ -100,8 +100,8 @@ fan = valid.merge(prices, on="artikel_id", how="inner")
 check("Zeilen nach Join nur über artikel_id", len(fan), 121521)
 check("Umsatz nach Join nur über artikel_id", round(fan["revenue"].sum(), 2), 7348742.74)
 
-# ------------------------------------------------------ Schlüssel prüfen
-section("Schlüssel prüfen")
+# ------------------------------------------------------ Keys prüfen
+section("Keys prüfen")
 c11 = customers["2025-11-15"]
 check("CRM 15.11.: Zeilen", len(c11), 94082)
 check("CRM 15.11.: verschiedene kunde_id", c11["kunde_id"].nunique(), 94043)
@@ -131,7 +131,7 @@ stock_warehouse = stock.drop_duplicates("artikel_id").set_index("artikel_id")["l
 check("Lager wie im Artikelstamm", bool((stock_warehouse == article_warehouse.loc[stock_warehouse.index]).all()), True)
 
 events_raw = read_events(include_late=True)
-check("Ereignisse roh", len(events_raw), 830157)
+check("Events roh", len(events_raw), 830157)
 check("verschiedene event_id", events_raw["event_id"].nunique(), 828657)
 dup_ev = events_raw[events_raw.duplicated("event_id", keep=False)]
 check("event_id doppelt", dup_ev["event_id"].nunique(), 1500)
@@ -140,45 +140,45 @@ check("Kopien inhaltsgleich", len(dup_ev.drop_duplicates(content)), 1500)
 late = dup_ev.groupby("event_id")["quelldatei"].apply(lambda s: s.str.startswith("nachlieferung").sum())
 check("je Kopie genau einmal in einer Nachlieferung", bool((late == 1).all()), True)
 
-# ---------------------------------------------------- Sitzung definieren
-section("Sitzung definieren")
+# ---------------------------------------------------- Session definieren
+section("Session definieren")
 ev = events_raw.drop_duplicates("event_id").copy()
 ev["ts"] = pd.to_datetime(ev["zeitpunkt_utc"], utc=True)
 ev = ev[ev["ts"] < CUTOFF].sort_values(["besucher_id", "ts", "event_id"])
-check("Ereignisse im Geschäftsjahr", len(ev), 828407)
+check("Events im Geschäftsjahr", len(ev), 828407)
 gap = ev.groupby("besucher_id")["ts"].diff()
 ev["rule_session"] = (gap.isna() | (gap > pd.Timedelta("30min"))).cumsum()
-check("Sitzungen nach 30-Minuten-Regel", int(ev["rule_session"].nunique()), 206089)
-check("Sitzungen laut sitzung_id", ev["sitzung_id"].nunique(), 184061)
+check("Sessions nach 30-Minuten-Regel", int(ev["rule_session"].nunique()), 206089)
+check("Sessions laut sitzung_id", ev["sitzung_id"].nunique(), 184061)
 split = ev.groupby("sitzung_id")["rule_session"].nunique()
 check("sitzung_id, die die Regel teilt", int((split > 1).sum()), 34409)
 check("davon in genau zwei Teile", int(split.max()), 2)
 ev2 = ev.sort_values(["sitzung_id", "ts", "event_id"])
 gap_in_session = ev2.groupby("sitzung_id")["ts"].diff()
 after_gap = ev2[gap_in_session > pd.Timedelta("30min")]
-check("Ereignis nach der Lücke ist immer kasse", after_gap["typ"].unique().tolist(), ["kasse"])
+check("Event nach der Lücke ist immer kasse", after_gap["typ"].unique().tolist(), ["kasse"])
 hours = gap_in_session[gap_in_session > pd.Timedelta("30min")].dt.total_seconds() / 3600
 check("Lücke mindestens 24 Stunden", bool(hours.min() >= 24), True)
 check("Lücke höchstens 97 Stunden", bool(hours.max() < 97), True)
 multi = ev.groupby("rule_session").agg(ids=("sitzung_id", "nunique"), channels=("kanal", "nunique"))
-check("Regel-Sitzungen mit mehreren sitzung_id", int((multi["ids"] > 1).sum()), 10141)
+check("Regel-Sessions mit mehreren sitzung_id", int((multi["ids"] > 1).sum()), 10141)
 check("zusätzliche sitzung_id darin", int((multi["ids"] - 1).sum()), 12381)
 check("darunter mit Kanalwechsel", int(((multi["ids"] > 1) & (multi["channels"] > 1)).sum()), 7351)
 check("Brücke 184'061 + 34'409 - 12'381", 184061 + 34409 - 12381, 206089)
 ex1 = ev[ev["sitzung_id"] == "S0005d109af"]
-check("Beispiel V51b9cd1f: Ereignisse", len(ex1), 7)
-check("Beispiel V51b9cd1f: Regel-Sitzungen", int(ex1["rule_session"].nunique()), 2)
+check("Beispiel V51b9cd1f: Events", len(ex1), 7)
+check("Beispiel V51b9cd1f: Regel-Sessions", int(ex1["rule_session"].nunique()), 2)
 ex2 = ev[(ev["besucher_id"] == "V0015f087")
          & ev["ts"].between(pd.Timestamp("2025-05-23T05:30:00Z"), pd.Timestamp("2025-05-23T06:15:00Z"))]
-check("Beispiel V0015f087: Ereignisse", len(ex2), 25)
+check("Beispiel V0015f087: Events", len(ex2), 25)
 check("Beispiel V0015f087: sitzung_id", ex2["sitzung_id"].nunique(), 2)
-check("Beispiel V0015f087: Regel-Sitzungen", int(ex2["rule_session"].nunique()), 1)
+check("Beispiel V0015f087: Regel-Sessions", int(ex2["rule_session"].nunique()), 1)
 check("Beispiel V0015f087: Kanäle", sorted(ex2["kanal"].unique()), ["Adwords", "Facebook"])
 check("Besucher", ev["besucher_id"].nunique(), 143698)
 search = int((orders["kanal"] == "Search").sum())
 check("Bestellungen Search", search, 40947)
 check("Anteil Search in %", round(search / len(orders) * 100, 1), 70.5)
-check("Differenz der Sitzungszahlen", 206089 - 184061, 22028)
+check("Differenz der Session-Zahlen", 206089 - 184061, 22028)
 
 # ------------------------------------------------------- Golden Record
 section("Golden Record")
@@ -239,10 +239,10 @@ check("höchster Monatsanteil nur K9 in %", round(share_k9.max() * 100, 2), 0.09
 # ------------------------------------------------------ Befunde einordnen
 section("Befunde einordnen")
 no_customer = ev["kunde_id"].isna() | (ev["kunde_id"] == "")
-check("Ereignisse ohne kunde_id", int(no_customer.sum()), 224342)
+check("Events ohne kunde_id", int(no_customer.sum()), 224342)
 check("Anteil in %", round(no_customer.mean() * 100, 1), 27.1)
 known = set(ev.loc[~no_customer, "besucher_id"])
-check("davon Besucher mit kunde_id in anderen Ereignissen", int(ev.loc[no_customer, "besucher_id"].isin(known).sum()), 0)
+check("davon Besucher mit kunde_id in anderen Events", int(ev.loc[no_customer, "besucher_id"].isin(known).sum()), 0)
 check("Besucher ohne jede kunde_id", ev["besucher_id"].nunique() - len(known), 99570)
 orphans = lines[~lines["bestell_id"].isin(orders["bestell_id"])]
 b99 = orphans["bestell_id"].str.startswith("B99")
