@@ -37,7 +37,7 @@ Das Skript baut RAW, CORE und MART lokal nach, in derselben Logik und mit
 denselben Namen wie die Lösungsdateien, spielt die drei Nachlieferungen in
 der Reihenfolge des Tages ein, führt die Dimensionen zweimal aus und vergleicht
 rund 200 Zahlen mit ihrem Kontrollwert, auch die Zahlen der drei Reflexionen.
-Laufzeit unter einer Minute. Nicht nachgebildet sind Stage, File Format,
+Es läuft weniger als eine Minute. Nicht nachgebildet sind Stage, File Format,
 `COPY INTO`, Stream und Task.
 
 ## Kontrollwerte des Tages

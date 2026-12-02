@@ -46,9 +46,9 @@ Jede Art braucht ihre eigene Massnahme.
 | Nachlieferung 2, 12.30 | 826'457 | 825'447 | 825'215 | 205'941 | 183'951 |
 | Nachlieferung 3, 14.30 | 830'157 | 828'657 | 828'315 | 206'073 | 184'048 |
 
-Vorhersage zu Nachlieferung 1: `core.event` wächst um 3'460, nicht um 3'980.
-520 Zeilen sind Dubletten. Über alle Lieferungen entfernt der Core Layer
-1'500 Dubletten; 342 Events liegen nach dem Ladeschnitt in Schweizer
+Nach Nachlieferung 1 wächst `core.event` um 3'460, nicht um 3'980, denn
+520 Zeilen der Datei sind Dubletten. Über alle Lieferungen entfernt der Core
+Layer 1'500 Dubletten. 342 Events liegen nach dem Ladeschnitt in Schweizer
 Zeit, davon 92 aus der letzten Stunde des 31.12.2025 in UTC.
 
 Die Assertion `event_id` eindeutig zeigt 0; nach dem `MERGE` meldet
@@ -56,11 +56,11 @@ Die Assertion `event_id` eindeutig zeigt 0; nach dem `MERGE` meldet
 
 ### Typische Denkfehler
 
-- Nur `QUALIFY` ohne `MERGE`-Bedingung: Ein Event, das mit der
-  Erstlieferung kam und in einer Nachlieferung erneut steht, landet zweimal in
-  `core.event`.
-- Den Ladeschnitt schon in CORE als Filter setzen. Der Core Layer behält
-  alle Events und kennzeichnet sie; erst MART filtert.
+- Manche entfernen Dubletten nur mit `QUALIFY` und lassen die Bedingung im
+  `MERGE` weg. Ein Event, das mit der Erstlieferung kam und in einer
+  Nachlieferung erneut steht, landet dann zweimal in `core.event`.
+- Manche setzen den Ladeschnitt schon in CORE als Filter. Der Core Layer
+  behält aber alle Events und kennzeichnet sie, erst MART filtert.
 
 Lösungs-SQL: [team-b_event_artikel_loesung.sql](team-b_event_artikel_loesung.sql)
 

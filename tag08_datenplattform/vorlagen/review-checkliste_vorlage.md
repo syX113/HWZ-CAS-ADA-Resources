@@ -1,7 +1,7 @@
 # Vorlage: Review-Checkliste und Definition of Done
 
 Ein Sprint ist fertig, wenn jeder Punkt seiner Liste mit einer Query oder
-einer Datei belegt ist. «Sieht gut aus» ist kein Beleg.
+einer Datei nachgewiesen ist. Die Reviews fragen nach diesen Nachweisen.
 
 ## Sprint 1: Raw Layer
 
@@ -16,7 +16,7 @@ einer Datei belegt ist. «Sieht gut aus» ist kein Beleg.
 ## Sprint 2a: Core Layer
 
 - [ ] Typen explizit gesetzt
-- [ ] Business Key eindeutig, belegt mit `COUNT(*) - COUNT(DISTINCT ...)` = 0
+- [ ] Business Key eindeutig, geprüft mit `COUNT(*) - COUNT(DISTINCT ...)` = 0
 - [ ] Dubletten entfernt, Regel im Kommentar
 - [ ] Zeitzone nach Vorgabe: Timestamps in UTC, Tag in Europe/Zurich
 - [ ] Werte nach Beschluss vereinheitlicht
@@ -35,7 +35,7 @@ einer Datei belegt ist. «Sieht gut aus» ist kein Beleg.
 
 ## Sprint 3: Fact Table
 
-- [ ] Grain im Kopfkommentar und mit einer Query auf Eindeutigkeit belegt
+- [ ] Grain im Kopfkommentar und mit einer Query auf Eindeutigkeit geprüft
 - [ ] Anschluss an die Dimensionsversion über die Event Time, halboffen
 - [ ] Ladeschnitt als Filter gesetzt und im Kopfkommentar genannt
 - [ ] Ladelauf wiederholbar: zweimal ausgeführt, gleiches Ergebnis
@@ -56,7 +56,7 @@ einer Datei belegt ist. «Sieht gut aus» ist kein Beleg.
 
 | Anlass | Fragen an das vorstellende Team |
 |---|---|
-| Review 1, vollständig | Wie viele Zeilen, aus wie vielen Dateien? Gegen welche Quelle geprüft? Was war unerwartet? |
+| Review 1, Vollständigkeit | Wie viele Zeilen, aus wie vielen Dateien? Gegen welche Quelle geprüft? Was war unerwartet? |
 | Review 2, Dimensionen | Stimmen Key-Format und Platzhalter mit dem Beschluss überein? Bestehen die vier Assertions? Stimmt der Kommentar mit dem Data Contract überein? |
 | Review 3, Kontrollwerte | Welcher Ladeschnitt? Ist der Grain eindeutig? Mehr Zeilen als im Core Layer? Weniger als erwartet? Zeilen mit `-1`? |
 | Sprint 4, Auswertung | Stimmen die Invarianten? Welche Einstufung hat das Ergebnis, und darf es weitergegeben werden? |

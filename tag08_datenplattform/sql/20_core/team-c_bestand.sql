@@ -1,5 +1,5 @@
 -- Team C, Sprint 2a: Tagesbestände typisieren, fehlende Tage kennzeichnen
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Im Team, 30 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-c_bestand.md
 --
 -- Objekte           core.bestand, core.bestand_tag, core.lager

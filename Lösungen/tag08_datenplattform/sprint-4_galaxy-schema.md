@@ -57,8 +57,8 @@ Summe `revenue` im Ergebnis muss gleich der Summe `umsatz` in
 
 ### Typische Denkfehler
 
-- Nur den Quotienten prüfen, weil er die gefragte
-  Zahl ist. Eine Verhältniszahl verdeckt einen Fan-out; die Summen zeigen ihn.
+- Viele prüfen nur den Quotienten, weil er die gefragte Zahl ist. Eine
+  Verhältniszahl verdeckt aber einen Fan-out, erst die Summen zeigen ihn.
 
 </details>
 
@@ -94,6 +94,14 @@ umfasst. Dann ist das Ergebnis **intern**: Es enthält keine Personendaten
 mehr, aber Umsatzzahlen des Unternehmens. Für die externe Agentur braucht es
 zusätzlich die Freigabe der Owner, Team A und Team B, und eine Vereinbarung mit
 der Agentur.
+
+Eine mögliche Antwort an die Leitung: «In der jetzigen Form nicht. Das
+Ergebnis enthält zwar keine Kundennummern, aber vier Zellen der Kategorie
+Clothing Sets beruhen auf weniger als fünf Kunden, eine davon auf einer
+einzigen Person. Wir fassen diese Zellen zusammen; danach ist das Ergebnis
+intern eingestuft. Für den Versand an die Agentur braucht es zusätzlich die
+Freigabe von Team A und Team B als Owner und eine Vereinbarung mit der
+Agentur.»
 
 Kopfkommentar der Auswertung:
 
@@ -132,9 +140,9 @@ Jeans (497'493.46), Sweaters (335'046.78), Suits & Sport Coats (263'015.83) und
 Fashion Hoodies & Sweatshirts (254'933.14). Das Diagramm zeigt fünf Linien
 über zwölf Monate.
 
-SQL rechnet, Python zeichnet: Die Verdichtung läuft dort, wo die Daten
-liegen, und nach Python gelangen nur 336 Zeilen statt 255'975 Fact-Zeilen. Die
-Invarianten und die Einstufung gelten für genau diese Query; in Python
-nachgerechnete Werte müssten erneut geprüft werden.
+SQL rechnet, und Python zeichnet nur. Die Verdichtung läuft dort, wo die
+Daten liegen, und nach Python gelangen nur 336 Zeilen statt 255'975
+Fact-Zeilen. Die Invarianten und die Einstufung gelten für genau diese Query;
+Werte, die in Python nachgerechnet werden, müssten erneut geprüft werden.
 
 </details>

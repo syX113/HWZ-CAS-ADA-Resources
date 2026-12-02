@@ -1,6 +1,7 @@
 -- Lösung: Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
+-- Im Team, 30 Minuten
+-- Aufgabe: tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
 --
 -- Objekte           core.bestellung, core.bestellposition, core.kunde_abzug
 -- Grain             je Bestellung; je Bestellposition; je Kunde und Abzug

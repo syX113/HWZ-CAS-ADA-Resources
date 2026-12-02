@@ -41,27 +41,28 @@ Fremde Dimensionen je Team (Zeilensumme ohne die eigene): A 3, B 3, C 2, D 4.
 
 ### Begründung
 
-1. Die meiste Abstimmung verlangt `dim_artikel`: Alle vier Fact Tables
+2. Die meiste Abstimmung verlangt `dim_artikel`. Alle vier Fact Tables
    verwenden sie, sie ist historisiert, und Team B baut sie erst in Sprint 2b.
-   `dim_datum` hat dieselbe Spaltensumme, steht aber vor Sprint 1 fertig
+   `dim_datum` hat dieselbe Spaltensumme, steht aber schon vor Sprint 1
    bereit.
-2. Am stärksten abhängig ist Team D: Vier der fünf Dimensionen von
+3. Am stärksten abhängig ist Team D. Vier der fünf Dimensionen von
    `fakt_retoure` stammen von Team A, B, C und dem Plattform-Team.
-3. Abgestimmt wird nach der Spaltensumme: zuerst `dim_artikel` und
+4. Abgestimmt wird nach der Spaltensumme, zuerst `dim_artikel` und
    `dim_datum`, dann `dim_kunde`, danach `dim_kanal` und `dim_lager`.
-   `dim_grund` verwendet nur Team D und entscheidet allein.
+   `dim_grund` verwendet nur Team D, es entscheidet allein.
 
-Zur Leitfrage: `fakt_bestellung` und `fakt_ansicht` teilen `dim_datum`,
-`dim_artikel`, `dim_kunde` und `dim_kanal`. Die Auswertung in Sprint 4 braucht
-davon `dim_datum` und `dim_artikel`.
+Für die Frage der Leitung E-Commerce teilen `fakt_bestellung` und
+`fakt_ansicht` die Dimensionen `dim_datum`, `dim_artikel`, `dim_kunde` und
+`dim_kanal`. Die Auswertung in Sprint 4 braucht davon `dim_datum` und
+`dim_artikel`.
 
 ### Typische Denkfehler
 
-- `dim_kunde` bei `fakt_ansicht` weglassen, weil viele Besucher nicht
-  angemeldet sind. Die angemeldeten tragen eine `kunde_id`; die anderen
-  erhalten den Platzhalter `-2` (Aufgabe 1.4).
-- `dim_kanal` bei `fakt_retoure` ankreuzen. Die Retoure führt keinen Kanal;
-  er liesse sich nur über die Bestellung ableiten.
+- Manche lassen `dim_kunde` bei `fakt_ansicht` weg, weil viele Besucher nicht
+  angemeldet sind. Die angemeldeten tragen aber eine `kunde_id`, und die
+  anderen erhalten den Platzhalter `-2` (Aufgabe 1.4).
+- Oft wird `dim_kanal` bei `fakt_retoure` angekreuzt. Die Retoure führt aber
+  keinen Kanal; er liesse sich nur über die Bestellung ableiten.
 
 </details>
 
@@ -138,10 +139,11 @@ einer Query über `fakt_retoure` und `fakt_bestellung`.
 
 ### Typische Denkfehler
 
-- Type 2 auf allem, «damit nichts verloren geht». Jede Version vervielfacht
-  die Zeilen und verlangt den Zeitraum im Join jeder Fact Table.
-- Type 2 für `ort`: Die Daten enthalten keinen einzigen Wechsel zwischen zwei
-  bekannten Orten, nur Lücken (Aufgabe 4.2).
+- Manche Teams setzen Type 2 auf jedes Attribut, damit nichts verloren geht.
+  Jede Version vervielfacht aber die Zeilen und verlangt den Zeitraum im Join
+  jeder Fact Table.
+- Type 2 für `ort` bringt nichts. Die Daten enthalten keinen einzigen Wechsel
+  zwischen zwei bekannten Orten, nur Lücken (Aufgabe 4.2).
 
 </details>
 
@@ -166,20 +168,21 @@ den 28. Februar; die Bestellung fällt auf den 1. März. Der Februar zeigt dann
 eine Ansicht ohne Umsatz, der März einen Umsatz ohne Ansicht. Der Quotient ist
 in beiden Monaten verzerrt.
 
-Schätzung: Tausende. 4'760 der 58'110 Bestellungen (8.2 %) liegen zwischen
-Mitternacht und 01.00 Uhr (Winter) oder 02.00 Uhr (Sommer) Lokalzeit und
-fielen in UTC auf den Vortag. Bei den Ansichten trifft es 10'053.
+Die Schätzung «Tausende» ist richtig. 4'760 der 58'110 Bestellungen (8.2 %)
+liegen zwischen Mitternacht und 01.00 Uhr (Winter) oder 02.00 Uhr (Sommer)
+Lokalzeit und fielen in UTC auf den Vortag. Bei den Ansichten trifft es
+10'053.
 
-Regel der Plattform: Timestamps bleiben in UTC, der Tag wird in
-Europe/Zurich abgeleitet, für alle Teams gleich:
+Die Plattform hält Timestamps in UTC und leitet den Tag in Europe/Zurich ab,
+für alle Teams gleich:
 `TO_DATE(CONVERT_TIMEZONE('UTC', 'Europe/Zurich', zeitpunkt_utc))`. Das
 Shop-Backend liefert schon Lokalzeit; dort ist der Tag das Datum von
 `bestelldatum`.
 
 ### Typische Denkfehler
 
-- «Ein paar Fälle um Mitternacht». Ein Onlineshop
-  verkauft auch nachts; rund jede zwölfte Bestellung ist betroffen.
+- Viele erwarten nur ein paar Fälle um Mitternacht. Ein Onlineshop verkauft
+  aber auch nachts, und rund jede zwölfte Bestellung ist betroffen.
 
 </details>
 
@@ -214,9 +217,9 @@ wenn später jemand fragt, woher ein Wert stammt?
 
 ### Typische Denkfehler
 
-- Search in Adwords umbenennen. Dann zeigt die Fact
-  Table einen Wert, den das Shop-Backend nie geliefert hat, und der Abgleich mit
-  der Quelle scheitert.
+- Manche benennen Search in Adwords um. Dann zeigt die Fact Table einen Wert,
+  den das Shop-Backend nie geliefert hat, und der Abgleich mit der Quelle
+  scheitert.
 
 </details>
 

@@ -1,6 +1,7 @@
 -- Lösung: Team C, Sprint 1: Lagerverwaltung unverändert laden
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/10_raw/team-c_lager.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-c_lager.md
+-- Im Team, 40 Minuten
+-- Aufgabe: tag08_datenplattform/sql/10_raw/team-c_lager.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-c_lager.md
 --
 -- Objekte           raw_lager.bestand, raw_lager.lager
 -- Grain             eine Zeile je Zeile der Lieferdatei

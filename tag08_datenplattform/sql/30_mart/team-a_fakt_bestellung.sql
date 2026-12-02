@@ -1,5 +1,5 @@
 -- Team A, Sprint 3: fakt_bestellung
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Im Team, 40 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.md
 --
 -- Objekt            mart.fakt_bestellung
@@ -53,7 +53,7 @@ freshness_slo:    verfügbar bis 07.00 des Folgetags
 $$;
 
 -- ---------------------------------------------------------------
--- 1  Grain belegen: Snowflake erzwingt keinen Primary Key. Erwartet: 0
+-- 1  Grain prüfen: Snowflake erzwingt keinen Primary Key. Erwartet: 0
 --    Lücke 5: Welche Spalten bilden den Grain?
 SELECT COUNT(*) - COUNT(DISTINCT /* Lücke 5 */) AS duplicate_grain
 FROM mart.fakt_bestellung;
@@ -68,7 +68,7 @@ SELECT (SELECT COUNT(*)    FROM core.bestellposition WHERE ist_gueltig) AS core_
 
 -- ---------------------------------------------------------------
 -- 3  Platzhalter statt Entfernung. Wie viele Zeilen und wie viel Umsatz
---    tragen kunde_sid -1? Ist das ein Fehler? (Aufgabe 5.4, Meldung e)
+--    tragen kunde_sid -1? Ist das ein Fehler? (Aufgabe 5.4, Meldung c)
 SELECT COUNT_IF(kunde_sid = -1)               AS unknown_customer_rows,
        SUM(IFF(kunde_sid = -1, umsatz, 0))    AS unknown_customer_revenue,
        COUNT_IF(artikel_sid = -1)             AS unknown_article_rows,

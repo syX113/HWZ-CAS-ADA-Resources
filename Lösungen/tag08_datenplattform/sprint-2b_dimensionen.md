@@ -27,19 +27,21 @@ Kunden mit den Abzügen Bern, leer, Bern?
 
 ### Ergebnis
 
-Mit Type 2 auch auf `ort` entstehen 116'917 statt 116'682 Versionen (ohne
-Platzhalter), also 235 zusätzliche. Die Query zeigt 0 Ortswechsel zwischen
-zwei bekannten Orten. Jede der 235 Versionen entsteht aus einer Lücke: Der Ort
-fehlt in einem Abzug und ist im nächsten wieder derselbe. Ein Umzug kommt in
-den Daten nicht vor.
+1. Mit Type 2 auch auf `ort` entstehen 116'917 statt 116'682 Versionen (ohne
+   Platzhalter), also 235 zusätzliche.
+2. Die Query zeigt 0 Ortswechsel zwischen zwei bekannten Orten.
+3. Jede der 235 Versionen entsteht aus einer Lücke. Der Ort fehlt in einem
+   Abzug und ist im nächsten wieder derselbe. Ein Umzug kommt in den Daten
+   nicht vor.
+4. Team A lehnt den Vorschlag ab. `ort` bleibt Type 1 mit dem letzten
+   bekannten Wert (`LAST_VALUE(ort IGNORE NULLS)`). Type 2 würde 235 Versionen
+   ohne fachliche Bedeutung erzeugen, und das CRM-Team fände Kunden, die
+   scheinbar zweimal umgezogen sind.
 
-Entscheidung: Der Vorschlag wird abgelehnt. `ort` bleibt Type 1 mit dem
-letzten bekannten Wert (`LAST_VALUE(ort IGNORE NULLS)`). Type 2 würde 235
-Versionen ohne fachliche Bedeutung erzeugen, und eine Auswertung nach Region
-fände Kunden, die scheinbar zweimal umgezogen sind. Wird die Frage nach Umzügen
-später wichtig und liefert das CRM echte Wechsel, ändert sich der Data Contract:
-`ort` als Type 2 ist ein Breaking Change, Version 2.0, weil sich der SCD-Typ
-ändert (`change_policy` in `vertraege/dim_kunde.yml`).
+Liefert das CRM später echte Wechsel und wird die Frage nach Umzügen wichtig,
+ändert sich der Data Contract. `ort` als Type 2 ist ein Breaking Change,
+Version 2.0, weil sich der SCD-Typ ändert (`change_policy` in
+`vertraege/dim_kunde.yml`).
 
 ### Begründung
 
@@ -57,8 +59,9 @@ Namens, und die Zeile in Grossbuchstaben steht nie zuerst.
 
 ### Typische Denkfehler
 
-- «Mehr Historie schadet nicht.» Jede Version ohne
-  Änderung vervielfacht die Zeilen und täuscht eine Änderung vor.
+- Viele finden, mehr Historie schade nicht. Jede Version ohne echte
+  Änderung vervielfacht aber die Zeilen und täuscht einen Wechsel vor, den es
+  nie gab.
 
 </details>
 
@@ -67,7 +70,7 @@ Namens, und die Zeile in Grossbuchstaben steht nie zuerst.
 <details>
 <summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Spielen Sie Fassung 1 für einen Artikel durch, der heute die Nummer 20'000
+Spielen Sie Fassung 2 für einen Artikel durch, der heute die Nummer 20'000
 trägt. Welche Nummer trägt er morgen, wenn vor ihm ein neuer Artikel
 einsortiert wird? Worauf zeigt dann die Zeile in `fakt_ansicht`, die gestern
 mit 20'000 geladen wurde?
@@ -79,25 +82,34 @@ mit 20'000 geladen wurde?
 
 ### Ergebnis
 
-**Fassung 1** vergibt bei jedem Lauf alle Keys neu. Der neue Artikel
-schiebt jeden Artikel, der alphabetisch nach ihm kommt, um eine Nummer nach
-hinten. Die gestern geladenen Zeilen von `fakt_ansicht` behalten ihre alten
-Nummern und zeigen danach auf den jeweils vorangehenden Satz, also auf einen
-anderen Artikel oder eine andere Preisversion. Kein Fehler wird gemeldet;
-Kategorie und Preis dieser Ansichten sind falsch. Der
-nächste `MERGE` auf dem Grain findet die alten Kombinationen nicht mehr und
-fügt die Ansichten mit neuen Nummern ein zweites Mal ein.
+1. **Fassung 1** lässt bestehende Sätze unverändert. Der neue Artikel erhält
+   den nächsten Wert der Sequenz, alle anderen behalten ihren Key. Die Fact
+   Table bleibt richtig.
 
-**Fassung 2** lässt bestehende Sätze unverändert. Der neue Artikel erhält den
-nächsten Wert der Sequenz, alle anderen behalten ihren Key. Die Fact
-Table bleibt richtig.
+   **Fassung 2** vergibt bei jedem Lauf alle Keys neu. Der neue Artikel schiebt
+   jeden Artikel, der alphabetisch nach ihm kommt, um eine Nummer nach hinten.
+   Die gestern geladenen Zeilen von `fakt_ansicht` behalten ihre alten Nummern
+   und zeigen danach auf den jeweils vorangehenden Satz, also auf einen anderen
+   Artikel oder eine andere Preisversion.
+2. Kaum. Es erscheint keine Fehlermeldung, und die Summe der Ansichten bleibt
+   zunächst gleich; nur Kategorie und Preis der verschobenen Ansichten stimmen
+   nicht mehr. Der nächste `MERGE` auf dem Grain findet die alten
+   Kombinationen nicht mehr und fügt dieselben Ansichten mit neuen Nummern ein
+   zweites Mal ein. Erst dann steigen die Ansichten im Dashboard.
+3. An Tag 7 baute jeder Lauf Dimension und Fact Table gemeinsam neu auf. Die
+   Keys änderten sich, aber auf beiden Seiten zusammen.
 
 ### Begründung
 
-An Tag 7 genügte Fassung 1, weil jeder Lauf Dimension und Fact Table gemeinsam
-neu aufbaute: Die Keys änderten sich, aber beide Seiten änderten sich
-zusammen. An Tag 8 wird `fakt_ansicht` nachgeführt, nicht neu aufgebaut.
-Entscheidung: Fassung 2.
+Team B übernimmt Fassung 1, weil `fakt_ansicht` an Tag 8 nachgeführt und
+nicht neu aufgebaut wird. Ein Surrogate Key, auf den gestern geladene Zeilen
+zeigen, darf sich nicht mehr ändern.
+
+### Typische Denkfehler
+
+- Manche halten Fassung 2 für sicherer, weil sie jedes Mal sauber neu
+  aufbaut. Ein Neuaufbau ist nur sicher, wenn alles, was auf die Keys zeigt,
+  im selben Lauf mit neu entsteht.
 
 </details>
 
@@ -137,11 +149,12 @@ Lücke: `a.gueltig_ab < b.gueltig_bis AND b.gueltig_ab < a.gueltig_bis`.
 Die Zusatzprüfung «kein leerer Zeitraum» findet Versionen mit `gueltig_ab >=
 gueltig_bis`, die keinen einzigen Tag gelten.
 
-Ergebnis der Prüfung: Alle Zeilen zeigen 0, für `dim_kunde` wie für
-`dim_artikel`. Platzhalter vollständig (`-1` und `-2` in `dim_kunde`, `-1` in
-`dim_artikel`), kein Key ausserhalb des Formats K und sechs Ziffern
-beziehungsweise A und fünf Ziffern. Die Kommentare stimmen mit den Data Contracts
-überein: `dim_kunde` vertraulich, `dim_artikel` intern, beide in Version 1.0.
+Mit den Lösungen zeigen alle Zeilen 0, für `dim_kunde` wie für
+`dim_artikel`. Die Platzhalter sind vollständig (`-1` und `-2` in `dim_kunde`,
+`-1` in `dim_artikel`), und kein Key liegt ausserhalb des Formats K und sechs
+Ziffern beziehungsweise A und fünf Ziffern. Die Kommentare stimmen mit den
+Data Contracts überein: `dim_kunde` ist vertraulich, `dim_artikel` intern,
+beide in Version 1.0.
 
 Tipps, Lösung und Begründung zur Datei:
 [sql/40_qualitaet/scd2_assertions.md](sql/40_qualitaet/scd2_assertions.md).

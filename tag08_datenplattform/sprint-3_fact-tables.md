@@ -1,14 +1,14 @@
 # Sprint 3: Fact Tables
 
-14.15 bis 15.15 Uhr, danach Review 3 bis 15.35 Uhr. Um 14.30 Uhr trifft die
-dritte Nachlieferung ein.
+Sprint 3 dauert von 14.15 bis 15.15 Uhr, danach folgt Review 3 bis 15.35 Uhr.
+Um 14.30 Uhr trifft die dritte Nachlieferung ein.
 
 ## Auftrag
 
 Jedes Team lädt seine Fact Table und verbindet sie mit den Dimensionen zum
 Star Schema. Für den Anschluss an eine historisierte Dimension zählt die
-Event Time: Eine Bestellung vom 3. März erhält die Version, die am 3. März
-galt.
+Event Time. Eine Bestellung vom 3. März erhält also die Version, die am
+3. März galt.
 
 | Team | Datei | Objekt | Grain |
 |---|---|---|---|
@@ -20,8 +20,8 @@ galt.
 ### Definition of Done
 
 - Der Grain steht im Kopfkommentar und ist mit einer Query auf Eindeutigkeit
-  belegt.
-- Jede Zeile ist an die zur Event Time gültige Dimensionsversion gebunden.
+  geprüft.
+- Jede Zeile ist an die Dimensionsversion gebunden, die zur Event Time galt.
 - Der Ladeschnitt ist als Filter gesetzt.
 - Ein zweiter Lauf ändert nichts.
 - Facts ohne gültige Referenz sind über Platzhalter oder Inferred Member
@@ -33,7 +33,7 @@ galt.
 
 ## Tipps aus der Praxis
 
-- Snowflake erzwingt keinen Primary Key. Der Grain ist erst belegt, wenn
+- Snowflake erzwingt keinen Primary Key. Der Grain ist erst geprüft, wenn
   `COUNT(*) - COUNT(DISTINCT <Grain>)` 0 ergibt.
 - Halboffener Zeitraum beim Anschluss:
   `AND b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis`.
@@ -45,16 +45,14 @@ galt.
 
 ## Aufgabe 5.1: Fact Table laden
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Lücke im Gerüst | 40 Minuten | im Team, Datei des eigenen Teams |
+Im Team, 40 Minuten, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
 Das Gerüst Ihres Teams enthält die Lade-Query mit Lücken und die
 Prüf-Queries.
 
-### Material
+### Unterlagen
 
 Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 
@@ -66,27 +64,23 @@ Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
    `sql/20_core/team-b_event_artikel.sql` die dritte Nachlieferung übernommen
    hat.
 
-### Ergebnis
-
-Eine lauffähige Datei; Zeilenzahl, Kennzahlensumme und die Prüfungen am Ende
-der Datei als Grundlage für Review 3.
+Halten Sie Zeilenzahl, Kennzahlensumme und die Ergebnisse der Prüfungen am
+Ende der Datei fest. Sie brauchen sie in Review 3.
 
 ## Aufgabe 5.2: Zwei Ladeläufe, zwei Ergebnisse
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vorhersage | 10 Minuten | im Team |
+Im Team, 10 Minuten.
 
 ### Ausgangslage
 
-Team B lädt `fakt_ansicht` um 14.20 Uhr, nach der zweiten Nachlieferung:
-183'753 Zeilen, 258'302 Ansichten. Um 14.30 Uhr kommt die dritte
-Nachlieferung mit 3'700 Zeilen. Nach Abzug von Dubletten und Events nach dem
-Ladeschnitt bleiben 967 neue Ansichten im Geschäftsjahr.
+Nach dem Kurs soll ein Task `fakt_ansicht` jede Stunde laden. Team B muss
+entscheiden, welcher Ladelauf in diesen Task kommt. Als Testfall dient die
+dritte Nachlieferung: Team B hat `fakt_ansicht` um 14.20 Uhr geladen, nach der
+zweiten Nachlieferung, mit 183'753 Zeilen und 258'302 Ansichten. Um 14.30 Uhr
+kommt die dritte Nachlieferung mit 3'700 Zeilen. Ohne Dubletten und ohne
+Events nach dem Ladeschnitt bleiben 967 neue Ansichten im Geschäftsjahr.
 
-### Material
-
-Zwei Ladeläufe stehen zur Wahl:
+### Unterlagen
 
 ```sql
 -- Lauf A: nur Tage anfügen, die in der Fact Table noch fehlen
@@ -105,20 +99,18 @@ WHEN NOT MATCHED THEN INSERT ...;
 ### Aufgabe
 
 1. Wie viele Zeilen und wie viele Ansichten zeigt `fakt_ansicht` nach Lauf A,
-   wie viele nach Lauf B?
+   wie viele nach Lauf B? Schätzen Sie zuerst. Sobald Team B nach 14.30 Uhr
+   geladen hat, können alle Teams die Zahlen von Lauf B in `mart.fakt_ansicht`
+   nachsehen.
 2. Warum wächst die Zeilenzahl bei Lauf B um weniger als 967?
 3. Was zeigt ein dritter Lauf B ohne neue Daten?
 
-### Ergebnis
-
-Zwei Paare aus Zeilen und Ansichten, zuerst geschätzt, dann mit der eigenen
-Tabelle geprüft, und eine Erklärung in zwei Sätzen.
+Entscheiden Sie zum Schluss, welcher Lauf in den Task kommt, und begründen
+Sie das in zwei Sätzen.
 
 ## Aufgabe 5.3: Bestand über die Zeit
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Zahl plausibilisieren | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
@@ -126,7 +118,7 @@ Die Geschäftsleitung fragt Team C: «Wie viele Stück lagen am Jahresende im
 Lager, und wie hoch war der Bestand im Jahresdurchschnitt?» Im Team kursieren
 vier Zahlen aus `fakt_lagerbestand`.
 
-### Material
+### Unterlagen
 
 | Zahl | Query |
 |---:|---|
@@ -137,59 +129,55 @@ vier Zahlen aus `fakt_lagerbestand`.
 
 ### Aufgabe
 
-1. Welche Zahl beantwortet welche Frage?
+1. Welche Zahl beantwortet welche Frage der Geschäftsleitung?
 2. Welche Zahlen sind ohne Bedeutung, und warum?
 3. Was hat der Unterschied zwischen den beiden Durchschnitten mit Review 1 zu
    tun?
 
-### Ergebnis
-
-Zwei Antworten mit Zahl und je ein Satz zu den beiden verworfenen Zahlen.
+Notieren Sie die Antwort an die Geschäftsleitung mit den beiden Zahlen.
 
 ## Aufgabe 5.4: Review 3, Abweichungen eingrenzen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Fehlersuche | 20 Minuten | Plenum |
+Im Plenum, 20 Minuten.
 
 ### Ausgangslage
 
-Jedes Team zeigt Zeilenzahl, Kennzahlensumme, Ladeschnitt und
-Vollständigkeitsprüfung. Abweichungen vom Kontrollwert werden in fester
-Reihenfolge eingegrenzt; die erste zutreffende Frage nennt die Ursache:
+Bevor die Leitung E-Commerce die erste Auswertung erhält, zeigt jedes Team
+Zeilenzahl, Kennzahlensumme, Ladeschnitt und Vollständigkeitsprüfung seiner
+Fact Table. Weicht eine Zahl vom Kontrollwert ab, gehen Sie die folgenden
+Fragen der Reihe nach durch. Die erste Frage, die zutrifft, nennt die Ursache.
 
-1. Ist der Ladeschnitt derselbe wie beim Kontrollwert? Wenn nein:
-   verschiedene Bezugszeitpunkte, Ladeschnitt der Plattform übernehmen.
-2. Ist der Grain eindeutig? Wenn nein: Grain verletzt.
-3. Hat die Fact Table mehr Zeilen als der Core Layer? Wenn ja: Fan-out über
-   eine historisierte Dimension.
-4. Hat sie weniger Zeilen als der Kontrollwert? Wenn ja: nachgetragene Daten
-   fehlen, Ladelauf wiederholen.
-5. Gibt es Zeilen mit Surrogate Key `-1`? Wenn ja: verwaiste Referenzen,
-   Platzhalter oder Inferred Member prüfen.
-6. Sonst: Fehler im Ladelauf.
+1. Gilt derselbe Ladeschnitt wie beim Kontrollwert? Wenn nicht, beziehen sich
+   die Zahlen auf verschiedene Zeitpunkte; übernehmen Sie den Ladeschnitt der
+   Plattform.
+2. Ist der Grain eindeutig? Wenn nicht, ist der Grain verletzt.
+3. Hat die Fact Table mehr Zeilen als der Core Layer? Wenn ja, liegt ein
+   Fan-out über eine historisierte Dimension vor.
+4. Hat sie weniger Zeilen als der Kontrollwert? Wenn ja, fehlen nachgetragene
+   Daten; wiederholen Sie den Ladelauf.
+5. Gibt es Zeilen mit Surrogate Key `-1`? Wenn ja, fehlt eine Referenz;
+   prüfen Sie Platzhalter und Inferred Member.
+6. Trifft keine Frage zu, liegt ein Fehler im Ladelauf vor.
 
-### Material
+### Unterlagen
 
 Fünf Meldungen aus den Teams:
 
 | Meldung | Team | gemeldet |
 |---|---|---|
-| a | D | 8'581 Zeilen, `retourwert` 523'656.97 |
-| b | C | 3'034'143 Zeilen, Bestand am 31.12.2025 134'569 Stück |
-| c | B | um 15.15 Uhr 183'753 Zeilen, 258'302 Ansichten |
-| d | B | 184'460 Zeilen, 259'295 Ansichten |
-| e | A | 71'633 Zeilen, davon 1'902 mit `kunde_sid = -1` |
+| a | B | um 15.15 Uhr 183'753 Zeilen, 258'302 Ansichten |
+| b | D | 8'581 Zeilen, `retourwert` 523'656.97 |
+| c | A | 71'633 Zeilen, davon 1'902 mit `kunde_sid = -1` |
+| d | C | 3'034'143 Zeilen, Bestand am 31.12.2025 134'569 Stück |
+| e | B | 184'460 Zeilen, 259'295 Ansichten |
 
 ### Aufgabe
 
-1. Welche Frage der Reihenfolge entscheidet jede Meldung, und was ist die
+1. Bei welcher Frage halten Sie für jede Meldung an, und was ist die
    Ursache?
 2. Welche Meldung ist kein Fehler?
 
-### Ergebnis
-
-Je Meldung die Nummer der entscheidenden Frage und die Ursache in einem Satz.
+Notieren Sie je Meldung die Nummer der Frage und die Ursache.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/sprint-3_fact-tables.md](../Lösungen/tag08_datenplattform/sprint-3_fact-tables.md)

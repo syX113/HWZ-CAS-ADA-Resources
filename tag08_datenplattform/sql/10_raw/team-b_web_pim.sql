@@ -1,5 +1,5 @@
 -- Team B, Sprint 1: PIM laden, Event Stream laden und laufend nachladen
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Im Team, 40 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-b_web_pim.md
 --
 -- Objekte           raw_pim.artikel, raw_pim.preishistorie, raw_web.event,
@@ -134,7 +134,7 @@ FROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY(TASK_NAME => 'T_LADEN'))
 ORDER BY scheduled_time DESC
 LIMIT 10;
 
--- Schema on Read: Vorhersage vor dem Ausführen. Wie viele Werte liefern die
+-- Schema on Read. Bevor Sie die Query ausführen: Wie viele Werte liefern die
 -- beiden Spalten? Und was meldet Snowflake bei der falsch geschriebenen?
 SELECT COUNT(*)                          AS row_count,
        COUNT(satz:typ::VARCHAR)          AS typ_filled,

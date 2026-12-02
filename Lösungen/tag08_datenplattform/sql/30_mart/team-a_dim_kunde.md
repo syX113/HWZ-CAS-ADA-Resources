@@ -56,12 +56,12 @@ letzten bekannten Wert füllt nur, was je geliefert wurde.
 
 ### Typische Denkfehler
 
-- `ON t.kunde_id = s.kunde_id`: Der erste Lauf fügt alle Versionen ein. Beim
-  zweiten Lauf treffen mehrere Versionen der Quelle denselben Satz des Ziels,
-  und der `MERGE` bricht ab.
-- Die erste Version ab dem ersten Abzug statt ab `erfasst_am` beginnen lassen.
-  Dann finden alle Bestellungen vor dem 15.3.2025 keine Version und landen bei
-  `-1`.
+- Manche schreiben `ON t.kunde_id = s.kunde_id`. Der erste Lauf fügt dann
+  alle Versionen ein. Beim zweiten Lauf treffen aber mehrere Versionen der
+  Quelle denselben Satz des Ziels, und der `MERGE` bricht ab.
+- Manche lassen die erste Version ab dem ersten Abzug statt ab `erfasst_am`
+  beginnen. Dann finden alle Bestellungen vor dem 15.3.2025 keine Version und
+  landen bei `-1`.
 
 Lösungs-SQL: [team-a_dim_kunde_loesung.sql](team-a_dim_kunde_loesung.sql)
 

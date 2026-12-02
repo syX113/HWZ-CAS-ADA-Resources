@@ -1,9 +1,10 @@
 # Vorlage: Übergabe je Team (README)
 
-Für jemanden, der heute nicht dabei war. Alles, was zum Wiederherstellen
+Das README richtet sich an jemanden, der an Tag 15 mit der Plattform
+weiterarbeitet und heute nicht dabei war. Alles, was zum Wiederherstellen
 nötig ist, steht hier oder in einer verlinkten Datei.
 
-## Team ... : Prozess ...
+## Team ..., Prozess ...
 
 | Angabe | Inhalt |
 |---|---|

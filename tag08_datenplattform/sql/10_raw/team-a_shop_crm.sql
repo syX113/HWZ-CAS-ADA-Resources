@@ -1,5 +1,5 @@
 -- Team A, Sprint 1: Shop-Backend und CRM unverändert laden
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Im Team, 40 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm.md
 --
 -- Objekte           raw_shop.bestellung, raw_shop.bestellposition, raw_crm.kunde

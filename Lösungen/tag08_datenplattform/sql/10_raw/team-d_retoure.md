@@ -32,17 +32,17 @@ lässt sich ändern, ohne die Daten zu verändern?
 | 2 | vertraulich | `kunde_id` macht aus jeder Retoure eine Angabe über eine Person. |
 | 3 | `NOT EXISTS (SELECT 1 FROM raw_shop.bestellung b WHERE b.bestell_id = r.bestell_id)` | 53 Retouren, 5'836.40 CHF |
 
-Ergebnisse: 8'581 Retouren in Quelle und Tabelle, 6 Gründe.
+Quelle und Tabelle enthalten je 8'581 Retouren und 6 Gründe.
 
 Die 53 Retouren sind ein Befund der Quelle. Sie bleiben im Raw Layer und
 erhalten im Core Layer ein Kennzeichen (`ist_ohne_bestellbezug`).
 
 ### Typische Denkfehler
 
-- `r.bestell_id NOT IN (SELECT bestell_id FROM
-  raw_shop.bestellung)`. Hier ergibt das ebenfalls 53, aber sobald die
-  Subquery ein `NULL` enthält, liefert `NOT IN` keine einzige Zeile mehr
-  (Tag 7). `NOT EXISTS` hat diese Falle nicht.
+- Manche schreiben `r.bestell_id NOT IN (SELECT bestell_id FROM
+  raw_shop.bestellung)`. Hier ergibt das ebenfalls 53. Sobald die Subquery
+  aber ein `NULL` enthält, liefert `NOT IN` keine einzige Zeile mehr (Tag 7).
+  `NOT EXISTS` hat diese Falle nicht.
 
 Lösungs-SQL: [team-d_retoure_loesung.sql](team-d_retoure_loesung.sql)
 

@@ -1,5 +1,5 @@
 -- Team D, Sprint 1: Retourenportal unverändert laden
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Im Team, 40 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-d_retoure.md
 --
 -- Objekte           raw_retoure.retoure, raw_retoure.retourengrund

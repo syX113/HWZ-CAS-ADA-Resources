@@ -1,6 +1,7 @@
 -- Lösung: Team A, Sprint 3: fakt_bestellung
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.md
+-- Im Team, 40 Minuten
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.md
 --
 -- Objekt            mart.fakt_bestellung
 -- Grain             eine Zeile je Position einer nicht stornierten Bestellung
@@ -49,7 +50,7 @@ freshness_slo:    verfügbar bis 07.00 des Folgetags
 $$;
 
 -- ---------------------------------------------------------------
--- 1  Grain belegen: Snowflake erzwingt keinen Primary Key (0)
+-- 1  Grain prüfen: Snowflake erzwingt keinen Primary Key (0)
 SELECT COUNT(*) - COUNT(DISTINCT bestell_id, position_nr) AS duplicate_grain
 FROM mart.fakt_bestellung;
 

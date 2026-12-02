@@ -29,27 +29,32 @@ Zeilen.
 
 | Mögliche Frage an Kurstag 15 | E | B | T |
 |---|---|---|---|
+| Ansichten nach Kundensegment | ja | ja | nein |
+| Ansichten je Stunde des Tages | ja | nein | nein |
 | Ansichten je Monat und Kategorie | ja | ja | ja |
 | verschiedene Besucher je Monat und Kategorie | ja | ja | nein |
-| Ansichten je Stunde des Tages | ja | nein | nein |
-| Ansichten nach Kundensegment | ja | ja | nein |
 
-- Verschiedene Besucher zählt eine Query mit `COUNT(DISTINCT besucher_id)`
-  über die Zeilen einer Zelle, nie als Summe von Zeilen. T hat keine Spalte
-  für den Besucher.
 - Das Segment kommt über `kunde_sid` aus `dim_kunde`, in der Version am Tag der
   Ansicht. 38.4 % der Ansichten (99'571 von 259'269) stammen von nicht
   angemeldeten Besuchern und hängen am Platzhalter `-2`; ein Segment gibt es
   nur für angemeldete. T führt keinen `kunde_sid`.
 - Die Stunde braucht die Uhrzeit. Nur E führt sie; B verdichtet auf den Tag.
+- Ansichten je Monat und Kategorie liefern alle drei Varianten, denn alle
+  führen Tag und Artikel.
+- Verschiedene Besucher zählt eine Query mit `COUNT(DISTINCT besucher_id)`
+  über die Zeilen einer Zelle, nie als Summe von Zeilen. T hat keine Spalte
+  für den Besucher.
+
+Die Spalte E besteht nur aus «ja», weil E dieselben Keys wie B trägt und dazu
+die Uhrzeit. Was B beantwortet, beantwortet E immer auch.
 
 ### Begründung
 
-«Viel kleiner» stimmt nicht. T spart 575 Zeilen, 0.3 % von B: 183'767 statt
+«Viel kleiner» stimmt nicht. T spart 575 Zeilen, 0.3 % von B, 183'767 statt
 184'342. Fast jede Kombination aus Tag, Artikel und Kanal gehört schon zu einem
 einzigen Besucher: 183'198 der 183'767 Zeilen von T haben genau einen
-Besucher, keine hat mehr als drei. Weglassen spart nur, wo viele Besucher
-dieselbe Kombination teilen.
+Besucher, keine hat mehr als drei. Den Besucher wegzulassen spart nur dort
+Platz, wo viele Besucher dieselbe Kombination teilen.
 
 «Nur noch intern» stimmt nicht. Nach dem Maximumprinzip erbt T die Einstufung
 von `core.event`, also vertraulich. Tiefer eingestuft wird nur nach einer
@@ -62,27 +67,28 @@ ohne Namen. Die Regel erfüllt erst die Verdichtung auf Monat und Kategorie:
 ### Mögliche Lösungen
 
 Mehr als eine Empfehlung ist vertretbar. Entscheidend sind die Kriterien und
-die Bedingung, unter der die Empfehlung kippt.
+die Bedingung, unter der das Paar anders entscheiden würde.
 
-1. **B behalten.** Kriterien: B beantwortet drei der vier Fragen, und der
-   beschlossene Grain gilt weiter, ohne Änderung am Data Contract. Kippt, wenn
-   das Dashboard an Kurstag 15 nach Tageszeit, Reihenfolge oder Sessions
-   fragt: Dann fehlt die Uhrzeit, und nur E hilft.
-2. **Zu E wechseln.** Kriterien: Der atomare Grain beantwortet alle vier
-   Fragen und jede spätere Verdichtung. Late Events werden zu neuen Zeilen,
-   statt bestehende zu ändern: Die dritte Nachlieferung bringt in E 967 neue
-   Zeilen, in B 589 neue Zeilen und 377 geänderte. Der Preis: 259'269 statt
-   184'342 Zeilen, 41 % mehr, und eine Uhrzeit je Ansicht, die eine Person
-   genauer beschreibt. Kippt zurück zu B, wenn die Datenminimierung verlangt,
-   keine Uhrzeit zu speichern, die keine Frage braucht, oder wenn das Volumen
-   um ein Vielfaches wächst.
-3. **B behalten und dazu ein Aggregat Monat und Kategorie.** Kriterien: B
-   bleibt für interne Fragen; das Aggregat mit der Zahl der Besucher je Zelle
-   erfüllt die Regel aus Tag 4 und darf intern werden. Kippt, wenn eine
-   Zelle unter fünf Besucher fällt, etwa bei einer neuen, kleinen Kategorie.
+1. **B behalten.** B beantwortet drei der vier Fragen, und der beschlossene
+   Grain gilt weiter, ohne Änderung am Data Contract. Anders zu entscheiden
+   wäre, wenn das Dashboard an Kurstag 15 nach Tageszeit, Reihenfolge oder
+   Sessions fragt. Dann fehlt die Uhrzeit, und nur E hilft.
+2. **Zu E wechseln.** Der atomare Grain beantwortet alle vier Fragen und jede
+   spätere Verdichtung. Late Events werden zu neuen Zeilen, statt bestehende
+   zu ändern: Die dritte Nachlieferung bringt in E 967 neue Zeilen, in B 589
+   neue Zeilen und 377 geänderte. Der Preis sind 259'269 statt 184'342 Zeilen,
+   41 % mehr, und eine Uhrzeit je Ansicht, die eine Person genauer
+   beschreibt. Zurück zu B führt, wenn die Datenminimierung verlangt, keine
+   Uhrzeit zu speichern, die keine Frage braucht, oder wenn das Volumen um ein
+   Vielfaches wächst.
+3. **B behalten und dazu ein Aggregat Monat und Kategorie.** B bleibt für
+   interne Fragen; das Aggregat mit der Zahl der Besucher je Zelle erfüllt die
+   Regel aus Tag 4 und darf intern werden. Anders zu entscheiden wäre, wenn
+   eine Zelle unter fünf Besucher fällt, etwa bei einer neuen, kleinen
+   Kategorie.
 
-Nicht vertretbar ist T als Ersatz für B. Sie beantwortet eine der vier Fragen
-und spart weder Platz noch Einstufung.
+Nicht vertretbar ist T als Ersatz für B. Sie beantwortet nur eine der vier
+Fragen und spart weder Platz noch Einstufung.
 
 ### Kriterien einer guten Antwort
 
@@ -101,16 +107,16 @@ und spart weder Platz noch Einstufung.
 
 ### Typische Denkfehler
 
-- «Feiner ist immer besser.» Feiner beantwortet mehr Fragen, kostet aber
-  Zeilen und speichert Angaben über Personen, die keine Frage braucht. Der
-  Grain folgt den Fragen.
-- «Gröber spart viel Platz.» Nur, wenn viele Zeilen zusammenfallen. Hier
-  fallen 575 von 184'342 zusammen.
-- «Ohne Spalte für die Person ist die Tabelle anonym.» Eine Zeile mit einem
-  einzigen Besucher bleibt eine Angabe über eine Person; das Maximumprinzip
-  fragt nach der Herkunft, nicht nach den Spalten.
-- «Besucher lassen sich über Tage summieren.» Wer an zwei Tagen kommt, zählt
-  doppelt.
+- Viele halten einen feineren Grain immer für besser. Er beantwortet mehr
+  Fragen, kostet aber Zeilen und speichert Angaben über Personen, die keine
+  Frage braucht. Der Grain richtet sich nach den Fragen.
+- Ein gröberer Grain spart nur dann viel Platz, wenn viele Zeilen
+  zusammenfallen. Hier fallen 575 von 184'342 zusammen.
+- Ohne Spalte für die Person sei die Tabelle anonym, heisst es oft. Eine Zeile
+  mit einem einzigen Besucher bleibt aber eine Angabe über eine Person, und das
+  Maximumprinzip fragt nach der Herkunft, nicht nach den Spalten.
+- Besucher lassen sich nicht über Tage summieren. Wer an zwei Tagen kommt,
+  zählt sonst doppelt.
 
 ### Prüfung in Snowflake
 
@@ -137,8 +143,8 @@ FROM (SELECT datum, artikel_id, kanal, COUNT(DISTINCT besucher_id) AS visitors
 
 ### Leitfragen für die Besprechung
 
-Zwei Paare mit verschiedenen Empfehlungen stellen vor; die anderen nennen das
-Kriterium, das sie anders gewichten.
+Zwei Paare mit verschiedenen Empfehlungen stellen vor. Die anderen sagen,
+welches Kriterium sie anders gewichten.
 
 1. Welche Empfehlungen kamen vor, und was gibt jede auf?
 2. Warum spart T fast nichts, und bei welchen Daten würde sie viel sparen?

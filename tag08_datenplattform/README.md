@@ -36,39 +36,39 @@ flowchart TB
     class R1,R2,R3 reflexion
 ```
 
-| Nr. | Aufgabe | Format | Richtzeit | nach Teil |
+| Nr. | Aufgabe | Worum es geht | Zeit | nach Teil |
 |---:|---|---|---|---|
-| 1.1 | [Bus Matrix](teil-1_auftrag-und-abstimmung.md#aufgabe-11-bus-matrix) | Skizze | 5 min | 1 Auftrag und Abstimmung |
-| 1.2 | [Beschlüsse zur eigenen Dimension](teil-1_auftrag-und-abstimmung.md#aufgabe-12-beschlüsse-zur-eigenen-dimension) | Entscheidung | 10 min | 1 Auftrag und Abstimmung |
-| 1.3 | [Ein Vorgang, zwei Kalendertage](teil-1_auftrag-und-abstimmung.md#aufgabe-13-ein-vorgang-zwei-kalendertage) | Vorhersage | 5 min | 1 Auftrag und Abstimmung |
-| 1.4 | [Gemeinsame Werte](teil-1_auftrag-und-abstimmung.md#aufgabe-14-gemeinsame-werte) | Entscheidung | 5 min | 1 Auftrag und Abstimmung |
-| 1.5 | [Data Contract der eigenen Dimension](teil-1_auftrag-und-abstimmung.md#aufgabe-15-data-contract-der-eigenen-dimension) | Lücke in der Vorlage | 10 min | 1 Auftrag und Abstimmung |
-| 1.6 | [Reihenfolge beim Event Stream](teil-1_auftrag-und-abstimmung.md#aufgabe-16-reihenfolge-beim-event-stream) | Reihenfolge | 5 min | 2 Ingestion |
-| 2.1 | [Raw Layer laden](sprint-1_raw-layer.md#aufgabe-21-raw-layer-laden) | Lücke im Gerüst | 40 min | 2 Sprint 1: Raw Layer |
-| 2.2 | [Der zweite Lauf](sprint-1_raw-layer.md#aufgabe-22-der-zweite-lauf) | Vorhersage | 5 min | 2 Sprint 1: Raw Layer |
-| 2.3 | [Abbruch beim Laden der Codeliste](sprint-1_raw-layer.md#aufgabe-23-abbruch-beim-laden-der-codeliste) | Fehlersuche | 5 min | 2 Sprint 1: Raw Layer |
-| 2.4 | [Review 1, vollständig?](sprint-1_raw-layer.md#aufgabe-24-review-1-vollständig) | Zahl plausibilisieren | 15 min | 2 Sprint 1: Raw Layer |
-| 3.1 | [Core Layer aufbauen](sprint-2a_core-layer.md#aufgabe-31-core-layer-aufbauen) | Lücke im Gerüst | 30 min | 2 Sprint 2a: Core Layer |
-| 3.2 | [Bereinigen oder verwerfen](sprint-2a_core-layer.md#aufgabe-32-bereinigen-oder-verwerfen) | Entscheidung | 5 min | 2 Sprint 2a: Core Layer |
-| 3.3 | [Zwei Zahlen für Sessions](sprint-2a_core-layer.md#aufgabe-33-zwei-zahlen-für-sessions) | offene Frage | 5 min | 2 Sprint 2a: Core Layer |
-| | [Reflexion 1: Grain beurteilen](reflexion-1_grain-beurteilen.md) | Entscheid eines anderen Teams beurteilen | 10 min, dazu 5 min Plenum | 3 vor Sprint 2b |
-| 4.1 | [Dimension laden](sprint-2b_dimensionen.md#aufgabe-41-dimension-laden) | Lücke im Gerüst | 30 min | 3 Sprint 2b: Dimensionen |
-| 4.2 | [Type 2 auch auf dem Ort?](sprint-2b_dimensionen.md#aufgabe-42-type-2-auch-auf-dem-ort) | Vorhersage | 5 min | 3 Sprint 2b: Dimensionen |
-| 4.3 | [Neu aufbauen oder nachführen](sprint-2b_dimensionen.md#aufgabe-43-neu-aufbauen-oder-nachführen) | Vergleich | 10 min | 3 Sprint 2b: Dimensionen |
-| 4.4 | [Review 2, Assertions gegenseitig prüfen](sprint-2b_dimensionen.md#aufgabe-44-review-2-assertions-gegenseitig-prüfen) | Code lesen | 20 min | 3 Sprint 2b: Dimensionen |
-| | [Reflexion 2: Laden und Historie](reflexion-2_laden-und-historie.md) | Aussagen prüfen | 10 min, dazu 5 min Plenum | 3 nach Stream und Batch |
-| 5.1 | [Fact Table laden](sprint-3_fact-tables.md#aufgabe-51-fact-table-laden) | Lücke im Gerüst | 40 min | 4 Sprint 3: Fact Tables |
-| 5.2 | [Zwei Ladeläufe, zwei Ergebnisse](sprint-3_fact-tables.md#aufgabe-52-zwei-ladeläufe-zwei-ergebnisse) | Vorhersage | 10 min | 4 Sprint 3: Fact Tables |
-| 5.3 | [Bestand über die Zeit](sprint-3_fact-tables.md#aufgabe-53-bestand-über-die-zeit) | Zahl plausibilisieren | 5 min | 4 Sprint 3: Fact Tables |
-| 5.4 | [Review 3, Abweichungen eingrenzen](sprint-3_fact-tables.md#aufgabe-54-review-3-abweichungen-eingrenzen) | Fehlersuche | 20 min | 4 Sprint 3: Fact Tables |
-| 6.1 | [Umsatz je Ansicht](sprint-4_galaxy-schema.md#aufgabe-61-umsatz-je-ansicht) | Lücke im Gerüst | 15 min | 4 Sprint 4: Galaxy Schema |
-| 6.2 | [Zwei Queries, zwei Summen](sprint-4_galaxy-schema.md#aufgabe-62-zwei-queries-zwei-summen) | Vergleich | 5 min | 4 Sprint 4: Galaxy Schema |
-| 6.3 | [Darf das Ergebnis weitergegeben werden?](sprint-4_galaxy-schema.md#aufgabe-63-darf-das-ergebnis-weitergegeben-werden) | Entscheidung | 10 min | 4 Sprint 4: Galaxy Schema |
-| 6.4 | [Zusatz, Auswertung mit Python](sprint-4_galaxy-schema.md#aufgabe-64-zusatz-auswertung-mit-python) | Code ergänzen | 15 min | 4 Sprint 4: Galaxy Schema |
-| | [Reflexion 3: Betrieb in drei Sätzen](reflexion-3_betrieb-in-drei-saetzen.md) | Erklärung in drei Sätzen | 10 min, dazu 5 min Plenum | 4 vor der Übergabe |
-| 7.1 | [Das Governance-Gate](uebergabe-und-rueckschau.md#aufgabe-71-das-governance-gate) | Code lesen | 5 min | 4 Übergabe und Rückschau |
-| 7.2 | [Übergabe an Tag 15](uebergabe-und-rueckschau.md#aufgabe-72-übergabe-an-tag-15) | Vorlage ausfüllen | 5 min | 4 Übergabe und Rückschau |
-| 7.3 | [Rückschau](uebergabe-und-rueckschau.md#aufgabe-73-rückschau) | offene Frage | 10 min | 4 Übergabe und Rückschau |
+| 1.1 | [Bus Matrix](teil-1_auftrag-und-abstimmung.md#aufgabe-11-bus-matrix) | Die Bus Matrix der vier Prozesse bestätigen | 5 Minuten | 1 Auftrag und Abstimmung |
+| 1.2 | [Beschlüsse zur eigenen Dimension](teil-1_auftrag-und-abstimmung.md#aufgabe-12-beschlüsse-zur-eigenen-dimension) | Attribute und SCD-Typ der eigenen Dimension festlegen | 10 Minuten | 1 Auftrag und Abstimmung |
+| 1.3 | [Ein Vorgang, zwei Kalendertage](teil-1_auftrag-und-abstimmung.md#aufgabe-13-ein-vorgang-zwei-kalendertage) | Klären, in welcher Zeitzone der Tag eines Vorgangs gilt | 5 Minuten | 1 Auftrag und Abstimmung |
+| 1.4 | [Gemeinsame Werte](teil-1_auftrag-und-abstimmung.md#aufgabe-14-gemeinsame-werte) | Kanäle aus zwei Systemen und fehlende Kunden abbilden | 5 Minuten | 1 Auftrag und Abstimmung |
+| 1.5 | [Data Contract der eigenen Dimension](teil-1_auftrag-und-abstimmung.md#aufgabe-15-data-contract-der-eigenen-dimension) | Die Beschlüsse als Data Contract festhalten | 10 Minuten | 1 Auftrag und Abstimmung |
+| 1.6 | [Reihenfolge beim Event Stream](teil-1_auftrag-und-abstimmung.md#aufgabe-16-reihenfolge-beim-event-stream) | Tabelle, Stream und Task in die richtige Reihenfolge bringen | 5 Minuten | 2 Ingestion |
+| 2.1 | [Raw Layer laden](sprint-1_raw-layer.md#aufgabe-21-raw-layer-laden) | Die eigenen Quellen unverändert und mit Herkunft laden | 40 Minuten | 2 Sprint 1: Raw Layer |
+| 2.2 | [Der zweite Lauf](sprint-1_raw-layer.md#aufgabe-22-der-zweite-lauf) | Abschätzen, was ein wiederholter Ladelauf bewirkt | 5 Minuten | 2 Sprint 1: Raw Layer |
+| 2.3 | [Abbruch beim Laden der Codeliste](sprint-1_raw-layer.md#aufgabe-23-abbruch-beim-laden-der-codeliste) | Einen Ladefehler wegen des Encodings richtig beheben | 5 Minuten | 2 Sprint 1: Raw Layer |
+| 2.4 | [Review 1, vollständig?](sprint-1_raw-layer.md#aufgabe-24-review-1-vollständig) | Prüfen, ob der Raw Layer alles enthält, was geliefert wurde | 15 Minuten | 2 Sprint 1: Raw Layer |
+| 3.1 | [Core Layer aufbauen](sprint-2a_core-layer.md#aufgabe-31-core-layer-aufbauen) | Typisieren, Dubletten entfernen und Auffälliges kennzeichnen | 30 Minuten | 2 Sprint 2a: Core Layer |
+| 3.2 | [Bereinigen oder verwerfen](sprint-2a_core-layer.md#aufgabe-32-bereinigen-oder-verwerfen) | Für fünf auffällige Fälle entscheiden, was damit geschieht | 5 Minuten | 2 Sprint 2a: Core Layer |
+| 3.3 | [Zwei Zahlen für Sessions](sprint-2a_core-layer.md#aufgabe-33-zwei-zahlen-für-sessions) | Dem Marketing erklären, warum es zwei Zahlen für Sessions gibt | 5 Minuten | 2 Sprint 2a: Core Layer |
+| | [Reflexion 1: Grain beurteilen](reflexion-1_grain-beurteilen.md) | Zwei Gegenvorschläge zum Grain von `fakt_ansicht` beurteilen | 10 Minuten, danach 5 Minuten im Plenum | 3 vor Sprint 2b |
+| 4.1 | [Dimension laden](sprint-2b_dimensionen.md#aufgabe-41-dimension-laden) | Die eigene Dimension mit stabilem Surrogate Key laden | 30 Minuten | 3 Sprint 2b: Dimensionen |
+| 4.2 | [Type 2 auch auf dem Ort?](sprint-2b_dimensionen.md#aufgabe-42-type-2-auch-auf-dem-ort) | Prüfen, ob sich ein Type 2 für den Wohnort lohnt | 5 Minuten | 3 Sprint 2b: Dimensionen |
+| 4.3 | [Neu aufbauen oder nachführen](sprint-2b_dimensionen.md#aufgabe-43-neu-aufbauen-oder-nachführen) | Zwei Arten, eine Dimension zu laden, vergleichen | 10 Minuten | 3 Sprint 2b: Dimensionen |
+| 4.4 | [Review 2, Assertions gegenseitig prüfen](sprint-2b_dimensionen.md#aufgabe-44-review-2-assertions-gegenseitig-prüfen) | Die Dimension eines anderen Teams mit Assertions prüfen | 20 Minuten | 3 Sprint 2b: Dimensionen |
+| | [Reflexion 2: Laden und Historie](reflexion-2_laden-und-historie.md) | Fünf Aussagen zu Laden und Historie beurteilen | 10 Minuten, danach 5 Minuten im Plenum | 3 nach Stream und Batch |
+| 5.1 | [Fact Table laden](sprint-3_fact-tables.md#aufgabe-51-fact-table-laden) | Die eigene Fact Table an die passende Version der Dimensionen binden | 40 Minuten | 4 Sprint 3: Fact Tables |
+| 5.2 | [Zwei Ladeläufe, zwei Ergebnisse](sprint-3_fact-tables.md#aufgabe-52-zwei-ladeläufe-zwei-ergebnisse) | Entscheiden, welcher Ladelauf Late Events aufnimmt | 10 Minuten | 4 Sprint 3: Fact Tables |
+| 5.3 | [Bestand über die Zeit](sprint-3_fact-tables.md#aufgabe-53-bestand-über-die-zeit) | Der Geschäftsleitung die richtigen Zahlen zum Bestand nennen | 5 Minuten | 4 Sprint 3: Fact Tables |
+| 5.4 | [Review 3, Abweichungen eingrenzen](sprint-3_fact-tables.md#aufgabe-54-review-3-abweichungen-eingrenzen) | Fünf gemeldete Abweichungen ihrer Ursache zuordnen | 20 Minuten | 4 Sprint 3: Fact Tables |
+| 6.1 | [Umsatz je Ansicht](sprint-4_galaxy-schema.md#aufgabe-61-umsatz-je-ansicht) | Die Frage der Leitung E-Commerce mit einer Query beantworten | 15 Minuten | 4 Sprint 4: Galaxy Schema |
+| 6.2 | [Zwei Queries, zwei Summen](sprint-4_galaxy-schema.md#aufgabe-62-zwei-queries-zwei-summen) | Einen Fan-out zwischen zwei Fact Tables erkennen | 5 Minuten | 4 Sprint 4: Galaxy Schema |
+| 6.3 | [Darf das Ergebnis weitergegeben werden?](sprint-4_galaxy-schema.md#aufgabe-63-darf-das-ergebnis-weitergegeben-werden) | Entscheiden, ob die Auswertung an eine Agentur gehen darf | 10 Minuten | 4 Sprint 4: Galaxy Schema |
+| 6.4 | [Zusatz, Auswertung mit Python](sprint-4_galaxy-schema.md#aufgabe-64-zusatz-auswertung-mit-python) | Aus dem Ergebnis ein Diagramm zeichnen | 15 Minuten | 4 Sprint 4: Galaxy Schema |
+| | [Reflexion 3: Betrieb in drei Sätzen](reflexion-3_betrieb-in-drei-saetzen.md) | Vier Störungsmeldungen aus dem Betrieb erklären | 10 Minuten, danach 5 Minuten im Plenum | 4 vor der Übergabe |
+| 7.1 | [Das Governance-Gate](uebergabe-und-rueckschau.md#aufgabe-71-das-governance-gate) | Prüfen, ob jedes Objekt die fünf Angaben trägt | 5 Minuten | 4 Übergabe und Rückschau |
+| 7.2 | [Übergabe an Tag 15](uebergabe-und-rueckschau.md#aufgabe-72-übergabe-an-tag-15) | Das Übergabe-README des Teams schreiben | 5 Minuten | 4 Übergabe und Rückschau |
+| 7.3 | [Rückschau](uebergabe-und-rueckschau.md#aufgabe-73-rückschau) | Festhalten, was der Tag für den Betrieb lehrt | 10 Minuten, danach 5 Minuten im Plenum | 4 Übergabe und Rückschau |
 
 Teil 1: Auftrag und Abstimmung, Teil 2: Laden und Bereinigen, Teil 3:
 Dimensionen, Stream und Batch, Teil 4: Facts, Galaxy Schema und Übergabe.
@@ -78,10 +78,10 @@ Teams. Im Sprint arbeiten die drei Rollen parallel: Während eine Person das
 Gerüst ausführt, lösen die beiden anderen die Kurzaufgaben. Fehlt zu Beginn
 eines Sprints ein Objekt, das ein anderes Team liefert, stellt die
 Kursleitung es mit der Lösungsdatei dieses Teams her; kein Team wartet auf
-ein anderes. Die drei Reflexionen sind kurze Unterbrüche zwischen den Sprints: Sie
-prüfen, ob das Bild der Plattform stimmt, und werden im Plenum besprochen.
-Zusammen brauchen sie 45 Minuten, und der Zeitplan hat dafür keinen Puffer;
-welche stattfinden und wann, legt die Kursleitung fest.
+ein anderes. Die drei Reflexionen sind kurze Unterbrüche zwischen den Sprints.
+Sie prüfen, ob das Bild der Plattform stimmt, und werden im Plenum besprochen.
+Zusammen brauchen sie 45 Minuten, und der Zeitplan hat dafür keinen Puffer.
+Welche stattfinden und wann, legt die Kursleitung fest.
 
 > [!TIP]
 > Tipps und Lösungen liegen unter
@@ -142,7 +142,7 @@ flowchart LR
 
 3. **Setup prüfen.** [sql/00_setup/99_setup_pruefung.sql](sql/00_setup/99_setup_pruefung.sql)
    ausführen. Erwartet sind vier Zeilen mit `ok`.
-4. **Dateien öffnen.** Im Snowsight einen Workspace aus dem Kursrepository
+4. **Dateien öffnen.** In Snowsight einen Workspace aus dem Kursrepository
    anlegen: «Projects», «Workspaces», «From Git repository», Repository URL
    `https://github.com/syX113/HWZ-CAS-ADA-Resources`, API Integration
    `GITHUB_INTEGRATION`, «Public repository». Die Dateien dieses Ordners liegen
@@ -152,8 +152,8 @@ flowchart LR
 
 Die Datenbank `CAS_ADA` mit Landing Zone, Schemas, Rollen und den Dimensionen
 `dim_datum` und `dim_kanal` richtet das Plattform-Team vor dem Kurstag ein
-([sql/00_setup](sql/00_setup/00_setup_plattform.sql)). Ohne Snowflake lässt sich
-die ganze Referenzlösung lokal mit DuckDB nachrechnen:
+([sql/00_setup](sql/00_setup/00_setup_plattform.sql)). Ohne Snowflake lässt
+sich die ganze Lösung lokal mit DuckDB nachrechnen:
 
 ```bash
 .venv/bin/python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"

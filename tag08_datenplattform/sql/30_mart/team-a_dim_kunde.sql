@@ -1,5 +1,5 @@
 -- Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Im Team, 30 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --
 -- Objekt            mart.dim_kunde

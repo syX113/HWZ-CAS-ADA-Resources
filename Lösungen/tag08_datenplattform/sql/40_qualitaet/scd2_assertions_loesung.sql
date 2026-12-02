@@ -1,6 +1,7 @@
 -- Lösung: Review 2: vier Assertions je Type-2-Dimension, geprüft von einem anderen Team
--- Format: Code lesen | Richtzeit: 20 Minuten | Sozialform: Teams prüfen gegenseitig
--- Aufgabe: tag08_datenplattform/sql/40_qualitaet/scd2_assertions.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/scd2_assertions.md
+-- Im Team, 20 Minuten, jedes Team prüft die Dimension eines anderen Teams
+-- Aufgabe: tag08_datenplattform/sql/40_qualitaet/scd2_assertions.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/scd2_assertions.md
 --
 -- Objekte           mart.dim_kunde (Team A), mart.dim_artikel (Team B)
 -- Erwartet          jede Zeile 0. Jede andere Zahl ist ein Befund.

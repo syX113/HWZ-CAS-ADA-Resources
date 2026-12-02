@@ -1,6 +1,7 @@
 -- Lösung: Team C, Sprint 2b: dim_lager, ohne Historisierung
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/30_mart/team-c_dim_lager.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_dim_lager.md
+-- Im Team, 30 Minuten
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-c_dim_lager.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_dim_lager.md
 --
 -- Objekt            mart.dim_lager
 -- Grain             eine Zeile je Verteilzentrum

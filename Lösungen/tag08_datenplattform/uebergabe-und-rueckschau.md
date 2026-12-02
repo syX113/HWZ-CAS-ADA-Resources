@@ -21,10 +21,10 @@ keinen Kommentar; der alte ist mit dem alten Objekt verschwunden. Deshalb
 steht `COMMENT ON TABLE` in derselben Datei wie der Aufbau.
 
 Ein Worksheet oder Log genügt nicht, weil es nicht mit dem Objekt
-wandert. Wer die Tabelle abfragt, sieht es nicht; eine Prüfung kann es nicht
-lesen; und nach dem nächsten Umbau beschreibt es ein Objekt, das es so nicht
-mehr gibt. Der Kommentar dagegen lässt sich vor jeder Übergabe automatisch
-prüfen.
+wandert. Wer die Tabelle abfragt, sieht es nicht, und eine Prüfung kann es
+nicht lesen. Nach dem nächsten Umbau beschreibt es zudem ein Objekt, das es so
+nicht mehr gibt. Den Kommentar dagegen kann das Gate vor jeder Übergabe
+automatisch prüfen.
 
 Das Gate prüft nur, ob die Angaben vorhanden sind, nicht ob sie stimmen. Ein
 `classification:   /* Lücke 4 */` besteht die Prüfung. Den Inhalt zeigen die
@@ -96,9 +96,9 @@ Schritt 4; `sql/30_mart/team-b_dim_artikel.sql` vor Schritt 4.
 
 #### Offene Punkte
 
-Nachlieferung der Datei vom 12.2.2025 beim Shop anfordern;
-Stammsätze zu 1'164 Kundennummern beim CRM erfragen; 902 aktuelle Kunden ohne
-bekannten Ort.
+- Nachlieferung der Datei vom 12.2.2025 beim Shop anfordern.
+- Stammsätze zu 1'164 Kundennummern beim CRM erfragen.
+- 902 aktuelle Kunden haben keinen bekannten Ort.
 
 Die Reihenfolge aller Teams steht in
 `tag08_datenplattform/sql/00_setup/90_setup_wiederherstellen.sql`.
@@ -110,31 +110,42 @@ Die Reihenfolge aller Teams steht in
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+### Mögliche Lösungen
 
-Offene Fragen; die Antworten sind Beispiele für eine gute Begründung.
+Die Fragen sind offen. Die Antworten zeigen, wie eine gute Begründung aussehen
+kann.
 
-1. **Beschluss mit der grössten Wirkung:** der Tag in Europe/Zurich mit dem
-   Ladeschnitt um 00.00 Uhr Schweizer Zeit (Aufgabe 1.3). Er verschiebt 10'053
-   Ansichten auf einen anderen Tag, entscheidet über 342 Events am
-   Jahreswechsel und erklärt den Unterschied zwischen 184'342 und 184'460
-   Zeilen in `fakt_ansicht`. Ebenso begründbar: die Platzhalter `-1` und `-2`.
-   An `-1` hängen 1'902 Bestellpositionen und 2'152 Ansichtszeilen, an `-2`
-   99'571 Ansichtszeilen.
-2. **Erste automatische Prüfung:** die Vollständigkeit jeder Fact Table gegen
-   den Core Layer, Zeilen und Summe. Sie findet Fan-out, fehlende Nachträge
-   und doppelte Läufe zugleich. Umgesetzt als Folgetask des Ladetasks, der
-   sein Ergebnis in `qualitaet` schreibt und den owner benachrichtigt.
-3. **Eigene Dimension für Besucher:** `dim_besucher` mit einer Zeile je
-   Besucher (143'693 im Geschäftsjahr). `-2` würde überflüssig; Ansichten
-   liessen sich nach Besuchermerkmalen auswerten, ohne `dim_kunde` zu
-   strapazieren. Dafür kommt eine grosse, vertrauliche Dimension dazu, und die
-   Verbindung von Besucher und Kunde ändert sich mit jeder Anmeldung; sie
-   braucht selbst eine Historisierung.
-4. **Zehnmal mehr Events:** Zuerst wird der Ladelauf von `fakt_ansicht`
-   zu langsam. Er zählt bei jedem Lauf alle Events des Jahres neu, obwohl
-   nur wenige Tage Nachträge haben. Danach die View `core.event_sitzung`, die
-   bei jeder Query alle Events sortiert. Abhilfe: nur die Tage neu
-   zählen, die der Stream betrifft, und Sessions als Tabelle führen.
+1. Die grösste Wirkung hatte der Beschluss, den Tag in Europe/Zurich
+   abzuleiten und den Ladeschnitt auf 00.00 Uhr Schweizer Zeit zu legen
+   (Aufgabe 1.3). Er verschiebt 10'053 Ansichten auf einen anderen Tag,
+   entscheidet über 342 Events am Jahreswechsel und erklärt den Unterschied
+   zwischen 184'342 und 184'460 Zeilen in `fakt_ansicht`. Ebenso gut lassen
+   sich die Platzhalter `-1` und `-2` begründen: An `-1` hängen 1'902
+   Bestellpositionen und 2'152 Ansichtszeilen, an `-2` 99'571 Ansichtszeilen.
+2. Als Erste würde das Team die Vollständigkeit jeder Fact Table gegen den
+   Core Layer automatisieren, mit Zeilen und Summe. Diese Prüfung findet
+   Fan-out, fehlende Nachträge und doppelte Läufe zugleich. Sie läuft als
+   Folgetask des Ladetasks, schreibt ihr Ergebnis in `qualitaet` und
+   benachrichtigt den owner.
+3. Eine eigene Dimension `dim_besucher` hätte eine Zeile je Besucher, 143'693
+   im Geschäftsjahr. Der Platzhalter `-2` würde überflüssig, und Ansichten
+   liessen sich nach Merkmalen der Besucher auswerten, ohne den Umweg über
+   `dim_kunde`. Dafür kommt eine grosse, vertrauliche Dimension dazu. Die
+   Verbindung von Besucher und Kunde ändert sich mit jeder Anmeldung und
+   müsste selbst historisiert werden.
+4. Bei zehnmal mehr Events wird zuerst der Ladelauf von `fakt_ansicht` zu
+   langsam. Er zählt bei jedem Lauf alle Events des Jahres neu, obwohl nur
+   wenige Tage Nachträge haben. Danach folgt die View `core.event_sitzung`,
+   die bei jeder Query alle Events sortiert. Abhilfe schafft, nur die Tage neu
+   zu zählen, die der Stream betrifft, und die Sessions als Tabelle zu führen.
+
+### Leitfragen für die Besprechung
+
+- Welche Zahl des Tages hätte sich ohne den Beschluss geändert, den Ihr Team
+  genannt hat?
+- Wer erfährt es, wenn die automatische Prüfung anschlägt, und wer
+  entscheidet dann?
+- Welche Frage von Tag 15 liesse sich mit einer Dimension für Besucher
+  beantworten, die heute offen bleibt?
 
 </details>

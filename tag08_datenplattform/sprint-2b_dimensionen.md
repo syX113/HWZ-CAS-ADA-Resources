@@ -1,12 +1,12 @@
 # Sprint 2b: Dimensionen
 
-12.35 bis 13.20 Uhr, danach Review 2 bis 13.40 Uhr.
+Sprint 2b dauert von 12.35 bis 13.20 Uhr, danach folgt Review 2 bis 13.40 Uhr.
 
 ## Auftrag
 
 Jedes Team baut seine Dimension nach den Beschlüssen aus Teil 1 und hält sie
-im Data Contract fest. Die Dimension wird von bis zu drei anderen Teams
-verwendet: Ihr Surrogate Key muss über alle Ladeläufe stabil bleiben.
+im Data Contract fest. Bis zu drei andere Teams verwenden die Dimension.
+Deshalb muss ihr Surrogate Key über alle Ladeläufe stabil bleiben.
 
 | Team | Datei | Objekt | Historisierung |
 |---|---|---|---|
@@ -28,7 +28,7 @@ verwendet: Ihr Surrogate Key muss über alle Ladeläufe stabil bleiben.
 
 - `kunde_sid NUMBER DEFAULT mart.seq_kunde.NEXTVAL`: Wer beim Einfügen keinen
   Wert angibt, erhält den nächsten Wert der Sequenz.
-- Eine Sequenz garantiert eindeutige, nicht lückenlose Werte. Lücken sind
+- Eine Sequenz garantiert eindeutige, aber nicht lückenlose Werte. Lücken sind
   kein Fehler.
 - Das Ende einer Version ist der Beginn der nächsten:
   `LEAD(gueltig_ab) OVER (PARTITION BY artikel_id ORDER BY gueltig_ab)`.
@@ -37,16 +37,14 @@ verwendet: Ihr Surrogate Key muss über alle Ladeläufe stabil bleiben.
 
 ## Aufgabe 4.1: Dimension laden
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Lücke im Gerüst | 30 Minuten | im Team, Datei des eigenen Teams |
+Im Team, 30 Minuten, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
 Das Gerüst Ihres Teams lädt die Dimension per `MERGE`. Die Lücken betreffen
 Keys, Platzhalter und Historisierung.
 
-### Material
+### Unterlagen
 
 Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 
@@ -56,24 +54,22 @@ Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 2. Führen Sie die Datei zweimal aus.
 3. Vergleichen Sie die Prüf-Query nach beiden Läufen.
 
-### Ergebnis
-
-Eine lauffähige Datei; nach dem zweiten Lauf dieselbe Zeilenzahl und derselbe
-höchste Surrogate Key wie nach dem ersten.
+Die Datei ist fertig, wenn sie ohne Fehler durchläuft und nach dem zweiten
+Lauf dieselbe Zeilenzahl und denselben höchsten Surrogate Key zeigt wie nach
+dem ersten.
 
 ## Aufgabe 4.2: Type 2 auch auf dem Ort?
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vorhersage | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
 Team A historisiert in `dim_kunde` das `segment` (Type 2) und überschreibt
-den `ort` (Type 1). Eine Kollegin schlägt vor, auch den Ort als Type 2 zu
-führen: Umzüge seien für Auswertungen nach Region wichtig.
+den `ort` (Type 1). Das CRM-Team möchte Umsätze nach dem Wohnort zum
+Zeitpunkt der Bestellung auswerten. Eine Kollegin schlägt deshalb vor, auch
+den Ort als Type 2 zu führen, damit Umzüge sichtbar werden.
 
-### Material
+### Unterlagen
 
 Die Query zählt die Ortswechsel zwischen zwei bekannten Orten:
 
@@ -91,85 +87,80 @@ WHERE ort <> previous_city;
    Abzug unterscheidet?
 2. Prüfen Sie dann mit der Query, wie viele Ortswechsel zwischen zwei
    bekannten Orten es gibt.
-3. Was sind die zusätzlichen Versionen also, und was folgt daraus für den
-   Vorschlag?
+3. Woraus entstehen die zusätzlichen Versionen also?
+4. Übernimmt Team A den Vorschlag?
 
-### Ergebnis
-
-Eine Schätzung, das Ergebnis der Query und eine Entscheidung mit Begründung.
+Notieren Sie Ihre Schätzung, das Ergebnis der Query und Ihre Entscheidung mit
+Begründung.
 
 ## Aufgabe 4.3: Neu aufbauen oder nachführen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vergleich | 10 Minuten | im Team |
+Im Team, 10 Minuten.
 
 ### Ausgangslage
+
+Das Merchandising plant das Sortiment mit den Ansichten je Kategorie und
+schaut dazu jeden Morgen ins Dashboard. Am nächsten Morgen liefert das PIM
+einen neuen Artikel, dessen `artikel_id` alphabetisch mitten im Bestand liegt.
+`fakt_ansicht` ist gestern geladen worden und wird per `MERGE` nur ergänzt,
+nicht neu aufgebaut.
 
 An Tag 7 entstand `DIM_ARTIKEL` mit `CREATE OR REPLACE TABLE` und
 `ROW_NUMBER()` als Surrogate Key. Für Tag 8 liegen zwei Fassungen vor, beide
 ergeben 49'430 Sätze.
 
-Am nächsten Morgen liefert das PIM einen neuen Artikel, dessen `artikel_id`
-alphabetisch mitten im Bestand liegt. `fakt_ansicht` ist gestern geladen
-worden und wird per `MERGE` nur ergänzt, nicht neu aufgebaut.
-
-### Material
+### Unterlagen
 
 ```sql
--- Fassung 1: jeder Lauf baut neu auf
-CREATE OR REPLACE TABLE mart.dim_artikel AS
-SELECT ROW_NUMBER() OVER (ORDER BY artikel_id, gueltig_ab) AS artikel_sid, ...
-FROM core.preishistorie ...;
-
--- Fassung 2: einmal anlegen, danach nachführen
+-- Fassung 1: einmal anlegen, danach nachführen
 CREATE TABLE IF NOT EXISTS mart.dim_artikel (
   artikel_sid NUMBER DEFAULT mart.seq_artikel.NEXTVAL, ...);
 MERGE INTO mart.dim_artikel t USING (...) s
 ON t.artikel_id = s.artikel_id AND t.gueltig_ab = s.gueltig_ab
 WHEN MATCHED THEN UPDATE SET ...
 WHEN NOT MATCHED THEN INSERT (...) VALUES (...);
+
+-- Fassung 2: jeder Lauf baut neu auf
+CREATE OR REPLACE TABLE mart.dim_artikel AS
+SELECT ROW_NUMBER() OVER (ORDER BY artikel_id, gueltig_ab) AS artikel_sid, ...
+FROM core.preishistorie ...;
 ```
 
 ### Aufgabe
 
-1. Was geschieht mit den gestern geladenen Zeilen von `fakt_ansicht`, wenn
-   Team B Fassung 1 erneut ausführt?
-2. Was geschieht bei Fassung 2?
-3. Warum genügte an Tag 7 Fassung 1?
+1. Team B lädt am Morgen den neuen Artikel. Was geschieht mit den gestern
+   geladenen Zeilen von `fakt_ansicht`, wenn Team B dafür Fassung 1 ausführt,
+   und was, wenn es Fassung 2 ausführt?
+2. Würde das Merchandising einen Fehler im Dashboard bemerken?
+3. Warum genügte an Tag 7 der Neuaufbau mit `ROW_NUMBER()`?
 
-### Ergebnis
-
-Je Fassung ein Satz zur Wirkung auf die Fact Table und eine Entscheidung.
+Notieren Sie je Fassung einen Satz zur Wirkung auf die Fact Table und
+entscheiden Sie, welche Fassung Team B übernimmt.
 
 ## Aufgabe 4.4: Review 2, Assertions gegenseitig prüfen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Code lesen | 20 Minuten | Teams prüfen gegenseitig |
+Im Team, 20 Minuten. Jedes Team prüft die Dimension eines anderen Teams.
 
 ### Ausgangslage
 
-Ein Beschluss im Plenum ist noch keine Implementierung. Jedes Team prüft die
-Dimension eines anderen Teams: A prüft `dim_artikel`, B prüft `dim_kunde`,
-C und D prüfen Platzhalter, Key-Format und Kommentar beider
-Type-2-Dimensionen gegen deren Data Contract.
+Ab Sprint 3 schliessen alle Fact Tables an `dim_kunde` und `dim_artikel` an.
+Ein Fehler in einer dieser Dimensionen verfälscht danach jede Kennzahl, ohne
+dass eine Meldung erscheint. Prüfen Sie deshalb, ob die Dimension des anderen
+Teams umsetzt, was in Teil 1 beschlossen wurde. Team A prüft `dim_artikel`,
+Team B prüft `dim_kunde`. Team C und D prüfen Platzhalter, Key-Format und
+Kommentar beider Type-2-Dimensionen gegen deren Data Contract.
 
-### Material
+### Unterlagen
 
 [sql/40_qualitaet/scd2_assertions.sql](sql/40_qualitaet/scd2_assertions.sql)
 
 ### Aufgabe
 
 1. Lesen Sie die Datei und ergänzen Sie die Lücke.
-2. Welchen Fehler fängt jede der vier Assertions, und was würde dieser Fehler
-   in einer Fact Table anrichten?
-3. Führen Sie die Datei danach aus.
-
-### Ergebnis
-
-Eine Tabelle mit vier Zeilen (Assertion, Fehler, Folge in der Fact Table) und
-das Ergebnis der Prüfung für die geprüfte Dimension.
+2. Halten Sie in einer Tabelle fest, welchen Fehler jede der vier Assertions
+   findet und was dieser Fehler in einer Fact Table anrichten würde.
+3. Führen Sie die Datei aus und notieren Sie das Ergebnis für die geprüfte
+   Dimension.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/sprint-2b_dimensionen.md](../Lösungen/tag08_datenplattform/sprint-2b_dimensionen.md)

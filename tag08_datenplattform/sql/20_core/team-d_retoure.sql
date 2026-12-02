@@ -1,5 +1,5 @@
 -- Team D, Sprint 2a: Retouren typisieren, Bestellbezug und Ladeschnitt kennzeichnen
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Im Team, 30 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure.md
 --
 -- Objekte           core.retoure, core.retourengrund

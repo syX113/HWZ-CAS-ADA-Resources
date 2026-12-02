@@ -1,12 +1,13 @@
 # Sprint 1: Raw Layer
 
-10.00 bis 10.55 Uhr, danach Review 1 bis 11.10 Uhr.
+Sprint 1 dauert von 10.00 bis 10.55 Uhr, danach folgt Review 1 bis 11.10 Uhr.
 
 ## Auftrag
 
 Jedes Team lädt seine Quellen unverändert aus der Landing Zone in seine
 RAW-Schemas: alle Fachspalten als Text, dazu je Zeile die Herkunft. Der
-Raw Layer bereinigt nichts. Er ist der Beleg dafür, was geliefert wurde.
+Raw Layer bereinigt nichts. Fragt das Controlling später, woher eine Bestellung
+stammt, zeigt er die Datei und die Zeile, so wie das System sie geliefert hat.
 
 | Team | Datei | Objekte |
 |---|---|---|
@@ -46,16 +47,16 @@ Die vollständige Liste steht in der
 
 ## Aufgabe 2.1: Raw Layer laden
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Lücke im Gerüst | 40 Minuten | im Team, Datei des eigenen Teams |
+Im Team, 40 Minuten, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
 Das Gerüst Ihres Teams enthält die Tabellen, die Ladebefehle und die
-Prüf-Queries. Die Lücken sind Entscheidungen, keine Tipparbeit.
+Prüf-Queries. Offen sind die Stellen, an denen Sie etwas entscheiden müssen,
+etwa wie ein fehlerhafter Satz behandelt wird, welche Dateien ein Befehl liest
+oder wie die Tabelle eingestuft wird.
 
-### Material
+### Unterlagen
 
 Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 
@@ -65,21 +66,19 @@ Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 2. Führen Sie die Datei aus.
 3. Beantworten Sie die Fragen in den Kommentaren des Gerüsts.
 
-### Ergebnis
-
-Eine Datei, die ohne Fehler durchläuft, und die Ergebnisse der Prüf-Queries
-am Ende der Datei.
+Am Ende läuft die Datei ohne Fehler durch, und Sie halten die Ergebnisse der
+Prüf-Queries fest, die am Ende der Datei stehen.
 
 ## Aufgabe 2.2: Der zweite Lauf
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vorhersage | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
-Team A hat `raw_shop.bestellung` geladen, 58'110 Zeilen. Danach geschieht
-nacheinander:
+Im Betrieb läuft die Datei von Team A jede Nacht, und nach einer Störung
+startet sie jemand auch einmal von Hand. Bevor das Plattform-Team das
+freigibt, will es wissen, was dabei mit `raw_shop.bestellung` geschieht. Die
+Tabelle ist geladen, 58'110 Zeilen. Danach geschieht nacheinander:
 
 1. Ein Teammitglied führt die ganze Datei noch einmal aus.
 2. Ein zweites ersetzt `CREATE TABLE IF NOT EXISTS` durch
@@ -88,16 +87,16 @@ nacheinander:
    aus, ergänzt um `FORCE = TRUE`.
 
 > [!WARNING]
-> Die drei Schritte nicht an `raw_shop.bestellung`, `raw_web.event` oder einer
-> anderen Raw-Tabelle nachstellen. Alle Teams bauen auf diesen Tabellen auf:
+> Stellen Sie die drei Schritte nicht an `raw_shop.bestellung`, `raw_web.event`
+> oder einer anderen Raw-Tabelle nach. Alle Teams bauen auf diesen Tabellen auf:
 > `CREATE OR REPLACE` löscht den Beleg und macht den Stream von Team B
 > unbrauchbar, `FORCE = TRUE` verdoppelt die Zeilen für alle folgenden Sprints.
-> Geprüft wird an einer eigenen Testtabelle.
+> Prüfen Sie an einer eigenen Testtabelle.
 
-### Material
+### Unterlagen
 
-Testtabelle im Schema `qualitaet`, geladen wie `raw_shop.bestellung`. Statt `x`
-den Buchstaben des eigenen Teams einsetzen.
+Testtabelle im Schema `qualitaet`, geladen wie `raw_shop.bestellung`. Setzen Sie
+statt `x` den Buchstaben Ihres Teams ein.
 
 ```sql
 CREATE TABLE IF NOT EXISTS qualitaet.zweiter_lauf_x (
@@ -116,69 +115,65 @@ SELECT COUNT(*) AS row_count, MIN(geladen_am) AS first_loaded
 FROM qualitaet.zweiter_lauf_x;
 ```
 
-Die drei Anweisungen einmal ausführen, dann die Schritte 1 bis 3 an der
-Testtabelle nachstellen. Zum Schluss: `DROP TABLE qualitaet.zweiter_lauf_x;`
+Führen Sie die drei Anweisungen einmal aus und stellen Sie dann die Schritte 1
+bis 3 an der Testtabelle nach. Zum Schluss:
+`DROP TABLE qualitaet.zweiter_lauf_x;`
 
 ### Aufgabe
 
-1. Wie viele Zeilen enthält die Tabelle nach jedem Schritt?
+1. Wie viele Zeilen enthält die Tabelle nach jedem Schritt? Schätzen Sie
+   zuerst und prüfen Sie dann an der Testtabelle.
 2. Was ist nach Schritt 2 verloren, obwohl die Zeilenzahl stimmt?
 3. Was bedeutet Schritt 2 für Team B, dessen Stream auf `raw_web.event` liegt?
    Nur durchdenken, nicht ausprobieren.
 
-### Ergebnis
-
-Drei Zeilenzahlen, zuerst geschätzt, dann an der Testtabelle geprüft, und je
-ein Satz zu den beiden Folgefragen.
+Notieren Sie die drei Zeilenzahlen und zu Frage 2 und 3 je einen Satz.
 
 ## Aufgabe 2.3: Abbruch beim Laden der Codeliste
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Fehlersuche | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
-Team D lädt `referenz/retourengrund.csv` mit dem File Format
-`plattform.ff_csv`. Der Befehl bricht ab: `Invalid UTF8 detected in string`.
+Die Logistik will wissen, aus welchen Gründen Kundinnen und Kunden Ware
+zurückschicken. Team D lädt dafür die Codeliste `referenz/retourengrund.csv`
+mit dem File Format `plattform.ff_csv`. Der Befehl bricht ab:
+`Invalid UTF8 detected in string`.
 
-### Material
+### Unterlagen
 
 Im Team liegen drei Vorschläge auf dem Tisch:
 
 1. `ON_ERROR = CONTINUE` setzen.
-2. Ein File Format mit `REPLACE_INVALID_CHARACTERS = TRUE` verwenden.
-3. Das File Format `plattform.ff_csv_latin1` verwenden (`ENCODING = 'ISO88591'`).
+2. Das File Format `plattform.ff_csv_latin1` verwenden (`ENCODING = 'ISO88591'`).
+3. Ein File Format mit `REPLACE_INVALID_CHARACTERS = TRUE` verwenden.
 
 ### Aufgabe
 
-1. Was steht nach jedem Vorschlag in `raw_retoure.retourengrund`,
-   insbesondere beim Grund G1?
-2. Welcher Vorschlag ist richtig?
+1. Was steht nach jedem Vorschlag in `raw_retoure.retourengrund`? Achten Sie
+   besonders auf den Grund G1.
+2. Welchen Vorschlag setzen Sie um, und warum?
 3. Woran hätte man das Problem vor dem Laden erkannt?
 
-### Ergebnis
-
-Je Vorschlag die Zeilenzahl und der Text von G1, dazu die Begründung für den
-gewählten Vorschlag.
+Notieren Sie je Vorschlag die Zahl der Zeilen und den Text von G1.
 
 ## Aufgabe 2.4: Review 1, vollständig?
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Zahl plausibilisieren | 15 Minuten | Plenum, drei Minuten je Team |
+Im Plenum, 15 Minuten.
 
 ### Ausgangslage
 
-Jedes Team zeigt in drei Minuten seine Zeilenzahl, eine Beispielzeile und
-einen unerwarteten Befund. Die anderen Teams fragen nach.
+Ab Sprint 2a baut der Core Layer auf dem Raw Layer auf. Fehlt dort etwas,
+fehlt es in jeder späteren Zahl. Deshalb zeigt jedes Team in drei Minuten
+seine Zeilenzahl, eine Beispielzeile und einen Befund, den es nicht erwartet
+hat. Die anderen Teams fragen nach.
 
-### Material
+### Unterlagen
 
 | Team | Frage |
 |---|---|
 | A | In der Landing Zone liegen 365 Tagesdateien mit Bestellungen. Aus wie vielen stammen Zeilen in der Tabelle, und fehlt deshalb ein Tag? |
-| B | Ist `raw_web.event` vollständig? Wie viele Zeilen zeigt die Tabelle jetzt, und wie viele um 10.00 Uhr? |
+| B | Ist `raw_web.event` vollständig? Wie viele Zeilen zeigt die Tabelle jetzt, und wie viele waren es um 10.00 Uhr? |
 | C | Zwölf Monatsdateien: Für wie viele Tage liegen Bestände vor? Ist ein fehlender Tag ein Bestand null? |
 | D | Wie viele Retouren verweisen auf eine Bestellung, die es im Shop nicht gibt? |
 
@@ -186,12 +181,8 @@ einen unerwarteten Befund. Die anderen Teams fragen nach.
 
 1. Ist Ihr Raw Layer vollständig? Beantworten Sie dazu die Frage Ihres Teams
    mit einer Zahl.
-2. Ordnen Sie den Befund ein: Fehler der Quelle, Fehler beim Laden oder kein
-   Fehler.
-
-### Ergebnis
-
-Je Team eine Zahl und eine Einordnung.
+2. Ist das, was Sie nicht erwartet haben, ein Fehler der Quelle, ein Fehler
+   beim Laden oder kein Fehler?
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/sprint-1_raw-layer.md](../Lösungen/tag08_datenplattform/sprint-1_raw-layer.md)

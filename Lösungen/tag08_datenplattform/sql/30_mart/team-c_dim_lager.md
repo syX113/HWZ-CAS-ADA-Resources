@@ -26,8 +26,9 @@ Facts, auch die vergangenen, zeigen danach den neuen Namen; der alte ist
 verloren. Das ist richtig, solange eine Umbenennung die Bedeutung nicht
 ändert.
 
-Ergebnisse: 11 Sätze (10 Verteilzentren und der Platzhalter); jede `lager_id`
-aus Bestand und Retouren findet ihren Satz (0 und 0).
+Die Dimension hat 11 Sätze, 10 Verteilzentren und den Platzhalter. Jede
+`lager_id` aus Bestand und Retouren findet ihren Satz; beide Prüfungen
+zeigen 0.
 
 Lösungs-SQL: [team-c_dim_lager_loesung.sql](team-c_dim_lager_loesung.sql)
 

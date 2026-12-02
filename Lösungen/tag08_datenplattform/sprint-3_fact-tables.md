@@ -44,21 +44,23 @@ Zahl `ansichten` einer bestehenden Zeile.
 
 ### Begründung
 
-Lauf A fügt nichts an: Jede der 967 Ansichten fällt auf einen Tag, für den
+Lauf A fügt nichts an. Jede der 967 Ansichten fällt auf einen Tag, für den
 schon Zeilen bestehen, und `NOT IN` filtert sie heraus. Lauf B nimmt alle 967
 auf. 589 davon bilden neue Kombinationen und damit 589 neue Zeilen mit je
 einer Ansicht; die übrigen 378 erhöhen bestehende Zeilen. Deshalb wächst die
 Zeilenzahl um weniger als 967.
 
-Ein dritter Lauf B ändert nichts: Jede Kombination existiert, und die
+Ein dritter Lauf B ändert nichts, denn jede Kombination existiert, und die
 Bedingung `f.ansichten <> q.ansichten` trifft auf keine Zeile zu. Der Ladelauf
 ist wiederholbar.
 
+In den Task kommt Lauf B. Nur er nimmt Late Events auf, die auf Tage fallen,
+für die schon Zeilen bestehen, und er lässt sich beliebig oft ausführen.
+
 ### Typische Denkfehler
 
-- Lauf A für sicher halten, weil er «nichts doppelt
-  lädt». Er lädt nichts doppelt und nichts nach; die Lücke bleibt still
-  bestehen.
+- Viele halten Lauf A für sicher, weil er nichts doppelt lädt. Er lädt aber
+  auch nichts nach, und die Lücke bleibt ohne Meldung bestehen.
 
 </details>
 
@@ -82,14 +84,18 @@ liegt?
 - **Jahresdurchschnitt: 69'543.73 Stück**, der Durchschnitt der Tagessummen
   über die 357 Tage mit Daten.
 
+Eine mögliche Antwort an die Geschäftsleitung: «Am 31.12.2025 lagen 79'024
+Stück an Lager. Im Durchschnitt der 357 Tage, für die Daten vorliegen, waren
+es 69'543.73 Stück; für acht Tage fehlt die Lieferung der Lagerverwaltung.»
+
 ### Begründung
 
-24'827'111 ist ohne Bedeutung: Die Summe über alle Zeilen addiert denselben
-Bestand an jedem der 357 Tage. `bestand` ist semi-additiv, summierbar über
-Artikel und Lager, nicht über die Zeit. 68'019.48 ist falsch: Die Division
-durch 365 behandelt die acht fehlenden Tage als Bestand null. Genau das hat
-Review 1 als Fehlannahme benannt; ein fehlender Tag ist ein unbekannter
-Bestand.
+24'827'111 ist ohne Bedeutung, denn die Summe über alle Zeilen addiert
+denselben Bestand an jedem der 357 Tage. `bestand` ist semi-additiv, also
+summierbar über Artikel und Lager, aber nicht über die Zeit. 68'019.48 ist
+falsch, weil die Division durch 365 die acht fehlenden Tage als Bestand null
+behandelt. Genau diese Annahme hat Review 1 zurückgewiesen: Ein fehlender Tag
+ist ein unbekannter Bestand.
 
 </details>
 
@@ -119,21 +125,21 @@ Kontrollwerte: `fakt_retoure` 8'357 Zeilen und 509'254.25 CHF,
 
 ### Ergebnis
 
-| Meldung | entscheidende Frage | Ursache |
-|---|---|---|
-| a, D | 1 | Kein Ladeschnitt: Die 224 Retouren vom 1. bis 10.1.2026 sind enthalten (8'581 statt 8'357, 14'402.72 CHF zu viel). Verschiedene Bezugszeitpunkte; der Filter fehlt in der Lade-Query, und der Kalender reicht schon ins Jahr 2026 (Tipp 2 zu `fakt_retoure`). |
-| b, C | 3 | Fan-out: `dim_artikel` ohne Zeitraumbedingung angeschlossen; jeder Tagesbestand trifft jede Preisversion seines Artikels. Frage 2 schlägt nicht an, weil die Kopien verschiedene `artikel_sid` tragen und auf dem Grain eindeutig sind. |
-| c, B | 4 | Nachträge fehlen: Um 15.15 Uhr ist die dritte Nachlieferung da, die Tabelle zeigt aber den Stand vor 14.30 Uhr. Core Layer nachführen und den `MERGE` erneut ausführen, nicht nur Tage anfügen. |
-| d, B | 1 | Ladeschnitt und Tag in UTC statt in Europe/Zurich gerechnet (00.00 Uhr UTC ist 01.00 Uhr in Zürich). Verschiedene Bezugszeitpunkte, abweichend von der Vorgabe der Plattform. |
-| e, A | 5 | Zeilen mit `-1`: 1'902 Positionen aus den 1'495 Bestellungen, deren Kundennummer keinen Stammsatz hat. So beschlossen; kein Fehler. |
+| Meldung | Frage | Ursache |
+|---|---:|---|
+| a, B | 4 | Es fehlen Nachträge. Um 15.15 Uhr ist die dritte Nachlieferung da, die Tabelle zeigt aber den Stand vor 14.30 Uhr. Team B führt den Core Layer nach und führt den `MERGE` erneut aus, statt nur Tage anzufügen. |
+| b, D | 1 | Der Ladeschnitt fehlt. Die 224 Retouren vom 1. bis 10.1.2026 sind enthalten, 8'581 statt 8'357 Zeilen und 14'402.72 CHF zu viel. Der Filter fehlt in der Lade-Query, und der Kalender reicht schon ins Jahr 2026 (Tipp 2 zu `fakt_retoure`). |
+| c, A | 5 | Die 1'902 Zeilen mit `-1` sind Positionen aus den 1'495 Bestellungen, deren Kundennummer keinen Stammsatz hat. So beschlossen, kein Fehler. |
+| d, C | 3 | Fan-out. Team C hat `dim_artikel` ohne Zeitraumbedingung angeschlossen, und jeder Tagesbestand trifft jede Preisversion seines Artikels. Frage 2 schlägt nicht an, weil die Kopien verschiedene `artikel_sid` tragen und auf dem Grain eindeutig sind. |
+| e, B | 1 | Ladeschnitt und Tag sind in UTC statt in Europe/Zurich gerechnet, und 00.00 Uhr UTC ist 01.00 Uhr in Zürich. Die Zahlen beziehen sich auf einen anderen Zeitpunkt als die Vorgabe der Plattform. |
 
-Kein Fehler ist Meldung e. Sie stimmt mit dem Kontrollwert überein, und die
+Kein Fehler ist Meldung c. Sie stimmt mit dem Kontrollwert überein, und die
 Zeilen mit `-1` sind die beschlossene Behandlung eines Mangels der Quelle.
 
-Zu b: Bei Team A wäre derselbe Fehler schon an Frage 2 gescheitert. Mit der
-Bestellposition als Grain erscheinen 39'342 Positionen zwei- oder dreimal,
-121'521 Zeilen statt 71'633. Ein Grain mit eigener Kennung (Degenerate
-Dimension) macht einen Fan-out früher sichtbar als ein Grain aus Surrogate
-Keys.
+Zu Meldung d: Bei Team A wäre derselbe Fehler schon an Frage 2 aufgefallen.
+Mit der Bestellposition als Grain erscheinen 39'342 Positionen zwei- oder
+dreimal, 121'521 Zeilen statt 71'633. Ein Grain mit eigener Kennung
+(Degenerate Dimension) macht einen Fan-out früher sichtbar als ein Grain aus
+Surrogate Keys.
 
 </details>

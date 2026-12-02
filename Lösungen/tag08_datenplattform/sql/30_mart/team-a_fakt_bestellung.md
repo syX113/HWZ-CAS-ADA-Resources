@@ -30,9 +30,9 @@ Zeitraum?
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
-| 1 | `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis` | Event Time: die Kundenversion am Bestelltag |
+| 1 | `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis` | Event Time, also die Kundenversion am Bestelltag |
 | 2 | `b.bestelltag >= a.gueltig_ab AND b.bestelltag < a.gueltig_bis` | der Preisstand am Bestelltag |
-| 3 | `p.ist_gueltig AND b.bestelltag < '2026-01-01'::DATE` | gültige Positionen bis zum Ladeschnitt. Alle Bestellungen liegen vor dem 1.1.2026; die Bedingung ändert hier nichts, gehört aber in jede Lade-Query. |
+| 3 | `p.ist_gueltig AND b.bestelltag < '2026-01-01'::DATE` | Gültige Positionen bis zum Ladeschnitt. Alle Bestellungen liegen vor dem 1.1.2026; die Bedingung ändert hier nichts, gehört aber in jede Lade-Query. |
 | 4 | vertraulich | `dim_kunde` und `core.bestellung` sind vertraulich; die Fact Table erbt die strengste Stufe. |
 | 5 | `bestell_id, position_nr` | eine Zeile je Position |
 
@@ -61,8 +61,8 @@ einen anderen Grain.
 
 ### Typische Denkfehler
 
-- `-1`-Zeilen mit `WHERE kunde_sid > 0` entfernen.
-  Dann fehlen 116'831.80 CHF Umsatz, und die Vollständigkeitsprüfung gegen CORE
+- Manche entfernen die Zeilen mit `-1` über `WHERE kunde_sid > 0`. Dann
+  fehlen 116'831.80 CHF Umsatz, und die Vollständigkeitsprüfung gegen CORE
   geht nicht mehr auf.
 
 Lösungs-SQL: [team-a_fakt_bestellung_loesung.sql](team-a_fakt_bestellung_loesung.sql)

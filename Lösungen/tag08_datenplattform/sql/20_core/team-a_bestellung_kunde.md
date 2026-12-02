@@ -31,7 +31,7 @@ zuerst als Satz, dann als Ausdruck.
 |---|---|---|
 | 1 | `TO_DATE(TO_TIMESTAMP_NTZ(bestelldatum))` | `bestelldatum` ist schon Lokalzeit Europe/Zurich. Aus `bestellzeit_utc` fielen 4'760 Bestellungen auf den Vortag (Aufgabe 1.3). |
 | 2 | `REPLACE(p.einzelpreis, ',', '.')` an beiden Stellen | korrigiert die zwölf Preise; `hatte_komma` hält fest, welche es waren |
-| 3 | `b.bestell_id IS NOT NULL AND NOT b.ist_storniert` | gültig ist eine Position mit Bestellung, die nicht storniert ist. Bestellungen ohne Status zählen als nicht storniert. |
+| 3 | `b.bestell_id IS NOT NULL AND NOT b.ist_storniert` | Gültig ist eine Position mit Bestellung, die nicht storniert ist. Bestellungen ohne Status zählen als nicht storniert. |
 | 4 | `IFF(name = UPPER(name), 1, 0), name` | Die Dublette mit dem Namen in Grossbuchstaben kommt nach hinten; `ROW_NUMBER() = 1` behält die normale Schreibweise. |
 | 5 | vertraulich | `core.bestellposition` entsteht aus `raw_shop.bestellposition` (intern) und `core.bestellung` (vertraulich). Es gilt die strengste Stufe. |
 
@@ -52,12 +52,13 @@ Die Kundennummer ist bekannt, der Stammsatz fehlt.
 
 ### Typische Denkfehler
 
-- `ist_gueltig` aus dem Status der Position ableiten. Massgebend ist wie an
-  Tag 7 der Status der Bestellung; sonst gälten auch die 141 Positionen ohne
-  Bestellung als gültig, obwohl ihnen Tag, Kunde und Kanal fehlen.
-- `status <> 'storniert'` statt `NOT ist_storniert`: Für die 25 Bestellungen
-  ohne Status ist der Vergleich UNKNOWN, und ihre Positionen fallen still
-  heraus (Tag 7).
+- Manche leiten `ist_gueltig` aus dem Status der Position ab. Entscheidend
+  ist wie an Tag 7 aber der Status der Bestellung. Sonst gälten auch die 141
+  Positionen ohne Bestellung als gültig, obwohl ihnen Tag, Kunde und Kanal
+  fehlen.
+- Manche schreiben `status <> 'storniert'` statt `NOT ist_storniert`. Für die
+  25 Bestellungen ohne Status ist der Vergleich UNKNOWN, und ihre Positionen
+  fallen ohne Meldung heraus (Tag 7).
 
 Lösungs-SQL: [team-a_bestellung_kunde_loesung.sql](team-a_bestellung_kunde_loesung.sql)
 

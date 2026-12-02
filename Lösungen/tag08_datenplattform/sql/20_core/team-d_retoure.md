@@ -31,8 +31,8 @@ Snowflake erlaubt ein korreliertes `EXISTS` nur in `WHERE`.
 | 2 | `TO_DATE(r.retourdatum) >= '2026-01-01'::DATE` | `retourdatum` ist ein Tag in Lokalzeit; ab dem 1.1.2026 liegt eine Retoure nach dem Ladeschnitt. |
 | 3 | vertraulich | `raw_retoure.retoure` ist vertraulich (`kunde_id`); die abgeleitete Tabelle erbt die Stufe. |
 
-Ergebnisse: 8'581 Retouren mit zusammen 523'656.97 CHF, davon 53 ohne
-Bestellbezug und 224 nach dem Ladeschnitt. Jede `grund_id` findet ihren Grund
+`core.retoure` enthält 8'581 Retouren mit zusammen 523'656.97 CHF, davon 53
+ohne Bestellbezug und 224 nach dem Ladeschnitt. Jede `grund_id` findet ihren Grund
 in der Codeliste (G1 bis G6). `retoure_id` ist eindeutig.
 
 Die 224 Retouren nach dem Ladeschnitt bleiben in CORE. Sie gehören zum

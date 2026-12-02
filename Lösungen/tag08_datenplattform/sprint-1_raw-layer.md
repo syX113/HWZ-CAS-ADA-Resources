@@ -58,12 +58,13 @@ geladen wird.
 
 ### Typische Denkfehler
 
-- «Die Zeilenzahl stimmt, also ist alles in
-  Ordnung.» Der Raw Layer ist ein Beleg; ein Beleg mit falschem Ladezeitpunkt
-  belegt nichts.
-- Die Vorhersage an `raw_shop.bestellung` selbst prüfen. Ist es geschehen,
-  legt Team A die Tabelle mit `CREATE OR REPLACE` neu an und lädt einmal
-  (58'110). Bei `raw_web.event` legt Team B nach der Tabelle auch den Stream
+- Viele halten nach Schritt 2 alles für in Ordnung, weil die Zeilenzahl
+  stimmt. Der Raw Layer soll aber zeigen, wann was geladen wurde, und genau
+  diese Angabe ist nach Schritt 2 falsch.
+- Manche führen den zweiten Lauf mit `CREATE OR REPLACE` an
+  `raw_shop.bestellung` selbst aus, um ihre Schätzung zu prüfen. Ist das
+  geschehen, legt Team A die Tabelle mit `CREATE OR REPLACE` neu an und lädt
+  einmal (58'110). Bei `raw_web.event` legt Team B nach der Tabelle auch den Stream
   neu an, vor dem ersten `COPY`; der `MERGE` auf `event_id` übernimmt danach
   nichts doppelt.
 
@@ -96,16 +97,16 @@ File Formats ab und vergleichen Sie die Zeile G1:
 | Vorschlag | Zeilen | G1 | Bewertung |
 |---|---:|---|---|
 | 1, `ON_ERROR = CONTINUE` | 5 | fehlt | Die Zeile mit dem ungültigen Byte wird übersprungen. Jede Retoure mit G1 findet später keinen Grund. |
-| 2, `REPLACE_INVALID_CHARACTERS = TRUE` | 6 | «Gr��e passt nicht» | Jedes Latin-1-Byte für ö und Eszett wird zum Ersatzzeichen U+FFFD. Der Fehler ist danach unsichtbar und nicht mehr umkehrbar. |
-| 3, `plattform.ff_csv_latin1` | 6 | korrekt, mit ö und Eszett | richtig |
+| 2, `plattform.ff_csv_latin1` | 6 | korrekt, mit ö und Eszett | richtig |
+| 3, `REPLACE_INVALID_CHARACTERS = TRUE` | 6 | «Gr��e passt nicht» | Jedes Latin-1-Byte für ö und Eszett wird zum Ersatzzeichen U+FFFD. Der Fehler ist danach unsichtbar und lässt sich nicht mehr rückgängig machen. |
 
 ### Begründung
 
-Vorschlag 3 ist richtig: Die Datei ist nicht fehlerhaft, sie ist anders
-kodiert. Der Abbruch mit `ABORT_STATEMENT` war erwünscht; er hat verhindert,
-dass falscher Text in den Raw Layer gelangt. Erkannt hätte man das Problem
-vor dem Laden mit einer Query auf die Stage (Tipp 2) oder aus der
-Lieferabsprache, die das Encoding nennt. Das Encoding gehört deshalb in
+Richtig ist Vorschlag 2. Die Datei ist nicht fehlerhaft, sie ist nur anders
+kodiert. Der Abbruch mit `ABORT_STATEMENT` war erwünscht, denn er hat
+verhindert, dass falscher Text in den Raw Layer gelangt. Vor dem Laden hätte
+man das Problem mit einer Query auf die Stage erkannt (Tipp 2) oder in der
+Lieferabsprache, die das Encoding nennt. Deshalb gehört das Encoding in
 `source_lineage` von `raw_retoure.retourengrund`.
 
 </details>
@@ -135,7 +136,7 @@ Tage mit Daten, Retouren und Bestellungen.
 
 ### Typische Denkfehler
 
-- Die leere Datei bei Team A als Ladefehler melden
-  und mit `FORCE` erneut laden. Die Datei ist geladen; sie enthält nichts.
+- Oft meldet jemand die leere Datei bei Team A als Ladefehler und lädt sie
+  mit `FORCE` erneut. Die Datei ist aber geladen, sie enthält nur nichts.
 
 </details>

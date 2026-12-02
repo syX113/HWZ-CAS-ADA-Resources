@@ -1,6 +1,7 @@
 -- Lösung: Team D, Sprint 3: fakt_retoure
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
+-- Im Team, 40 Minuten
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
 --
 -- Objekt            mart.fakt_retoure
 -- Grain             eine Zeile je Retoure (retoure_id als Degenerate

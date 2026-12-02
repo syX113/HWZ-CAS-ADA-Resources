@@ -48,11 +48,13 @@ eine Zeile nicht ins Schema passt?
 
 ### Typische Denkfehler
 
-- Die Dubletten oder die Komma-Preise schon in RAW bereinigen. Dann belegt
-  der Raw Layer nicht mehr, was geliefert wurde; bereinigt wird in CORE.
-- `raw_shop.bestellposition` als vertraulich einstufen, weil sie zur
-  Bestellung gehört. Die Tabelle selbst enthält keinen Personenbezug; erst der
-  Core Layer verbindet sie mit der Bestellung und erbt dann deren Stufe.
+- Manche bereinigen die Dubletten oder die Komma-Preise schon in RAW. Dann
+  zeigt der Raw Layer nicht mehr, was geliefert wurde. Bereinigt wird erst in
+  CORE.
+- Viele stufen `raw_shop.bestellposition` als vertraulich ein, weil sie zur
+  Bestellung gehört. Die Tabelle selbst enthält aber keinen Personenbezug.
+  Erst der Core Layer verbindet sie mit der Bestellung und erbt dann deren
+  Stufe.
 
 Lösungs-SQL: [team-a_shop_crm_loesung.sql](team-a_shop_crm_loesung.sql)
 

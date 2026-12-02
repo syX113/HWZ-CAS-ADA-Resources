@@ -27,14 +27,14 @@ den Beginn der nächsten Version desselben Artikels, für die letzte `NULL`.
 |---|---|---|
 | 1 | `LEAD(gueltig_ab) OVER (PARTITION BY artikel_id ORDER BY gueltig_ab)` | Beginn der nächsten Version desselben Artikels |
 | 2 | `COALESCE(p.next_start, '9999-12-31'::DATE)` | halboffen; die letzte Version bleibt offen |
-| 3 | `p.next_start IS NULL` | aktuell ist die Version ohne Nachfolger |
+| 3 | `p.next_start IS NULL` | Aktuell ist die Version ohne Nachfolger. |
 | 4 | `t.artikel_id = s.artikel_id AND t.gueltig_ab = s.gueltig_ab` | Artikel und Beginn bezeichnen eine Version eindeutig |
 
-Kopfkommentar: Type 2 für `listenpreis`, Type 1 für `bezeichnung`, `marke`,
-`kategorie`, `abteilung`.
+Im Kopfkommentar steht Type 2 für `listenpreis` und Type 1 für
+`bezeichnung`, `marke`, `kategorie` und `abteilung`.
 
-Ergebnisse: 49'430 Sätze, davon 29'121 aktuell und 20'309 abgeschlossen. Die
-Gegenprobe ergibt 49'429 Preisstände plus Platzhalter, ebenfalls 49'430. Ein
+Die Dimension hat 49'430 Sätze, davon 29'121 aktuell und 20'309
+abgeschlossen. Das entspricht den 49'429 Preisständen und dem Platzhalter. Ein
 zweiter Lauf ändert weder die Zahl noch den höchsten Key.
 
 In Sprint 3 kommen zwei Inferred Members hinzu (Data Contract 1.1, Spalte
@@ -45,9 +45,9 @@ vorläufigen Angaben; der Surrogate Key und damit die Facts bleiben.
 
 ### Typische Denkfehler
 
-- `PARTITION BY` vergessen. `LEAD` liefert dann den
-  Beginn der nächsten Zeile irgendeines Artikels; die Zeiträume überschneiden
-  sich oder werden leer, und die Assertions in Review 2 schlagen an.
+- Manche vergessen `PARTITION BY`. `LEAD` liefert dann den Beginn der
+  nächsten Zeile irgendeines Artikels. Die Zeiträume überschneiden sich oder
+  werden leer, und die Assertions in Review 2 schlagen an.
 
 Lösungs-SQL: [team-b_dim_artikel_loesung.sql](team-b_dim_artikel_loesung.sql)
 

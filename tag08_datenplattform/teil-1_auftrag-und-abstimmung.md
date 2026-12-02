@@ -3,7 +3,8 @@
 ## Auftrag
 
 Die Leitung E-Commerce des Onlinehändlers will wissen, ob sich Produktansichten
-im Webshop in Umsatz übersetzen:
+im Webshop in Umsatz übersetzen. Sie plant damit das Werbebudget 2026 und
+erwartet die Zahlen am Ende des Projekttags:
 
 > Wie viel Umsatz entsteht je Produktansicht, je Monat und Kategorie des
 > Geschäftsjahres 2025?
@@ -14,8 +15,9 @@ dem Shop-Backend (Tagesdateien, Lokalzeit) und Ansichten aus dem Web-Tracking
 `CAS_ADA` eine gemeinsame Plattform. Zwei weitere Prozesse, Lagerbestand und
 Retoure, kommen dazu, weil die Plattform mehr als eine Frage beantworten soll.
 
-Geschäftsjahr 1.1. bis 31.12.2025. Ladeschnitt **1.1.2026, 00.00 Uhr
-Europe/Zurich**: Alle Kennzahlen gelten bis zu diesem Zeitpunkt.
+Das Geschäftsjahr dauert vom 1.1. bis 31.12.2025. Ladeschnitt ist der
+**1.1.2026, 00.00 Uhr Europe/Zurich**; alle Kennzahlen gelten bis zu diesem
+Zeitpunkt.
 
 ## Teams
 
@@ -90,19 +92,16 @@ vertraulich, streng vertraulich. Zwei Regeln der Plattform:
 
 ## Aufgabe 1.1: Bus Matrix
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Skizze | 5 Minuten | Plenum, ein Team je Zeile |
+Im Plenum, 5 Minuten. Jedes Team spricht für seine Zeile.
 
 ### Ausgangslage
 
 Tag 7 hat die Bus Matrix der vier Prozesse als Zielbild gezeigt. Bevor eine
-Zeile Code entsteht, wird sie verbindlich: Jedes Team bestätigt seine Zeile
-und begründet jedes Kreuz mit dem Grain. Eine Dimension, die zwei Teams
-verwenden, muss bei beiden gleich aussehen; eine spätere Änderung am Key
+Zeile Code entsteht, wird sie verbindlich. Eine Dimension, die zwei Teams
+verwenden, muss bei beiden gleich aussehen, denn eine spätere Änderung am Key
 trifft jede Fact Table, die sie verwendet.
 
-### Material
+### Unterlagen
 
 [Bus Matrix](vorlagen/bus-matrix_vorlage.md) mit den sechs Dimensionen
 `dim_datum`, `dim_artikel`, `dim_kunde`, `dim_kanal`, `dim_lager` und
@@ -112,27 +111,25 @@ trifft jede Fact Table, die sie verwendet.
 
 1. Welche der sechs Dimensionen braucht jede der vier Fact Tables? Jedes Team
    bestätigt seine Zeile und begründet jedes Kreuz mit dem Grain.
-2. Welche Dimension verlangt die meiste Abstimmung, und welches Team hängt am
-   stärksten von der Arbeit der anderen ab?
-3. In welcher Reihenfolge stimmen die Teams die Dimensionen ab?
+2. Welche Dimension verlangt die meiste Abstimmung?
+3. Welches Team hängt am stärksten von der Arbeit der anderen ab?
+4. In welcher Reihenfolge stimmen die Teams die Dimensionen ab?
 
-### Ergebnis
-
-Bestätigte Bus Matrix mit Spalten- und Zeilensummen, zwei Sätze zur
-Auswertung und die Reihenfolge der Abstimmung.
+Am Ende steht die bestätigte Bus Matrix mit Spalten- und Zeilensummen in der
+Vorlage.
 
 ## Aufgabe 1.2: Beschlüsse zur eigenen Dimension
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Entscheidung | 10 Minuten | im Team, für die eigene Dimension |
+Im Team, 10 Minuten, für die eigene Dimension.
 
 ### Ausgangslage
 
-Key-Format und Platzhalter sind vorgegeben. Offen ist der fachliche Teil:
-welche Attribute die Dimension führt und was bei einer Änderung geschieht.
+Key-Format und Platzhalter sind vorgegeben. Offen ist der fachliche Teil, also
+welche Attribute die Dimension führt und was bei einer Änderung geschieht. Das
+CRM-Team will zum Beispiel Umsätze nach dem Kundensegment auswerten, das am
+Tag der Bestellung galt.
 
-### Material
+### Unterlagen
 
 | Team | Dimension | Quelle | Spalten |
 |---|---|---|---|
@@ -150,30 +147,26 @@ nächsten Abzug wieder derselbe.
 1. Welche Attribute nimmt Ihre Dimension auf?
 2. Welcher SCD-Typ gilt je Attribut (Type 1 überschreiben, Type 2 neue
    Version)?
-3. Welche Spalten der Quelle bleiben bewusst draussen?
+3. Welche Spalten der Quelle lassen Sie draussen, und warum?
 
 Team D legt zusätzlich fest, welches Datum den Tag einer Zeile von
 `fakt_retoure` bestimmt. Die Kurzübung «Retourenquote je Monat» an Tag 7 hat
 die Frage vorbereitet.
 
-### Ergebnis
-
-Eine Tabelle mit einer Zeile je Spalte der Quelle: aufnehmen ja oder nein,
-Type, Begründung in einem Satz. Team D dazu das Datum von `fakt_retoure` mit
-Begründung.
+Halten Sie Ihre Beschlüsse in einer Tabelle fest, mit einer Zeile je Spalte
+der Quelle: aufnehmen oder nicht, Type und eine kurze Begründung.
 
 ## Aufgabe 1.3: Ein Vorgang, zwei Kalendertage
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vorhersage | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
 Eine Kundin sieht am 1. März 2025 um 00.40 Uhr Schweizer Zeit eine Jacke an
-und bestellt sie um 00.55 Uhr.
+und bestellt sie um 00.55 Uhr. Die Leitung E-Commerce wird den Umsatz je
+Ansicht Monat für Monat vergleichen.
 
-### Material
+### Unterlagen
 
 | System | gespeicherter Timestamp |
 |---|---|
@@ -187,27 +180,22 @@ und bestellt sie um 00.55 Uhr.
 2. Was zeigt dann eine Auswertung «Umsatz je Ansicht» für Februar und März?
 3. Schätzen Sie: Wie viele der 58'110 Bestellungen fallen in UTC auf einen
    anderen Tag als in Lokalzeit, Dutzende, Hunderte oder Tausende?
-
-### Ergebnis
-
-Zwei Kalendertage, eine Schätzung und ein Satz, wie die Plattform den Tag
-festlegt.
+4. Wie sollte die Plattform den Tag festlegen?
 
 ## Aufgabe 1.4: Gemeinsame Werte
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Entscheidung | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
-Shop und Web-Tracking liefern beide einen Kanal, aber nicht mit denselben
-Werten. Das Plattform-Team hat `referenz/kanal.csv` mit den Spalten
-`kanal_id`, `gefuehrt_von` und `bezeichnung` vorbereitet. Ausserdem tragen
-rund ein Viertel der Events keine `kunde_id`: Der Besucher war nicht
-angemeldet.
+Das Marketing will Bestellungen und Ansichten je Kanal nebeneinanderlegen,
+etwa für die bezahlte Suche. Shop und Web-Tracking liefern beide einen Kanal,
+aber nicht mit denselben Werten. Das Plattform-Team hat `referenz/kanal.csv`
+mit den Spalten `kanal_id`, `gefuehrt_von` und `bezeichnung` vorbereitet.
+Ausserdem trägt rund ein Viertel der Events keine `kunde_id`, weil der
+Besucher nicht angemeldet war.
 
-### Material
+### Unterlagen
 
 | Quelle | Werte von `kanal` |
 |---|---|
@@ -216,28 +204,24 @@ angemeldet.
 
 ### Aufgabe
 
-1. Search (Shop) und Adwords (Web) meinen beide bezahlte Suchanzeigen. Ein
-   Satz in `dim_kanal` oder zwei?
+1. Search (Shop) und Adwords (Web) meinen beide bezahlte Suchanzeigen.
+   Braucht `dim_kanal` dafür einen Satz oder zwei?
 2. Welchen Satz in `dim_kunde` erhält eine Ansicht ohne `kunde_id`? Denselben
    wie eine Bestellung, deren Kundennummer im CRM fehlt?
 
-### Ergebnis
-
-Zwei Entscheidungen mit je einem Satz Begründung.
+Begründen Sie beide Entscheidungen kurz.
 
 ## Aufgabe 1.5: Data Contract der eigenen Dimension
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Lücke in der Vorlage | 10 Minuten | im Team, für die eigene Dimension |
+Im Team, 10 Minuten, für die eigene Dimension.
 
 ### Ausgangslage
 
 Team A entwirft `fakt_bestellung` gegen `dim_artikel`, bevor Team B die
-Dimension fertig hat. Grundlage ist der Data Contract: Er hält die Beschlüsse
-aus 1.2 so fest, dass andere sich darauf verlassen können.
+Dimension fertig hat. Grundlage dafür ist der Data Contract. Er hält die
+Beschlüsse aus 1.2 so fest, dass andere sich darauf verlassen können.
 
-### Material
+### Unterlagen
 
 [Vorlage Data Contract](vorlagen/data-contract_vorlage.md) mit den
 Versionsregeln.
@@ -245,29 +229,25 @@ Versionsregeln.
 ### Aufgabe
 
 1. Füllen Sie die Vorlage für Ihre Dimension aus, Version 1.0.
-2. Nennen Sie je zwei Änderungen an Ihrer Dimension, die für die anderen
-   Teams ein Breaking Change wären, und zwei Non-breaking Changes.
+2. Nennen Sie zwei Änderungen an Ihrer Dimension, die für die anderen Teams
+   ein Breaking Change wären, und zwei Non-breaking Changes. Welche
+   Versionsnummer hätte der Data Contract jeweils danach?
 
-### Ergebnis
-
-Data Contract als YAML, dazu vier Beispiele für Änderungen mit der neuen
-Versionsnummer.
+Am Ende liegt der Data Contract als YAML-Datei vor.
 
 ## Aufgabe 1.6: Reihenfolge beim Event Stream
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Reihenfolge | 5 Minuten | Zweiergruppen, Team B erklärt im Plenum |
+Zu zweit, 5 Minuten, danach erklärt Team B die Lösung im Plenum.
 
 ### Ausgangslage
 
 Team B lädt den Event Stream. Die Erstlieferung liegt schon in der Landing
-Zone, drei Nachlieferungen folgen im Lauf des Tages. Ein Task führt eine
-Anweisung nach Zeitplan aus; ein Stream merkt sich, welche Zeilen einer
-Tabelle seit dem letzten Lesen neu sind. Fünf Anweisungen stehen bereit,
-hier ungeordnet.
+Zone, drei Nachlieferungen folgen im Lauf des Tages, und keine Ansicht darf
+verloren gehen. Ein Task führt eine Anweisung nach Zeitplan aus; ein Stream
+merkt sich, welche Zeilen einer Tabelle seit dem letzten Lesen neu sind. Fünf
+Anweisungen stehen bereit, hier ungeordnet.
 
-### Material
+### Unterlagen
 
 ```sql
 -- A
@@ -291,9 +271,7 @@ AS COPY INTO raw_web.event ...;
 2. Was fehlt im Core Layer, wenn B erst nach D ausgeführt wird?
 3. Was zeigt Review 1, wenn A vergessen geht?
 
-### Ergebnis
-
-Eine Reihenfolge und zwei Sätze zu den Folgen.
+Beantworten Sie Frage 2 und 3 mit je einem Satz.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/teil-1_auftrag-und-abstimmung.md](../Lösungen/tag08_datenplattform/teil-1_auftrag-und-abstimmung.md)

@@ -1,5 +1,5 @@
 -- Team C, Sprint 3: fakt_lagerbestand, Periodic Snapshot
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Im Team, 40 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.md
 --
 -- Objekt            mart.fakt_lagerbestand
@@ -67,7 +67,7 @@ SELECT SUM(bestand)                 AS meaningless_sum,
 FROM mart.fakt_lagerbestand;
 
 -- ---------------------------------------------------------------
--- 5  Falle Fan-out (Aufgabe 5.4, Meldung b): derselbe Anschluss an
+-- 5  Falle Fan-out (Aufgabe 5.4, Meldung d): derselbe Anschluss an
 --    dim_artikel ohne Zeitraumbedingung. Was meldet die Grain-Prüfung, was
 --    der Stichtag? Warum fällt der Fehler bei Frage 2 von Review 3 nicht auf?
 WITH fanned_out AS (

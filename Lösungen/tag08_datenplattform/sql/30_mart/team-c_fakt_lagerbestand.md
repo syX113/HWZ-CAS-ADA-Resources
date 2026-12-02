@@ -49,7 +49,7 @@ zwei Tagen?
 Der Fan-out fällt bei der Grain-Prüfung nicht auf: Jede Kopie trägt eine
 andere `artikel_sid` und ist auf dem Grain Tag, Artikel, Lager eindeutig. Erst
 der Vergleich mit dem Core Layer zeigt ihn, 3'034'143 statt 1'782'501 Zeilen
-(Frage 3 in Review 3, Meldung b).
+(Frage 3 in Review 3, Meldung d).
 
 Lösungs-SQL: [team-c_fakt_lagerbestand_loesung.sql](team-c_fakt_lagerbestand_loesung.sql)
 

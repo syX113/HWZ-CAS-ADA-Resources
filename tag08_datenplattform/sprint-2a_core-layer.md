@@ -1,13 +1,15 @@
 # Sprint 2a: Core Layer
 
-11.10 bis 11.50 Uhr.
+Sprint 2a dauert von 11.10 bis 11.50 Uhr.
 
 ## Auftrag
 
 Aus Text werden Typen, aus Lieferungen ein bereinigter Bestand mit
-eindeutigem Business Key. Jede Bereinigung ist eine Entscheidung, die im
-Kopfkommentar steht und deren Wirkung beziffert ist. Nichts verschwindet
-stillschweigend: Was auffällt, erhält ein Kennzeichen.
+eindeutigem Business Key. Jede Bereinigung ist eine Entscheidung. Sie steht im
+Kopfkommentar, zusammen mit der Zahl der Zeilen, die sie betrifft. Nichts
+verschwindet stillschweigend; was auffällt, erhält ein Kennzeichen. So kann
+das Controlling später nachvollziehen, warum eine Zahl im Mart von der
+Lieferung abweicht.
 
 | Team | Datei | Objekte | Besonderheiten der Quelle |
 |---|---|---|---|
@@ -44,16 +46,14 @@ stillschweigend: Was auffällt, erhält ein Kennzeichen.
 
 ## Aufgabe 3.1: Core Layer aufbauen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Lücke im Gerüst | 30 Minuten | im Team, Datei des eigenen Teams |
+Im Team, 30 Minuten, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
-Das Gerüst Ihres Teams enthält die Queries mit Lücken an den Stellen, an
-denen Sie entscheiden müssen.
+Das Gerüst Ihres Teams enthält die Queries. Lücken stehen dort, wo Sie
+entscheiden müssen, wie bereinigt wird.
 
-### Material
+### Unterlagen
 
 Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 
@@ -64,23 +64,22 @@ Die Datei Ihres Teams aus der Tabelle unter [Auftrag](#auftrag).
 3. Team B führt die Datei nach jeder Nachlieferung erneut aus und notiert die
    Zahlen je Lieferstufe.
 
-### Ergebnis
-
-Eine lauffähige Datei; die Assertions am Ende zeigen 0.
+Fertig ist die Datei, wenn sie ohne Fehler durchläuft und alle Assertions am
+Ende 0 zeigen.
 
 ## Aufgabe 3.2: Bereinigen oder verwerfen
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Entscheidung | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
-In den Quellen stecken Fälle, die nicht ins Schema passen. Jeder Fall
-verlangt eine von drei Entscheidungen: korrigieren, kennzeichnen und behalten
-oder verwerfen.
+Das Controlling gleicht den Umsatz der Plattform jeden Monat mit der
+Buchhaltung ab. Jede Zeile, die der Core Layer verwirft oder ändert, muss es
+dort erklären können. In den Quellen stecken Fälle, die nicht ins Schema
+passen. Für jeden Fall entscheiden Sie: korrigieren, kennzeichnen und
+behalten oder verwerfen.
 
-### Material
+### Unterlagen
 
 | Fall | Team | Anzahl |
 |---|---|---|
@@ -94,27 +93,24 @@ oder verwerfen.
 
 1. Wie entscheiden Sie je Fall, und was kostet die Entscheidung?
 2. Für die Preise: Um wie viele Franken unterscheidet sich der gültige Umsatz,
-   wenn die zwölf Positionen verworfen statt korrigiert werden?
+   wenn die zwölf Positionen verworfen statt korrigiert werden? Rechnen Sie
+   mit `core.bestellposition`.
 
-### Ergebnis
-
-Je Fall eine Entscheidung mit einem Satz Begründung; für die Preise eine Zahl
-in CHF, berechnet aus `core.bestellposition`.
+Notieren Sie je Fall Ihre Entscheidung und einen Satz Begründung.
 
 ## Aufgabe 3.3: Zwei Zahlen für Sessions
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| offene Frage | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
-Nach der Erstlieferung zählt Team B die Sessions im Geschäftsjahr auf zwei
-Arten. Die Quelle liefert eine `sitzung_id`; der Core Layer bildet zusätzlich
-Sessions nach der Regel aus Tag 7: Eine neue Session beginnt nach mehr als 30
-Minuten ohne Event.
+Das Marketing möchte im Jahresbericht die Zahl der Sessions 2025 nennen und
+fragt Team B. Nach der Erstlieferung hat Team B zwei Zahlen. Die Quelle
+liefert eine `sitzung_id`; der Core Layer bildet zusätzlich Sessions nach der
+Regel aus Tag 7: Eine neue Session beginnt nach mehr als 30 Minuten ohne
+Event.
 
-### Material
+### Unterlagen
 
 | Zählweise | Sessions |
 |---|---:|
@@ -123,14 +119,13 @@ Minuten ohne Event.
 
 ### Aufgabe
 
-1. Welche Zahl ist richtig?
+1. Woher kommt der Unterschied zwischen den beiden Zahlen?
 2. Wie verändern sich die beiden Zahlen, wenn eine Nachlieferung ein Event
    nachträgt, das mitten in eine Pause von 50 Minuten fällt?
 3. Wo hält die Plattform fest, welche Zählweise gilt?
 
-### Ergebnis
-
-Eine Antwort von drei bis vier Sätzen.
+Schreiben Sie zum Schluss in drei bis vier Sätzen, was Team B dem Marketing
+antwortet.
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/sprint-2a_core-layer.md](../Lösungen/tag08_datenplattform/sprint-2a_core-layer.md)

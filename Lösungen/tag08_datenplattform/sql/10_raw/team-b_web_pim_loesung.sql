@@ -1,6 +1,7 @@
 -- Lösung: Team B, Sprint 1: PIM laden, Event Stream laden und laufend nachladen
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/10_raw/team-b_web_pim.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-b_web_pim.md
+-- Im Team, 40 Minuten
+-- Aufgabe: tag08_datenplattform/sql/10_raw/team-b_web_pim.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-b_web_pim.md
 --
 -- Objekte           raw_pim.artikel, raw_pim.preishistorie, raw_web.event,
 --                   Stream raw_web.event_neu, Task raw_web.t_laden

@@ -48,8 +48,8 @@ erfunden. Die Plattform kennzeichnet die Tage im Core Layer
 
 ### Typische Denkfehler
 
-- «täglich» als `freshness_slo`. Das lässt sich
-  nicht prüfen; eine Zusage nennt eine Uhrzeit.
+- Oft steht «täglich» als `freshness_slo`. Das lässt sich nicht prüfen,
+  denn erst eine Uhrzeit macht die Zusage messbar.
 
 Lösungs-SQL: [team-c_lager_loesung.sql](team-c_lager_loesung.sql)
 

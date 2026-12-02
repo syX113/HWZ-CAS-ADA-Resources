@@ -1,5 +1,5 @@
 -- Team D, Sprint 2b: dim_grund, ohne Historisierung
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Im Team, 30 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund.md
 --
 -- Objekt            mart.dim_grund

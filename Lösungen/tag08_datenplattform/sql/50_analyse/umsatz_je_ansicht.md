@@ -54,9 +54,10 @@ hier dem Ladeschnitt.
 
 ### Typische Denkfehler
 
-- `INNER JOIN` statt `FULL OUTER JOIN`: Die zwölf Zeilen «unbekannt» fallen
-  heraus, und die Invariante der Ansichten zeigt 258'629 statt 259'269.
-- Die Keys nur aus `r` nehmen: In den zwölf Zeilen ohne Umsatz stehen
+- Manche verbinden mit `INNER JOIN` statt mit `FULL OUTER JOIN`. Dann fallen
+  die zwölf Zeilen «unbekannt» heraus, und die Invariante der Ansichten zeigt
+  258'629 statt 259'269.
+- Manche nehmen die Keys nur aus `r`. In den zwölf Zeilen ohne Umsatz stehen
   Monat und Kategorie dann leer.
 
 Lösungs-SQL: [umsatz_je_ansicht_loesung.sql](umsatz_je_ansicht_loesung.sql)

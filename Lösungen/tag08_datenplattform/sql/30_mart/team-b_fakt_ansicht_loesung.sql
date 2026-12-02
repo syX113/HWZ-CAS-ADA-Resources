@@ -1,6 +1,7 @@
 -- Lösung: Team B, Sprint 3: fakt_ansicht aus dem Event Stream
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.md
+-- Im Team, 40 Minuten
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.md
 --
 -- Objekt            mart.fakt_ansicht
 -- Grain             eine Zeile je Tag, Besucher, Artikel und Kanal

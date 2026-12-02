@@ -57,8 +57,8 @@ Nur `segment` ist Type 2. `ort` ist Type 1 mit dem letzten bekannten Wert, und
 der `MERGE` schreibt ihn in jede Version eines Kunden: In `dim_kunde` hat kein
 Kunde zwei verschiedene Orte. Nach einem Umzug zeigen deshalb auch frühere
 Bestellungen den neuen Ort. Das ist beschlossen (Aufgabe 4.2) und kein Fehler;
-in den Daten kommt kein Umzug vor, die Lücken im Ort sind keine Wechsel. Die
-Aussage kippt, wenn der Data Contract `ort` als Type 2 führt.
+in den Daten kommt kein Umzug vor, die Lücken im Ort sind keine Wechsel.
+Falsch würde die Aussage erst, wenn der Data Contract `ort` als Type 2 führte.
 
 #### Aussage 3: stimmt nur, wenn das CRM jeden Wechsel mit seinem Datum liefert
 
@@ -92,20 +92,20 @@ Beide Zahlen stimmen für ihren Stand. An diesem Tag gilt Nachtragen: Der Juni
 wächst mit jeder Lieferung, 19'518 Ansichten aus der Erstlieferung, dann 71, 92
 und 69 dazu. Falsch ist ein Bericht ohne Stand. Er nennt Ladeschnitt und
 Ladezeitpunkt, etwa «Geschäftsjahr 2025, Stand nach der Nachlieferung von
-14.30 Uhr». Die Aussage kippt, wenn der Juni nach einer Frist abgeschlossen
-ist: Dann verletzt die zweite Zahl die eigene Regel, und späte Ansichten
-gehören in eine getrennt geführte Korrektur.
+14.30 Uhr». Anders wäre es, wenn der Juni nach einer Frist abgeschlossen
+wäre. Dann verletzte die zweite Zahl die eigene Regel, und späte Ansichten
+gehörten in eine getrennt geführte Korrektur.
 
 ### Typische Denkfehler
 
-- «Type 2 historisiert den ganzen Kunden.» Historisiert wird nur, was der Data
-  Contract als Type 2 führt.
-- «Type 2 kennt das Datum des Wechsels.» Eine Type-2-Dimension kennt den Tag,
-  an dem die Quelle den Wechsel zeigt.
-- «Was in RAW doppelt steht, ist ein Fehler in RAW.» RAW ist der Beleg;
-  bereinigt wird in CORE.
-- «Eine Zahl, die sich ändert, war falsch.» Ohne Stand lässt sich keine Zahl
-  prüfen.
+- Viele nehmen an, Type 2 historisiere den ganzen Kunden. Historisiert wird
+  nur, was der Data Contract als Type 2 führt.
+- Type 2 kennt nicht das Datum des Wechsels, sondern den Tag, an dem die
+  Quelle den Wechsel zeigt.
+- Was in RAW doppelt steht, ist kein Fehler in RAW. RAW hält fest, was
+  geliefert wurde; bereinigt wird in CORE.
+- Eine Zahl, die sich ändert, war nicht falsch. Ohne den Stand der Daten lässt
+  sich eine Zahl gar nicht prüfen.
 
 ### Prüfung in Snowflake
 
@@ -125,7 +125,8 @@ WHERE (k.gueltig_bis = '2025-07-15'::DATE AND d.datum >= '2025-03-15'::DATE)
 
 ### Leitfragen für die Besprechung
 
-Je Aussage per Handzeichen abstimmen, dann die markierten Aussagen zuerst.
+Zuerst stimmt das Plenum je Aussage per Handzeichen ab, dann kommen die
+markierten Aussagen dran.
 
 1. Bei welcher Aussage waren sich die Paare nicht einig, und welche Zahl hat
    entschieden?

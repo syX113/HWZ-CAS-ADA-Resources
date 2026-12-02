@@ -1,6 +1,7 @@
 -- Lösung: Team B, Sprint 2a: Events zerlegen und deduplizieren, PIM typisieren
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/20_core/team-b_event_artikel.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-b_event_artikel.md
+-- Im Team, 30 Minuten
+-- Aufgabe: tag08_datenplattform/sql/20_core/team-b_event_artikel.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-b_event_artikel.md
 --
 -- Objekte           core.event, View core.event_sitzung, core.artikel,
 --                   core.preishistorie

@@ -1,6 +1,7 @@
 -- Lösung: Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2 auf segment
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
+-- Im Team, 30 Minuten
+-- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --
 -- Objekt            mart.dim_kunde
 -- Grain             eine Zeile je Kunde und Gültigkeitszeitraum

@@ -72,4 +72,5 @@ Versioning:
 | Breaking Change | Attribut fällt weg, Typ ändert sich, Grain ändert sich, Key-Format ändert sich | 1.x wird 2.0 |
 
 Ein Breaking Change wird angekündigt und läuft eine Frist lang parallel
-zur alten Fassung. Ohne Frist ist die Versionsnummer eine Zahl ohne Folge.
+zur alten Fassung. In dieser Frist passen alle, die die Dimension verwenden,
+ihre Queries an.

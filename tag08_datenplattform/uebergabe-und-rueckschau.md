@@ -1,6 +1,6 @@
 # Übergabe und Rückschau
 
-16.20 bis 16.45 Uhr.
+Übergabe und Rückschau dauern von 16.20 bis 16.45 Uhr.
 
 ## Auftrag
 
@@ -12,16 +12,16 @@ fünf Governance-Angaben je Objekt. Die Reihenfolge aller Dateien steht in
 
 ## Aufgabe 7.1: Das Governance-Gate
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Code lesen | 5 Minuten | im Team |
+Im Team, 5 Minuten.
 
 ### Ausgangslage
 
-Ein Quality Gate prüft vor der Übergabe, ob jede Tabelle und View in CORE und
-MART die fünf Angaben trägt.
+Vor der Übergabe möchte die Datenschutzverantwortliche wissen, ob jede
+Tabelle und View in CORE und MART einen Owner und eine Einstufung hat. Statt
+einer Liste von Hand prüft ein Quality Gate, ob jedes Objekt die fünf Angaben
+trägt.
 
-### Material
+### Unterlagen
 
 [sql/40_qualitaet/governance_gate.sql](sql/40_qualitaet/governance_gate.sql)
 
@@ -34,44 +34,40 @@ MART die fünf Angaben trägt.
 3. Warum genügt es nicht, die Angaben in einem Worksheet oder Log
    festzuhalten?
 
-### Ergebnis
-
-Das Ergebnis des Gates und zwei Sätze zu den beiden Fragen.
+Notieren Sie das Ergebnis des Gates und zu Frage 2 und 3 je einen Satz.
 
 ## Aufgabe 7.2: Übergabe an Tag 15
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| Vorlage ausfüllen | 5 Minuten | im Team, danach Tausch mit einem anderen Team |
+Im Team, 5 Minuten, danach Tausch mit einem anderen Team.
 
 ### Ausgangslage
 
-An Tag 15 arbeitet jemand mit der Plattform, der heute nicht dabei war.
+An Tag 15 baut jemand auf der Plattform ein Dashboard und den Anwendungsfall
+«Chat to Data», ohne heute dabei gewesen zu sein. Rückfragen sind dann nicht
+mehr möglich.
 
-### Material
+### Unterlagen
 
 [Übergabevorlage](vorlagen/uebergabe_vorlage.md)
 
 ### Aufgabe
 
 1. Füllen Sie die Vorlage für Ihr Team aus.
-2. Tauschen Sie dann mit einem anderen Team: Kann das andere Team allein aus
+2. Tauschen Sie dann mit einem anderen Team. Kann das andere Team allein aus
    Ihrem README sagen, in welcher Reihenfolge Ihre Dateien laufen und welche
    Zahl danach zu erwarten ist?
 
-### Ergebnis
-
-Ein README je Team und eine Rückmeldung des anderen Teams.
+Am Ende hat jedes Team ein README und eine Rückmeldung des anderen Teams.
 
 ## Aufgabe 7.3: Rückschau
 
-| Format | Richtzeit | Sozialform |
-|---|---|---|
-| offene Frage | 10 Minuten | im Team, eine Antwort im Plenum |
+Im Team, 10 Minuten, danach 5 Minuten im Plenum.
 
 ### Ausgangslage
 
-Der Tag hat vier Sprints, drei Nachlieferungen und drei Reviews gesehen.
+Nach dem Kurs betreibt ein Datenteam mit zwei Personen die Plattform. Es will
+wissen, welche Erfahrungen aus dem Projekttag für den Betrieb zählen. Der Tag
+hatte vier Sprints, drei Nachlieferungen und drei Reviews.
 
 ### Aufgabe
 
@@ -86,13 +82,11 @@ Diskutieren Sie im Team und halten Sie je Frage zwei bis drei Sätze fest:
 4. Was würde zuerst nicht mehr funktionieren, wenn der Event Stream zehnmal
    so viele Events liefert?
 
-### Ergebnis
+Eine der vier Antworten stellt Ihr Team danach im Plenum vor.
 
-Vier kurze Antworten; eine davon stellt das Team im Plenum vor.
-
-Zum Nachbereiten, ausserhalb der Richtzeit: Legen Sie Ihre Skizze der
-Zielarchitektur aus Tag 3, Übungsblock 4, neben die Plattform von heute.
-Was hat sich bestätigt, was ist anders gebaut, und warum?
+Zum Nachbereiten nach dem Kurstag: Legen Sie Ihre Skizze aus der Übung
+«Zielarchitektur skizzieren» von Tag 3 neben die Plattform von heute. Was hat
+sich bestätigt, was ist anders gebaut, und warum?
 
 > [!TIP]
 > Tipps und Lösung: [Lösungen/tag08_datenplattform/uebergabe-und-rueckschau.md](../Lösungen/tag08_datenplattform/uebergabe-und-rueckschau.md)

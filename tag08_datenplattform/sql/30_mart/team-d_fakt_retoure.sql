@@ -1,5 +1,5 @@
 -- Team D, Sprint 3: fakt_retoure
--- Format: Lücke im Gerüst | Richtzeit: 40 Minuten | Sozialform: im Team
+-- Im Team, 40 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
 --
 -- Objekt            mart.fakt_retoure
@@ -54,7 +54,7 @@ SELECT COUNT(*) - COUNT(DISTINCT retoure_id) AS duplicate_grain FROM mart.fakt_r
 
 -- ---------------------------------------------------------------
 -- 2  Vollständigkeit gegen CORE: Wie viele Retouren liegen nach dem
---    Ladeschnitt, und geht die Rechnung auf? (Aufgabe 5.4, Meldung a)
+--    Ladeschnitt, und geht die Rechnung auf? (Aufgabe 5.4, Meldung b)
 SELECT (SELECT COUNT(*) FROM core.retoure)                               AS core_rows,
        (SELECT COUNT(*) FROM core.retoure WHERE ist_nach_ladeschnitt)    AS after_cutoff,
        (SELECT COUNT(*) FROM mart.fakt_retoure)                          AS fact_rows,

@@ -24,7 +24,8 @@ Zeitraum gehört.
 
 ### Ergebnis
 
-Lücke, in beiden CTEs: `a.gueltig_ab < b.gueltig_bis AND b.gueltig_ab < a.gueltig_bis`.
+In beiden CTEs lautet die fehlende Bedingung
+`a.gueltig_ab < b.gueltig_bis AND b.gueltig_ab < a.gueltig_bis`.
 
 Endet Version a am 15.7. und beginnt Version b am 15.7., gilt `b.gueltig_ab <
 a.gueltig_bis` nicht: Der 15.7. gehört nur zu b. Mit `<=` meldete die Prüfung
@@ -33,7 +34,7 @@ jede lückenlose Folge von Versionen als Überschneidung.
 `a.kunde_sid < b.kunde_sid` sorgt dafür, dass jedes Paar nur einmal gezählt
 wird und keine Version mit sich selbst verglichen wird.
 
-Ergebnis: alle zehn Zeilen 0. Die Zusatz-Query zeigt keinen fehlenden
+Alle zehn Zeilen zeigen 0. Die Zusatz-Query zeigt keinen fehlenden
 Platzhalter und keinen Key ausserhalb des Formats; die Kommentare nennen
 `dim_kunde` vertraulich und `dim_artikel` intern.
 

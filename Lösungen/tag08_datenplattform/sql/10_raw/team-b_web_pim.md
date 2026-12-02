@@ -54,10 +54,11 @@ Am Ende des Kurstags: `ALTER TASK raw_web.t_laden SUSPEND;`.
 
 ### Typische Denkfehler
 
-- `CREATE OR REPLACE TABLE raw_web.event` beim zweiten Ausführen. Die
-  Load-Metadaten und der Stream gehen verloren (Aufgabe 2.2).
-- Die Dubletten der Nachlieferungen in RAW entfernen. Der Raw Layer behält
-  sie; der Core Layer entfernt sie per `event_id`.
+- Manche führen die Datei ein zweites Mal mit `CREATE OR REPLACE TABLE
+  raw_web.event` aus. Dabei gehen die Load-Metadaten und der Stream verloren
+  (Aufgabe 2.2).
+- Manche entfernen die Dubletten der Nachlieferungen schon in RAW. Der Raw
+  Layer behält sie aber, erst der Core Layer entfernt sie über `event_id`.
 
 Lösungs-SQL: [team-b_web_pim_loesung.sql](team-b_web_pim_loesung.sql)
 

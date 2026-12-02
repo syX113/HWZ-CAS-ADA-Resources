@@ -1,6 +1,7 @@
 -- Lösung: Übergabe: Quality Gate für die fünf Governance-Angaben
--- Format: Code lesen | Richtzeit: 5 Minuten | Sozialform: im Team
--- Aufgabe: tag08_datenplattform/sql/40_qualitaet/governance_gate.sql | Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/governance_gate.md
+-- Im Team, 5 Minuten
+-- Aufgabe: tag08_datenplattform/sql/40_qualitaet/governance_gate.sql
+-- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/governance_gate.md
 --
 -- Prüft           jede Tabelle und View in CORE und MART
 -- Erwartet        keine Zeile. Jede Zeile nennt ein Objekt und die fehlenden Angaben.

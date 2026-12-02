@@ -1,5 +1,5 @@
 -- Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Im Team, 30 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
 --
 -- Objekte           core.bestellung, core.bestellposition, core.kunde_abzug
@@ -130,7 +130,8 @@ SELECT COUNT(*)                                     AS line_count,
        SUM(IFF(ist_gueltig AND NOT hatte_komma, umsatz, 0)) AS revenue_if_dropped
 FROM core.bestellposition;
 
--- Vorhersage zu Aufgabe 1.3: Wie viele Bestellungen fallen in UTC auf den Vortag?
+-- Zu Aufgabe 1.3: Wie viele Bestellungen fallen in UTC auf den Vortag? Schätzen
+-- Sie zuerst, dann führen Sie die Query aus.
 SELECT COUNT(*) AS orders_other_day_in_utc
 FROM core.bestellung
 WHERE TO_DATE(bestellzeit_utc) < bestelltag;

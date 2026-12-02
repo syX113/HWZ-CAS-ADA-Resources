@@ -806,7 +806,7 @@ check("Retouren bis zum Ladeschnitt, Kundennummer ohne Stammsatz oder leer", one
     SELECT count(*) FROM core.retoure r
     WHERE NOT r.ist_nach_ladeschnitt
       AND NOT EXISTS (SELECT 1 FROM core.kunde_abzug k WHERE k.kunde_id = r.kunde_id)"""), 158)
-check("Review 3, Meldung a: alle Retouren ohne Ladeschnitt, davon nach dem Ladeschnitt", rows(con, """
+check("Review 3, Meldung b: alle Retouren ohne Ladeschnitt, davon nach dem Ladeschnitt", rows(con, """
     SELECT count(*), CAST(sum(retourwert) AS DOUBLE), count_if(ist_nach_ladeschnitt),
            CAST(sum(CASE WHEN ist_nach_ladeschnitt THEN retourwert ELSE 0 END) AS DOUBLE)
     FROM core.retoure"""), [(8581, 523656.97, 224, 14402.72)])

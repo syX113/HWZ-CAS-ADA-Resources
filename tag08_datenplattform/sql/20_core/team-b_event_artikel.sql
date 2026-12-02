@@ -1,5 +1,5 @@
 -- Team B, Sprint 2a: Events zerlegen und deduplizieren, PIM typisieren
--- Format: Lücke im Gerüst | Richtzeit: 30 Minuten | Sozialform: im Team
+-- Im Team, 30 Minuten
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-b_event_artikel.md
 --
 -- Objekte           core.event, View core.event_sitzung, core.artikel,
@@ -140,8 +140,8 @@ $$;
 
 -- ---------------------------------------------------------------
 -- 6  Kontrolle je Lieferstufe: nach jedem Lauf eine Zeile in einer Tabelle
---    notieren (Erstlieferung, Nachlieferung 1, 2, 3). Vorhersage vor dem Lauf
---    nach Nachlieferung 1: Die Datei hat 3'980 Zeilen. Wächst core.event um
+--    notieren (Erstlieferung, Nachlieferung 1, 2, 3). Bevor Sie nach
+--    Nachlieferung 1 laden: Die Datei hat 3'980 Zeilen. Wächst core.event um
 --    3'980, um weniger oder um mehr?
 SELECT (SELECT COUNT(*) FROM raw_web.event)                                AS raw_rows,
        (SELECT COUNT(*) FROM core.event)                                   AS core_rows,
