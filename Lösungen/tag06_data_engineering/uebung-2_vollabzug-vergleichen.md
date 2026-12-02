@@ -44,13 +44,18 @@ beschreiben die Lieferung, nicht den Kunden, und gehören nie in den Hash.
 
 Im März stehen 37, im Juli 38 Kunden doppelt im Abzug, die zweite Zeile jeweils mit dem
 Namen in Grossbuchstaben. Ohne eindeutigen Business Key lässt sich keine Zeile ihrem
-Gegenstück zuordnen; `compare` bricht deshalb mit einer Meldung ab. Behalten wird die
-erste Zeile, weil die zweite eine fehlerhafte Kopie ist.
+Gegenstück zuordnen; `compare` bricht deshalb mit einer Meldung ab. Behalten wird nach
+der Survivorship-Regel aus Teil 3 der Satz mit regulärer Schreibweise. `keep="first"`
+trifft ihn hier nur, weil jede Kopie am Ende der Datei steht; eine Regel auf dem Namen
+hängt nicht von dieser Reihenfolge ab.
 
 #### Was sich geändert hat
 
 Die geänderten Kunden unterscheiden sich im Segment (10'665) und im Ort (132). Diese
-beiden Attribute historisiert die Übung «Umsatz mit Neukunden».
+beiden Attribute historisiert die Übung «Umsatz mit Neukunden». Die 132 Änderungen im
+Ort sind allerdings keine Umzüge: Jedes Mal ist der Ort in einem der beiden Abzüge
+leer. Der Hash meldet jede Abweichung; ob sie fachlich eine Änderung ist, zeigt erst
+der Blick auf die Werte. Tag 7 historisiert den Ort deshalb nicht.
 
 #### Gelöschte Kunden
 
