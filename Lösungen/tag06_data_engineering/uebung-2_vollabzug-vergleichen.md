@@ -24,7 +24,7 @@ Lieferung. Eine Liste wie
 
 ### Ergebnis
 
-Zwischen dem 15. März und dem 15. Juli 2025:
+Zwischen dem 15.3. und dem 15.7.2025:
 
 | Änderung | Kunden |
 |---|---:|
@@ -51,8 +51,9 @@ hängt nicht von dieser Reihenfolge ab.
 
 #### Was sich geändert hat
 
-Die geänderten Kunden unterscheiden sich im Segment (10'665) und im Ort (132). Diese
-beiden Attribute historisiert die Übung «Umsatz mit Neukunden». Die 132 Änderungen im
+Die geänderten Kunden unterscheiden sich im Segment (10'665) und im Ort (132). Für die
+Herbstkampagne des CRM-Teams zählen vor allem die Segmentwechsel. Beide Attribute
+historisiert die Übung «Umsatz mit Neukunden». Die 132 Änderungen im
 Ort sind allerdings keine Umzüge: Jedes Mal ist der Ort in einem der beiden Abzüge
 leer. Der Hash meldet jede Abweichung; ob sie fachlich eine Änderung ist, zeigt erst
 der Blick auf die Werte. Tag 7 historisiert den Ort deshalb nicht.

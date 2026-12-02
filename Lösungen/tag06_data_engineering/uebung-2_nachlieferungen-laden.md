@@ -45,6 +45,8 @@ Die 18 Micro-Batches des ersten Quartals enthalten 157'571 Events. Nach zwei Lä
 `write_append` liegen 315'142 Zeilen im Bestand, jedes Event doppelt, weil jeder Lauf
 eine weitere Datei in den Tagesordner legt. Mit `write_replace` bleiben es 157'571,
 weil der zweite Lauf denselben Bestand erzeugt wie der erste. Der Lauf ist idempotent.
+Die doppelten Zahlen im Quartalsbericht des Marketings entstehen genau so; mit
+`write_replace` hätte der Lauf nach dem Absturz nichts verdoppelt.
 
 #### Inkrementell laden
 

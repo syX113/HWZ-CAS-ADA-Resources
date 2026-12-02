@@ -56,7 +56,8 @@ entstehen 116'917 statt 116'922 Versionen.
 
 #### Umsatz je Segment
 
-Die Frage des Marketings beantwortet die Zuordnung zum Bestellzeitpunkt. Mit dem
+Die Frage des Marketings für die Budgetrunde beantwortet die Zuordnung zum
+Bestellzeitpunkt. Mit dem
 heutigen Segment ist der Umsatz kleiner, weil viele Neukunden im Lauf des Jahres zu
 «privat» oder «geschaeft» gewechselt haben. Beide Zahlen sind richtig, sie beantworten
 verschiedene Fragen.
@@ -71,7 +72,7 @@ mit einer Type-2-Tabelle braucht immer Business Key und Zeitraum.
 
 1'902 Positionen mit 116'831.80 CHF finden keine Version. 1'861 davon stammen von
 Kunden, die erst ab dem 17. November bestellt haben und nach dem letzten Abzug vom
-15. November erfasst wurden. 41 tragen eine Kundennummer mit K9, die es im CRM nicht
+15. November erfasst wurden. 41 haben eine Kundennummer mit K9, die es im CRM nicht
 gibt. Der Core Layer sollte diese Positionen einem Platzhalter «unbekannter Kunde»
 zuordnen statt sie zu verwerfen; Tag 7 setzt das mit einem Platzhaltersatz um.
 

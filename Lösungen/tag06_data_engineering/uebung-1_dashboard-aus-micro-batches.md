@@ -26,8 +26,8 @@ beide Reihenfolgen der Prüfungen.
 
 ### Ergebnis
 
-Empfehlung: null bis ein Tag Toleranz. Bei jeder Toleranz ergeben Windows und Late
-Event Log zusammen genau 828'407 Events, den Wert des Batch-Laufs.
+Die Empfehlung lautet null bis ein Tag Toleranz. Bei jeder Toleranz ergeben Windows und
+Late Event Log zusammen genau 828'407 Events, den Wert des Batch-Laufs.
 
 | Toleranz | Events 2025 in Windows | im Late Event Log | Tage bis zur Anzeige |
 |---|---:|---:|---:|
@@ -45,15 +45,16 @@ Micro-Batch deckt fünf Tage ab, ohne Überschneidung mit dem nächsten. Eine
 Nachlieferung reicht über das ganze Jahr und enthält auch Events bis zum
 11. Januar 2026.
 
-#### Vorhersage bei einem Tag Toleranz
+#### Late Events bei einem Tag Toleranz
 
 Die Erstlieferung erzeugt kein Late Event. Mit den Nachlieferungen landen 9'931 Events
 im Late Event Log, davon 9'772 aus dem Jahr 2025; 1'500 Dubletten werden verworfen.
 
 #### Empfehlung
 
-Null bis ein Tag Toleranz. Der Micro-Batch puffert die Unordnung selbst, weil der
-Watermark erst nach dem ganzen Batch vorrückt. Würde er nach jedem einzelnen Event
+Null bis ein Tag Toleranz. So sieht das Marketing jeden Tag drei bis vier Tage nach
+Tagesende. Der Micro-Batch puffert die Unordnung selbst, weil der Watermark erst nach
+dem ganzen Batch vorrückt. Würde er nach jedem einzelnen Event
 nachgeführt, wären bei einem Tag Toleranz 490'997 der 818'607 Events der Erstlieferung
 Late Events. Eine grössere Toleranz fängt nur Late Events aus den letzten Wochen des
 Jahres. 30 Tage verkleinern das Late Event Log um 911 Events, verzögern aber jeden Tag
@@ -62,7 +63,8 @@ im Dashboard um einen Monat.
 #### Stream und Batch
 
 Bei jeder Toleranz ergeben Windows plus Late Event Log genau 828'407 Events, den Wert
-des Batch-Laufs. Ein Korrekturlauf in der Nacht trägt die Late Events nach. Diese
+des Batch-Laufs. Ein Korrekturlauf in der Nacht trägt die Late Events nach, und für die
+Abrechnung der Kampagne liegen so vollständige Zahlen vor. Diese
 Arbeitsteilung zwischen schnellem Stream und vollständigem Batch entspricht der
 Lambda-Architektur.
 
@@ -80,7 +82,7 @@ den Anfang, weil eine Dublette kein neues Event ist.
 | Was liegt im Ziel? | nur das Ergebnis, 8'873 Zeilen | Raw Layer mit 142'420 Zeilen und Ergebnis | Tages-Windows und Late Event Log |
 | Wann ist ein Ergebnis sichtbar? | nach dem Lauf | nach dem Lauf | 3 bis 4 Tage nach Tagesende |
 | Ergebnis vollständig? | ja, bis zum Ladeschnitt | ja, bis zum Ladeschnitt | nein, Late Events stehen im Log |
-| Regeländerung: Aufwand | Daten neu beschaffen, soweit vorhanden | ein Schritt auf dem Raw Layer | nur für künftige Events |
+| Aufwand bei einer Regeländerung | Daten neu beschaffen, soweit vorhanden | ein Schritt auf dem Raw Layer | nur für künftige Events |
 | Rückwirkende Korrektur möglich? | nur mit den Quelldateien | ja | über Late Event Log und Korrekturlauf |
 | Was muss die Verarbeitung sich merken? | nichts | nichts | offene Windows, gesehene `event_id`, Watermark |
 

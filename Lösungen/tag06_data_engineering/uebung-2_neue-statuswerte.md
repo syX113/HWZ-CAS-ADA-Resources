@@ -27,7 +27,9 @@ Dictionary vom Kürzel zum Wort, etwa `{"V": "versandt", ...}`.
 
 Nach dem Update liegt der Dezember um 16.7 % zu hoch, bei 699'595.39 statt
 599'351.83 CHF. Bemerkt hätte das nur eine Prüfung der Werte, nicht die Schemaprüfung.
-Mit dem Mapping ergibt der Dezember wieder 599'351.83 CHF.
+Mit dem Mapping ergibt der Dezember wieder 599'351.83 CHF. Dem Controlling kann das
+Datenteam damit antworten, dass der Dezember 599'351.83 CHF statt 699'595.39 CHF beträgt
+und die Stornoquote von 0 % von den Kürzeln kam.
 
 | Prüfung | Reaktion | Begründung |
 |---|---|---|

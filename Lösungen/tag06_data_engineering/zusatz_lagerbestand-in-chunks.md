@@ -14,7 +14,7 @@ viele Stück sind das? Und was ergibt die Summe über beide Tage?
 <summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 Ein Chunk endet nach `chunksize` Zeilen, nicht am Ende eines Tages. Zählen Sie in
-Variante A die Zeilen für den Januar und die Tage, die doppelt vorkommen.
+Variante B die Zeilen für den Januar und die Tage, die doppelt vorkommen.
 
 </details>
 
@@ -23,8 +23,7 @@ Variante A die Zeilen für den Januar und die Tage, die doppelt vorkommen.
 
 ### Ergebnis
 
-Der Bestand am 31. Dezember 2025 beträgt 79'024 Stück. Für den Durchschnitt fehlen
-acht Tage:
+Der Bestand am 31.12.2025 beträgt 79'024 Stück. Für den Durchschnitt fehlen acht Tage:
 
 | Umgang mit den fehlenden Tagen | Durchschnitt |
 |---|---:|
@@ -32,8 +31,8 @@ acht Tage:
 | Vortag übernehmen | 69'528.24 |
 | fehlende Tage als 0 | 68'019.48 |
 
-Vertretbar sind die ersten beiden; sie liegen nah beieinander. Die Wahl gehört in den
-Bericht. Falsch ist «fehlende Tage als 0», denn ein fehlender Abzug heisst nicht, dass
+Vertretbar sind die ersten beiden; sie liegen nah beieinander. Die Wahl gehört in die
+Angaben an die Versicherung. Falsch ist «fehlende Tage als 0», denn ein fehlender Abzug heisst nicht, dass
 das Lager leer war.
 
 ### Begründung
@@ -47,16 +46,16 @@ Stichtag oder ein Durchschnitt sinnvoll.
 
 #### In Chunks lesen
 
-Variante B ist richtig. In Variante A liefert jeder Tag, der über eine Chunk-Grenze
+Variante A ist richtig. In Variante B liefert jeder Tag, der über eine Chunk-Grenze
 reicht, zwei Teilsummen. Der Januar hat dann 34 statt 31 Zeilen, drei Tage kommen
 doppelt vor, der Durchschnitt sinkt von 59'884.61 auf 54'600.68. Das zweite `groupby`
-in Variante B fügt die Teile wieder zusammen. Ob der Fehler auftritt, hängt von
+in Variante A fügt die Teile wieder zusammen. Ob der Fehler auftritt, hängt von
 `chunksize` ab; mit kleinen Testdaten bleibt er unentdeckt.
 
 #### Die fehlenden Tage
 
-Acht Tage haben keine Daten: 3. und 4. Februar, 17. März, 6. April, 20. Juli,
-9. September, 24. November und 8. Dezember.
+Acht Tage haben keine Daten, nämlich der 3. und 4. Februar, der 17. März, der 6. April,
+der 20. Juli, der 9. September, der 24. November und der 8. Dezember.
 
 #### Nur lesen, was gebraucht wird
 

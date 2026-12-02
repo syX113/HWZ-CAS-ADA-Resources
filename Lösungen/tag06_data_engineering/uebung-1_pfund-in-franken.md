@@ -30,7 +30,7 @@ Der Praktikant meldet 8'248'889.86 CHF. Keiner der drei Fehler erzeugt eine Fehl
 
 | Fehler | Folge |
 |---|---|
-| Artikelcodes mit `encoding_errors="replace"` gelesen | aus «£100.00» wird «�100.00» |
+| Artikelcodes mit `encoding_errors="replace"` gelesen (Vorschlag B) | aus «£100.00» wird «�100.00» |
 | kein Kurs an Sonntagen und Feiertagen | 76'521 Rechnungszeilen ohne Umsatz |
 | Kurs dividiert statt multipliziert | Umsatz in CHF zu tief |
 
@@ -39,10 +39,10 @@ Der Praktikant meldet 8'248'889.86 CHF. Keiner der drei Fehler erzeugt eine Fehl
 #### Artikelcodes
 
 `artikelcode.csv` ist in Latin-1 geschrieben. Das Byte `0xA3` ist dort das
-Pfundzeichen, in UTF-8 ist es ungültig. Vorschlag A (`encoding_errors="replace"`) liest
+Pfundzeichen, in UTF-8 ist es ungültig. Vorschlag A (`encoding="latin-1"`) liest die
+Datei so, wie sie geschrieben wurde. Vorschlag B (`encoding_errors="replace"`) liest
 ohne Meldung und macht aus «£100.00» «�100.00»; betroffen sind sechs Gutscheinartikel.
-Vorschlag B (`encoding="latin-1"`) liest die Datei so, wie sie geschrieben wurde. In den
-Raw Layer gehört B, mit einem Vermerk zum Encoding der Quelle.
+In den Raw Layer gehört A, mit einem Vermerk zum Encoding der Quelle.
 
 #### Grössenordnung
 
@@ -71,22 +71,23 @@ def rate_per_line(invoices, rates):
 amount_chf = invoices["amount_gbp"] * rate
 ```
 
-Ergebnis: 10'892'588.71 CHF, im Durchschnitt 1.0886 CHF je GBP. Die Prüfzelle meldet
-keine Zeile ohne Kurs mehr.
+Damit ergeben sich 10'892'588.71 CHF, im Durchschnitt 1.0886 CHF je GBP. Die Prüfzelle
+meldet keine Zeile ohne Kurs mehr.
 
 #### Falle bei der Korrektur
 
 Auch sie erzeugt keine Fehlermeldung; erst die Prüfzelle meldet Zeilen ohne Kurs.
-Wer den Kalender am 1. Januar 2025 beginnen lässt, verliert beim `reindex` den Kurs vom 31. Dezember 2024. Der 1. Januar bleibt
-ohne Kurs, 3'108 Zeilen fallen weg, der Umsatz liegt mit 10'825'662.31 CHF um
-66'926.40 CHF zu tief. Deshalb liefert der Dienst `start_date` mit.
+Wer den Kalender am 1.1.2025 beginnen lässt, verliert beim `reindex` den Kurs vom
+31.12.2024. Der 1. Januar bleibt ohne Kurs, 3'108 Zeilen fallen weg, der Umsatz liegt
+mit 10'825'662.31 CHF um 66'926.40 CHF zu tief. Deshalb liefert der Dienst `start_date`
+mit.
 
 ### Typische Denkfehler
 
 - «Fehlende Kurse mit `dropna()` entfernen.» Dann fehlen die Umsätze dieser Tage, genau
   wie beim Praktikanten.
 - «Mit einem Jahresdurchschnittskurs rechnen.» Das ist eine andere Rechnung mit anderem
-  Ergebnis und muss mit der Finanzabteilung vereinbart sein.
+  Ergebnis und muss mit dem Controlling vereinbart sein.
 - «Das Encoding reparieren, indem man unlesbare Zeichen ignoriert.» Damit verschwinden
   Zeichen aus den Daten, ohne dass es jemand merkt.
 

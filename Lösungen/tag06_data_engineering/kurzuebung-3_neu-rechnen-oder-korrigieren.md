@@ -7,8 +7,8 @@ Aufgabe: [tag06_data_engineering/kurzuebung-3_neu-rechnen-oder-korrigieren.ipynb
 
 Trennen Sie zwei Fragen. Was geschieht mit dem Datenbestand, auf dem alle späteren
 Auswertungen aufbauen? Und was geschieht mit den Berichten, die das Controlling schon in
-der Hand hat? Die erste Frage entscheidet das Team, die zweite entscheidet es mit dem
-Controlling.
+der Hand hat? Die erste Frage entscheidet das Datenteam, die zweite entscheidet es mit
+dem Controlling.
 
 </details>
 
@@ -66,22 +66,22 @@ Drei Sätze für das Controlling, als Beispiel:
 #### Variante A: ganzes Jahr neu rechnen
 
 Der Backfill über das ganze Jahr behebt beide Fehler in einem Lauf und braucht kein
-Wissen darüber, welche Tage betroffen sind. Im Kursstand dauert er Sekunden. Der
+Wissen darüber, welche Tage betroffen sind. Im Datenbestand 2025 dauert er Sekunden. Der
 Dezemberbericht geht berichtigt und mit Vermerk neu hinaus, die Monate April bis
 November bleiben, der Jahresbericht leitet die 985.52 CHF über.
 
 #### Variante B: gezielter Backfill
 
 Neu gerechnet werden der Dezember und die Tage mit Komma im Preis, die der Raw Layer
-nennt, im Kursstand neun Zeiträume. Das Ergebnis ist dasselbe wie in Variante A. Der
+nennt, im Datenbestand neun Zeiträume. Das Ergebnis ist dasselbe wie in Variante A. Der
 gezielte Backfill lohnt sich, wenn das Neurechnen teuer ist, und setzt voraus, dass die
 betroffenen Tage vollständig bekannt sind. Ein Tag, den die Liste übersieht, bleibt
 falsch, ohne dass es jemand merkt.
 
 #### Variante C: alle betroffenen Monatsberichte neu ausliefern
 
-Auch die sechs betroffenen Berichte von April bis November gehen neu hinaus. Vertretbar, wenn das
-Controlling jede Abweichung im Bericht korrigiert sehen will. Sechs Korrekturen unter
+Auch die sechs betroffenen Berichte von April bis November gehen neu hinaus. Das ist
+vertretbar, wenn das Controlling jede Abweichung im Bericht korrigiert sehen will. Sechs Korrekturen unter
 0.11 % erzeugen allerdings mehr Rückfragen als Nutzen.
 
 #### Nicht vertretbar
@@ -92,7 +92,7 @@ Controlling jede Abweichung im Bericht korrigiert sehen will. Sechs Korrekturen 
 - (z) für Fehler 2: Ein Bericht, der 16.7 % zu hoch liegt, bleibt nicht ohne Hinweis
   stehen.
 
-#### Kipppunkte
+#### Wann die Entscheidung anders ausfällt
 
 - Überschreitet die Abweichung eines Monats die Wesentlichkeitsgrenze des Controllings
   oder beruht eine Entscheidung auf der Monatszahl, geht auch dieser Bericht neu hinaus.
@@ -100,8 +100,8 @@ Controlling jede Abweichung im Bericht korrigiert sehen will. Sechs Korrekturen 
   vor der Veröffentlichung.
 - Dauert das Neurechnen eines Jahres Stunden, lohnt sich Variante B, sofern die
   betroffenen Tage sicher bekannt sind.
-- Muss das Team später erklären, was am 5. Januar im Bericht stand, hält es den alten
-  Stand mit seiner Transaction Time fest, statt ihn zu überschreiben.
+- Muss das Datenteam später erklären, was am 5. Januar im Bericht stand, hält es den
+  alten Stand mit seiner Transaction Time fest, statt ihn zu überschreiben.
 
 ### Kriterien einer guten Antwort
 
@@ -109,8 +109,8 @@ Controlling jede Abweichung im Bericht korrigiert sehen will. Sechs Korrekturen 
 - Sie misst den Fehler am Monat, auf den sich ein Bericht bezieht, nicht am Betrag
   allein.
 - Sie zeigt, dass der korrigierte Code allein den Datenbestand nicht repariert.
-- Sie nennt einen Kipppunkt, der sich überprüfen lässt, etwa eine Wesentlichkeitsgrenze
-  in Prozent.
+- Sie nennt eine überprüfbare Bedingung für eine andere Entscheidung, etwa eine
+  Wesentlichkeitsgrenze in Prozent.
 - Die drei Sätze nennen Betrag, Ursache und Folge für das Controlling, ohne Begriffe aus
   der Programmierung.
 
@@ -131,8 +131,8 @@ Controlling jede Abweichung im Bericht korrigiert sehen will. Sechs Korrekturen 
 
 ### Leitfragen für die Besprechung
 
-Ablauf: je Fehler Handzeichen für (a), (b) oder (c) und für (x), (y) oder (z), danach
-lesen zwei Paare ihre drei Sätze vor.
+Im Plenum zuerst je Fehler Handzeichen für (a), (b) oder (c) und für (x), (y) oder (z),
+danach lesen zwei Teams ihre drei Sätze vor.
 
 1. Warum genügt der korrigierte Code nicht, und welche Zelle hat das gezeigt?
 2. Wer hat Fehler 1 anders entschieden als Fehler 2, und mit welchem Kriterium?
