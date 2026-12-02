@@ -21,7 +21,8 @@ flowchart LR
 ## Vor Tag 7: alle Teilnehmenden
 
 1. Trial-Konto anlegen unter [signup.snowflake.com](https://signup.snowflake.com/).
-   Edition Enterprise; Cloud und Region sind frei wählbar.
+   Edition Enterprise; Cloud und Region sind frei wählbar. Ein Trial-Konto
+   läuft 30 Tage, deshalb erst in den zwei Wochen vor Tag 7 anlegen.
 2. In Snowsight ein leeres SQL Worksheet öffnen.
 3. [`setup.sql`](setup.sql) hier auf GitHub öffnen, mit *Copy raw file*
    kopieren und ins Worksheet einfügen.
@@ -33,7 +34,9 @@ steht `ok`.
 
 ## Vor Tag 8: Kursleitung, einmal
 
-An Tag 8 arbeiten alle Teams auf derselben Instanz.
+An Tag 8 arbeiten alle Teams auf derselben Instanz. Sie bleibt bis Tag 15
+bestehen; ein Trial-Konto reicht dafür nur, wenn zwischen Einrichten und
+Tag 15 höchstens 30 Tage liegen.
 
 1. Auf dieser Instanz `setup.sql` ausführen wie oben.
 2. [`kursbenutzer.sql`](kursbenutzer.sql) einfügen, in Zeile 27 ein
