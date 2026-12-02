@@ -1,4 +1,4 @@
-# Fertige Testdatei zum Kapitel Testing (Folie «pytest: Testdatei, Lauf und Protokoll»).
+# Fertige Testdatei zum Kapitel Testing (Folie «pytest: Testdatei, Lauf und Ausgabe»).
 # Inhalt wie in uebung-2_tests-fuer-den-ki-vorschlag: Funktion, Testdaten, drei Tests.
 #
 # Vorführung im Terminal, im Ordner des Repositorys:
