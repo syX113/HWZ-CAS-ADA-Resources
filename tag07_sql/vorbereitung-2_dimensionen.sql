@@ -55,11 +55,11 @@ WHERE  d.datum <= (SELECT last_day FROM bounds);
 -- ---------------------------------------------------------------
 -- ARBEIT.MART.DIM_KUNDE
 -- Grain: eine Zeile je Kunde und Gültigkeitszeitraum.
--- Type 2 für segment. Type 1 für ort und land: Sie ändern sich im Kursstand
--- nie. Bei ort fehlt der Wert in einzelnen Abzügen (212 Kunden); ein
+-- Type 2 für segment. Type 1 für ort und land: Sie ändern sich im
+-- Datenbestand nie. Bei ort fehlt der Wert in einzelnen Abzügen (212 Kunden); ein
 -- fehlender Wert ist kein Umzug und erzeugt deshalb keine Version.
--- Der Name fehlt bewusst: Keine Auswertung braucht ihn, und Personendaten
--- bleiben im Core Layer.
+-- Der Name fehlt absichtlich: Keine Auswertung braucht ihn, und
+-- Personendaten bleiben im Core Layer.
 -- Erste Version ab erfasst_am, jede neue Version ab dem Tag des Abzugs.
 -- Halboffen: gueltig_ab <= Tag < gueltig_bis.
 CREATE OR REPLACE SEQUENCE ARBEIT.MART.SEQ_KUNDE START WITH 1 INCREMENT BY 1;
@@ -202,4 +202,5 @@ FROM   ARBEIT.MART.DIM_KUNDE
 UNION ALL
 SELECT 'DIM_ARTIKEL', COUNT(*), SUM(CASE WHEN ist_aktuell THEN 1 ELSE 0 END)
 FROM   ARBEIT.MART.DIM_ARTIKEL;
--- erwartet: DIM_DATUM 365 · DIM_KUNDE 116'683 und 94'044 · DIM_ARTIKEL 49'430 und 29'121
+-- erwartet: DIM_DATUM 365, DIM_KUNDE 116'683 und 94'044 aktuell,
+-- DIM_ARTIKEL 49'430 und 29'121 aktuell

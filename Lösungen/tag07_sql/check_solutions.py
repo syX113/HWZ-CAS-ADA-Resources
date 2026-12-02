@@ -135,12 +135,12 @@ def main() -> None:
 
     print("\nuebung-1_reihenfolge-der-auswertung")
     r = results_of(con, SOLUTIONS / "uebung-1_reihenfolge-der-auswertung_loesung.sql")
-    check("Fassung 1, Dezember", cell(r, 1, "revenue"), Decimal("599351.83"))
+    check("Fassung 2, Dezember", cell(r, 1, "revenue"), Decimal("599351.83"))
     check("Fassung 3", rows_as_dict(r, 2, "kategorie", "revenue"),
           {"Outerwear & Coats": Decimal("73856.10"), "Jeans": Decimal("69319.95"),
            "Sweaters": Decimal("50991.66")})
     check("Top 3 je Monat, Zeilen", len(r[2][1]), 36)
-    check("Gegenprobe ohne QUALIFY", cell(r, 4, "row_count"), 36)
+    check("zweiter Weg ohne QUALIFY", cell(r, 4, "row_count"), 36)
 
     print("\nuebung-2_generiertes-sql-pruefen")
     r = results_of(con, SOLUTIONS / "uebung-2_generiertes-sql-pruefen_loesung.sql")
@@ -159,9 +159,9 @@ def main() -> None:
 
     print("\nuebung-2_nie-oder-nicht")
     r = results_of(con, SOLUTIONS / "uebung-2_nie-oder-nicht_loesung.sql")
-    check("Fassung A", cell(r, 1, "customer_count"), 38834)
-    check("Fassung B", cell(r, 2, "customer_count"), 35739)
-    check("Mengenvergleich", rows_as_dict(r, 3, "side", "customer_count"), {"nur in A": 3108, "nur in B": 13})
+    check("Fassung A", cell(r, 1, "customer_count"), 35739)
+    check("Fassung B", cell(r, 2, "customer_count"), 38834)
+    check("Mengenvergleich", rows_as_dict(r, 3, "side", "customer_count"), {"nur in A": 13, "nur in B": 3108})
     check("Kunden mit Bestellung", cell(r, 4, "customers_with_orders"), 44020)
     check("Kunden mit Stornierung", cell(r, 4, "customers_with_cancellation"), 8281)
     check("Retouren", cell(r, 5, "return_count"), 8581)
@@ -174,20 +174,20 @@ def main() -> None:
 
     print("\nuebung-2_aussagen-zu-null")
     r = results_of(con, SOLUTIONS / "uebung-2_aussagen-zu-null_loesung.sql")
-    check("Aussage 1", list(r[0][1][0]), [26, 27])
-    check("Aussage 2", list(r[1][1][0]), [1996, 1996, 60])
-    check("Aussage 2, richtiggestellt", cell(r, 3, "article_count"), 2056)
-    check("Aussage 3", cell(r, 4, "cancelled_revenue"), Decimal("740262.21"))
-    check("Aussage 4", rows_as_dict(r, 5, "condition_place", "row_count"),
+    check("Aussage 1", rows_as_dict(r, 1, "condition_place", "row_count"),
           {"Bedingung im ON": 58110, "Bedingung im WHERE": 11820})
-    check("Aussage 5", list(r[5][1][0]), [51187, 1, 107802, 56615])
-    check("Aussage 6, Kunden", [cell(r, 7, "customer_count"), cell(r, 7, "customers_with_revenue")],
+    check("Aussage 2", cell(r, 2, "cancelled_revenue"), Decimal("740262.21"))
+    check("Aussage 3, Kunden", [cell(r, 3, "customer_count"), cell(r, 3, "customers_with_revenue")],
           [94043, 37798])
-    check("Aussage 6, Durchschnitte", [round(float(cell(r, 7, "avg_revenue")), 2),
-                                       round(float(cell(r, 7, "avg_revenue_all_customers")), 2)], [110.66, 44.48])
-    check("Aussage 6, Umsatz mit Stammsatz", cell(r, 7, "revenue_with_master"), Decimal("4182591.58"))
-    check("ohne Stammsatz, Kunden", cell(r, 8, "customers_without_master"), 1045)
-    check("ohne Stammsatz, Umsatz", cell(r, 8, "revenue_without_master"), Decimal("116831.80"))
+    check("Aussage 3, Durchschnitte", [round(float(cell(r, 3, "avg_revenue")), 2),
+                                       round(float(cell(r, 3, "avg_revenue_all_customers")), 2)], [110.66, 44.48])
+    check("Aussage 3, Umsatz mit Stammsatz", cell(r, 3, "revenue_with_master"), Decimal("4182591.58"))
+    check("ohne Stammsatz, Kunden", cell(r, 4, "customers_without_master"), 1045)
+    check("ohne Stammsatz, Umsatz", cell(r, 4, "revenue_without_master"), Decimal("116831.80"))
+    check("Aussage 4", list(r[4][1][0]), [1996, 1996, 60])
+    check("Aussage 4, richtiggestellt", cell(r, 6, "article_count"), 2056)
+    check("Aussage 5", list(r[6][1][0]), [51187, 1, 107802, 56615])
+    check("Aussage 6", list(r[7][1][0]), [26, 27])
 
     print("\nuebung-3_grain-der-fact-table")
     r = results_of(con, SOLUTIONS / "uebung-3_grain-der-fact-table_loesung.sql")

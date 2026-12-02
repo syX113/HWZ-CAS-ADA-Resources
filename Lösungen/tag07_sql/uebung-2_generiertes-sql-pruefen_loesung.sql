@@ -1,6 +1,7 @@
 -- Lösung: Generiertes SQL prüfen
--- Format: Code lesen und Fehlersuche | Richtzeit: 9 Minuten | Sozialform: zu zweit
--- Aufgabe: tag07_sql/uebung-2_generiertes-sql-pruefen.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-2_generiertes-sql-pruefen.md
+-- Zu zweit, 9 Minuten
+-- Aufgabe: tag07_sql/uebung-2_generiertes-sql-pruefen.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-2_generiertes-sql-pruefen.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -23,7 +24,7 @@ ORDER  BY k.segment;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Zeilen nach den Joins
+-- Schritt 2: Zeilen nach den Joins
 -- erwartet: 183'783 Zeilen aus 48'125 Bestellungen; gemeint wären 71'633
 -- Positionen aus 49'446 Bestellungen
 SELECT COUNT(*)                     AS row_count,
@@ -35,7 +36,7 @@ WHERE  b.status <> 'storniert';
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Fehler benennen
+-- Schritt 3: Fehler benennen
 -- Kontrollwert zu Fehler 1: Zeilen je Kunde in CRM.RAW.KUNDE
 -- erwartet: 262'878 Zeilen für 94'043 Kunden, also bis zu drei Abzüge und Dubletten
 SELECT COUNT(*) AS row_count, COUNT(DISTINCT kunde_id) AS customer_count
@@ -52,9 +53,13 @@ LEFT JOIN ARBEIT.CORE.KUNDE k ON k.kunde_id = b.kunde_id;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Korrigierte Fassung
--- erwartet: geschaeft 5'148 Bestellungen, 211.30 · grosskunde 65, 629.96 ·
---           neu 6'079, 85.80 · ohne Stammsatz 1'296, 90.15 · privat 36'858, 68.70
+-- Schritt 4: Korrigierte Fassung
+-- erwartet, je Segment Bestellungen und Bestellwert:
+--   geschaeft        5'148   211.30
+--   grosskunde          65   629.96
+--   neu              6'079    85.80
+--   ohne Stammsatz   1'296    90.15
+--   privat          36'858    68.70
 WITH order_value AS (
     SELECT b.bestell_id,
            b.kunde_id,
@@ -73,7 +78,7 @@ GROUP  BY COALESCE(k.segment, 'ohne Stammsatz')
 ORDER  BY customer_segment;
 
 -- Gegenprobe: Umsatz geteilt durch Bestellungen, ohne AVG
--- erwartet: 4'299'423.38 / 49'446 = 86.95 über alle Segmente
+-- erwartet: 4'299'423.38 geteilt durch 49'446 ergibt 86.95 über alle Segmente
 SELECT SUM(p.umsatz)                                            AS revenue,
        COUNT(DISTINCT b.bestell_id)                             AS order_count,
        ROUND(SUM(p.umsatz) / COUNT(DISTINCT b.bestell_id), 2)   AS avg_order_value

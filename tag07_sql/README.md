@@ -1,35 +1,40 @@
 # Tag 7: SQL Basics für Analysten
 
 Übungen zum Kurstag als SQL-Dateien in Snowflake-Syntax. Aus den Raw-Tabellen des
-Kursstands 2025 entsteht im Lauf des Tages ein geprüftes, historisiertes Star Schema in
+Datenbestands 2025 entsteht im Lauf des Tages ein geprüftes, historisiertes Star Schema in
 der Datenbank `ARBEIT`: der bereinigte Core Layer in `ARBEIT.CORE`, Dimensionen und Fact
 Table in `ARBEIT.MART`. In den Dateien markiert `???` eine Lücke und `...` eine Stelle
 für Ihre Notiz.
 
 ## Ablauf
 
-| Nr. | Aufgabe | Format | Richtzeit | nach Teil |
+| Nr. | Aufgabe | Worum es geht | Zeit | nach Teil |
 |---:|---|---|---|---|
-| 1 | Übung 1: [Wie viele Kunden haben wir?](uebung-1_wie-viele-kunden.sql) | Grain bestimmen | 8 min | 1 Queries formulieren |
-| 2 | Übung 1: [Ohne Stornierungen](uebung-1_ohne-stornierungen.sql) | Vorhersage | 7 min | 1 Queries formulieren |
-| 3 | Übung 1: [Bestellte Artikel](uebung-1_bestellte-artikel.sql) | Zeilenbilanz und Fehlersuche | 8 min | 1 Queries formulieren |
-| 4 | Übung 1: [Die drei stärksten Kategorien je Monat](uebung-1_reihenfolge-der-auswertung.sql) | Zeilen ordnen und Vorhersage | 7 min | 1 Queries formulieren |
-| 5 | Kurzübung: [Sechs Aussagen zu NULL](uebung-2_aussagen-zu-null.sql) | Aussagen prüfen | 10 min, dazu 5 min Plenum | 2 Queries absichern |
-| 6 | Übung 2: [Generiertes SQL prüfen](uebung-2_generiertes-sql-pruefen.sql) | Code lesen und Fehlersuche | 9 min | 2 Queries absichern |
-| 7 | Übung 2: [Nie oder nicht](uebung-2_nie-oder-nicht.sql) | Zwei Lösungen vergleichen | 6 min | 2 Queries absichern |
-| 8 | Übung 3: [Grain der Fact Table](uebung-3_grain-der-fact-table.sql) | Modellentwurf mit Entscheidung | 8 min | 3 Modellieren |
-| 9 | Übung 3: [Lagerbestand plausibilisieren](uebung-3_lagerbestand.sql) | Zahl plausibilisieren | 7 min | 3 Modellieren |
-| 10 | Kurzübung: [Retourenquote je Monat](uebung-3_retourenquote.sql) | Grain für zwei Fachfragen begründen | 15 min, dazu 10 min Plenum | 3 Modellieren |
-| 11 | Übung 4: [Die Kundendimension nachvollziehen](uebung-4_dim-kunde-nachvollziehen.sql) | Code lesen, Vorhersage, Prüfung | 13 min | 4 Historisieren, Kosten & Übergabe |
-| 12 | Übung 4: [Die Fact Table laden](uebung-4_fact-table-laden.sql) | Lücken ergänzen und Bilanz | 20 min | 4 Historisieren, Kosten & Übergabe |
-| 13 | Übung 4: [Mehr Zeilen als Positionen](uebung-4_wechseltag.sql) | Fehlersuche | 10 min | 4 Historisieren, Kosten & Übergabe |
-| 14 | Übung 5: [Zwei Fassungen, ein Ergebnis](uebung-5_zwei-fassungen.sql) | Zwei Lösungen vergleichen | 10 min | 4 Historisieren, Kosten & Übergabe |
-| 15 | Kurzübung: [Ein abgeschlossenes Quartal](uebung-5_abgeschlossenes-quartal.sql) | Erklärung in drei Sätzen, Abwägung mit Kipppunkt | 15 min, dazu 10 min Plenum | 4 Historisieren, Kosten & Übergabe |
+| 1 | Übung 1: [Wie viele Kunden haben wir?](uebung-1_wie-viele-kunden.sql) | Klären, welche von drei Kundenzahlen die Frage des Marketings beantwortet | 8 Minuten | 1 Queries formulieren |
+| 2 | Übung 1: [Ohne Stornierungen](uebung-1_ohne-stornierungen.sql) | Den Filter für nicht stornierte Bestellungen wählen, wenn der Status fehlt | 7 Minuten | 1 Queries formulieren |
+| 3 | Übung 1: [Bestellte Artikel](uebung-1_bestellte-artikel.sql) | Herausfinden, warum eine Summe nach dem Join zu gross ist | 8 Minuten | 1 Queries formulieren |
+| 4 | Übung 1: [Die drei stärksten Kategorien je Monat](uebung-1_reihenfolge-der-auswertung.sql) | Die Reihenfolge der Auswertung bestimmen und vier Versuche beurteilen | 7 Minuten | 1 Queries formulieren |
+| 5 | Kurzübung: [Sechs Aussagen zu NULL](uebung-2_aussagen-zu-null.sql) | Faustregeln für Code Reviews am Datenbestand prüfen | 10 Minuten, danach 5 Minuten im Plenum | 2 Queries absichern |
+| 6 | Übung 2: [Generiertes SQL prüfen](uebung-2_generiertes-sql-pruefen.sql) | Die Query eines KI-Assistenten prüfen, bevor die Zahl auf eine Folie kommt | 9 Minuten | 2 Queries absichern |
+| 7 | Übung 2: [Nie oder nicht](uebung-2_nie-oder-nicht.sql) | Zwei Zählungen für eine Treueaktion vergleichen | 6 Minuten | 2 Queries absichern |
+| 8 | Übung 3: [Grain der Fact Table](uebung-3_grain-der-fact-table.sql) | Den Grain für die Fact Table wählen und mit Zählungen prüfen | 8 Minuten | 3 Modellieren |
+| 9 | Übung 3: [Lagerbestand plausibilisieren](uebung-3_lagerbestand.sql) | Erklären, warum eine Kachel im Dashboard zu hoch ist | 7 Minuten | 3 Modellieren |
+| 10 | Kurzübung: [Retourenquote je Monat](uebung-3_retourenquote.sql) | FAKT_RETOURE so entwerfen, dass zwei Abteilungen damit arbeiten können | 15 Minuten, danach 10 Minuten im Plenum | 3 Modellieren |
+| 11 | Übung 4: [Die Kundendimension nachvollziehen](uebung-4_dim-kunde-nachvollziehen.sql) | DIM_KUNDE im Review nachrechnen und prüfen | 13 Minuten | 4 Historisieren, Kosten & Übergabe |
+| 12 | Übung 4: [Die Fact Table laden](uebung-4_fact-table-laden.sql) | FAKT_BESTELLUNG laden und auf den Rappen abstimmen | 20 Minuten | 4 Historisieren, Kosten & Übergabe |
+| 13 | Übung 4: [Mehr Zeilen als Positionen](uebung-4_wechseltag.sql) | Einen Alarm der nächtlichen Kontrolle aufklären | 10 Minuten | 4 Historisieren, Kosten & Übergabe |
+| 14 | Übung 5: [Zwei Fassungen, ein Ergebnis](uebung-5_zwei-fassungen.sql) | Entscheiden, welche Fassung jede Nacht laufen soll | 6 Minuten, danach 4 Minuten im Plenum | 4 Historisieren, Kosten & Übergabe |
+| 15 | Kurzübung: [Ein abgeschlossenes Quartal](uebung-5_abgeschlossenes-quartal.sql) | Erklären, warum sich ein abgeschlossener Bericht ändert, und zwei Berichte richtig bauen | 15 Minuten, danach 10 Minuten im Plenum | 4 Historisieren, Kosten & Übergabe |
 
-Übung 1 dauert 30 Minuten, Übung 2 und Übung 3 je 15 Minuten. Übung 4 dauert 43 Minuten,
-danach folgen 12 Minuten Besprechung; Übung 5 dauert 10 Minuten. Jede Aufgabe ist einzeln
-lösbar. «Die Fact Table laden» erzeugt `ARBEIT.MART.FAKT_BESTELLUNG`; «Zwei Fassungen,
-ein Ergebnis» legt die Tabelle selbst an, falls sie fehlt.
+In Übung 1, 3 und 4 arbeiten Sie zuerst allein und vergleichen dann zu zweit, ebenso in
+der Kurzübung «Sechs Aussagen zu NULL». Übung 2, Übung 5 und die Kurzübung «Ein
+abgeschlossenes Quartal» lösen Sie zu zweit, «Retourenquote je Monat» in Gruppen zu dritt.
+
+Übung 1 dauert 30 Minuten, Übung 2 und Übung 3 je 15 Minuten, danach folgen jeweils
+5 Minuten im Plenum. Übung 4 dauert 43 Minuten, danach 12 Minuten im Plenum; Übung 5
+dauert 6 Minuten, danach 4 Minuten im Plenum. Jede Aufgabe ist einzeln lösbar. «Die Fact
+Table laden» erzeugt `ARBEIT.MART.FAKT_BESTELLUNG`; «Zwei Fassungen, ein Ergebnis» legt
+die Tabelle selbst an, falls sie fehlt.
 
 Die drei Kurzübungen prüfen das Verständnis, nicht die Syntax, und enden mit einer
 Besprechung im Plenum; die Leitfragen stehen am Ende der Lösung. Bei «Retourenquote je
@@ -145,7 +150,7 @@ bleiben:
 
 Die Aufgaben zählen deshalb mit `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` statt mit
 `COUNT_IF`, und die Kontrollwerte zählen Zeilen, nicht Key-Werte. Ein Alias aus der
-Spaltenliste in WHERE (Aufgabe «Die drei stärksten Kategorien je Monat», Fassung 1)
+Spaltenliste in WHERE (Aufgabe «Die drei stärksten Kategorien je Monat», Fassung 2)
 funktioniert in beiden Systemen, in PostgreSQL und SQL Server nicht.
 
 ## Datenmodell

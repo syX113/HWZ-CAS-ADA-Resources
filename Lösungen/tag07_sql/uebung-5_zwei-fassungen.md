@@ -21,33 +21,38 @@ Für den Join mit DIM_KUNDE zählt nur eine Frage: Wie viele Zeilen in DIM_KUNDE
 
 Lösungs-SQL: [uebung-5_zwei-fassungen_loesung.sql](uebung-5_zwei-fassungen_loesung.sql)
 
-### Schritt 1: Vorhersage
+### Ergebnis
 
-Beide Fassungen liefern dieselben 27 Kategorien für März 2025, zusammen 277'673.41 CHF; zuoberst steht Outerwear & Coats mit 35'842.36 CHF. Der Join mit DIM_KUNDE ändert nichts. `kunde_sid` ist der Surrogate Key, jede Version hat ihren eigenen; deshalb passt zu jeder Zeile der Fact Table genau eine Zeile, und nichts vervielfacht sich. Verloren geht auch nichts, weil Zeilen ohne bekannten Kunden auf den Unknown Member -1 zeigen, der in DIM_KUNDE steht. Ohne Unknown Member, mit NULL in `kunde_sid`, fielen im März 2 Zeilen weg.
-
-### Schritt 2: Gegenprobe
-
-Die Lücke lautet `y.kategorie IS NOT DISTINCT FROM x.kategorie`, in der zweiten Subquery umgekehrt. Ergebnis: 27, 27, 0, 0. Mit `=` meldet die Gegenprobe je eine Abweichung in beide Richtungen: die Gruppe ohne Kategorie (60 Artikel ohne Kategorie, im März 276.55 CHF). Die Zeile ist in beiden Ergebnissen vorhanden, aber `NULL = NULL` ist nicht wahr.
-
-### Schritt 3: Die Hebel
+Beide Fassungen liefern dieselben 27 Kategorien für März 2025, zusammen 277'673.41 CHF; zuoberst steht Outerwear & Coats mit 35'842.36 CHF. Die Gegenprobe ergibt 27, 27, 0 und 0. In den nächtlichen Lauf gehört Fassung B.
 
 | Hebel | Fassung A | Fassung B |
 |---|---|---|
-| gelesene Spalten | nur scheinbar verletzt: `SELECT *` in der CTE, gelesen werden nur die verwendeten Spalten | eingehalten |
-| gelesene Partitions | verletzt: Der Filter liegt auf `d.datum` in DIM_DATUM, nicht auf einer Spalte der Fact Table | eingehalten: Filter auf `f.datum_sid` |
-| Zeilen in Joins | verletzt: Alle 71'633 Zeilen der Fact Table werden gelesen und erst über den Join mit DIM_DATUM auf 4'610 reduziert | eingehalten: Filter vor dem Join, danach 4'265 Zeilen je Artikelversion |
-| Zahl der Joins | verletzt: DIM_KUNDE liefert keine Spalte; DIM_DATUM ist vermeidbar, weil `datum_sid` lesbar ist (JJJJMMTT) | ein Join |
+| gelesene Spalten | nur scheinbar verletzt | eingehalten |
+| gelesene Partitions | verletzt | eingehalten |
+| Zeilen in Joins | verletzt | eingehalten |
+| Zahl der Joins | verletzt | ein Join |
 
-B setzt voraus, dass `datum_sid` die Form JJJJMMTT hat. Das ist eine bewusste Ausnahme in DIM_DATUM; bei einem Key aus einer Sequence ginge nur der Weg über die Dimension.
+### Begründung
 
-### Schritt 4: Query Profile (nur in Snowflake)
+Der Join mit DIM_KUNDE ändert das Ergebnis nicht. `kunde_sid` ist der Surrogate Key, jede Version hat ihren eigenen; deshalb passt zu jeder Zeile der Fact Table genau eine Zeile, und nichts vervielfacht sich. Verloren geht auch nichts, weil Zeilen ohne bekannten Kunden auf den Unknown Member -1 zeigen, der in DIM_KUNDE steht. Ohne Unknown Member, mit NULL in `kunde_sid`, fielen im März 2 Zeilen weg.
 
-Die Werte selbst ablesen; erwartet wird:
+Die Lücke der Gegenprobe lautet `y.kategorie IS NOT DISTINCT FROM x.kategorie`, in der zweiten Subquery umgekehrt. Mit `=` meldet die Gegenprobe je eine Abweichung in beide Richtungen, nämlich die Gruppe ohne Kategorie (60 Artikel ohne Kategorie, im März 276.55 CHF). Die Zeile ist in beiden Ergebnissen vorhanden, aber `NULL = NULL` ist nicht wahr.
+
+Zu den Hebeln in Fassung A:
+
+- Gelesene Spalten: `SELECT *` steht in einer CTE; gelesen werden trotzdem nur die Spalten, die die Query weiterverwendet.
+- Gelesene Partitions: Der Filter liegt auf `d.datum` in DIM_DATUM, nicht auf einer Spalte der Fact Table. B filtert auf `f.datum_sid`.
+- Zeilen in Joins: A liest alle 71'633 Zeilen der Fact Table und reduziert sie erst über den Join mit DIM_DATUM auf 4'610. B filtert vor dem Join und verdichtet auf 4'265 Zeilen je Artikelversion.
+- Zahl der Joins: DIM_KUNDE liefert keine Spalte, und DIM_DATUM ist vermeidbar, weil `datum_sid` lesbar ist (JJJJMMTT).
+
+B setzt voraus, dass `datum_sid` die Form JJJJMMTT hat. Das ist eine gewollte Ausnahme in DIM_DATUM; bei einem Key aus einer Sequence ginge nur der Weg über die Dimension.
+
+Im Query Profile (nur in Snowflake, die Werte selbst ablesen) ist zu erwarten:
 
 | Angabe | Fassung A | Fassung B |
 |---|---|---|
 | TableScans | 4 (Fact Table, DIM_DATUM, DIM_KUNDE, DIM_ARTIKEL) | 2 (Fact Table, DIM_ARTIKEL) |
-| Partitions scanned / total, Fact Table | alle | alle, solange die Tabelle klein ist |
+| Partitions scanned und total, Fact Table | alle | alle, solange die Tabelle klein ist |
 | Bytes scanned | grösser, vor allem durch DIM_KUNDE mit 116'683 Sätzen | kleiner |
 
 Bei rund 72'000 Zeilen liegt die Fact Table voraussichtlich in einer einzigen Micro-Partition. Beide Fassungen lesen sie ganz; der Unterschied zeigt sich in der Zahl der TableScans und in den Bytes, nicht in den Partitions. Erst wenn die Tabelle über viele Micro-Partitions verteilt ist, etwa mit Millionen Zeilen über mehrere Jahre in der Reihenfolge der Ladung, kann B mit dem Filter auf `f.datum_sid` die meisten Partitions überspringen. A liest dann weiterhin die ganze Tabelle.

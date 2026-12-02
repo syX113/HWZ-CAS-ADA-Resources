@@ -1,14 +1,15 @@
 -- Lösung: Mehr Zeilen als Positionen
--- Format: Fehlersuche | Richtzeit: 10 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-4_wechseltag.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-4_wechseltag.md
+-- Zuerst allein, dann zu zweit, 10 Minuten
+-- Aufgabe: tag07_sql/uebung-4_wechseltag.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-4_wechseltag.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
--- BETWEEN schliesst beide Grenzen ein. Am Wechseltag gilt gueltig_bis der
--- alten Version = gueltig_ab der neuen; eine Position an diesem Tag trifft
--- beide Versionen. Betroffen: 77 Positionen über dim_kunde (15.7. und
--- 15.11.2025), 135 über dim_artikel (Preiswechsel), zusammen 212 Zeilen und
--- 13'803.31 CHF zu viel.
+-- BETWEEN schliesst beide Grenzen ein. Am Wechseltag ist gueltig_bis der
+-- alten Version gleich gueltig_ab der neuen; eine Position an diesem Tag
+-- trifft beide Versionen. Betroffen sind 77 Positionen über DIM_KUNDE (15.7.
+-- und 15.11.2025) und 135 über DIM_ARTIKEL (Preiswechsel), zusammen 212
+-- Zeilen und 13'803.31 CHF zu viel.
 
 
 -- ---------------------------------------------------------------
@@ -38,9 +39,9 @@ FROM   colleague_load;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 und 3 · Doppelte Positionen je Dimension
--- erwartet: über dim_kunde 77 Positionen, über dim_artikel 135, über beide 0;
---           zusätzliche Zeilen 212, zusätzlicher Umsatz 13'803.31
+-- Schritt 2 und 3: Doppelte Positionen je Dimension
+-- erwartet: über DIM_KUNDE 77 Positionen, über DIM_ARTIKEL 135, über beide 0;
+-- zusätzliche Zeilen 212, zusätzlicher Umsatz 13'803.31
 WITH colleague_load AS (
     SELECT b.bestelltag,
            COALESCE(k.kunde_sid, -1)   AS kunde_sid,
@@ -75,7 +76,7 @@ SELECT SUM(CASE WHEN customer_versions > 1 AND article_versions = 1 THEN 1 ELSE 
        SUM((row_count - 1) * line_revenue)                                             AS extra_revenue
 FROM   per_line;
 
--- An welchen Tagen trifft der Fehler über dim_kunde?
+-- An welchen Tagen trifft der Fehler über DIM_KUNDE?
 -- erwartet: 2025-07-15 und 2025-11-15, die Tage der Abzüge
 WITH colleague_customer AS (
     SELECT b.bestell_id, b.bestelltag, COUNT(*) AS versions

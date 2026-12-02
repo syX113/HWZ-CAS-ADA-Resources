@@ -1,6 +1,7 @@
 -- Lösung: Grain der Fact Table
--- Format: Modellentwurf mit Entscheidung | Richtzeit: 8 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-3_grain-der-fact-table.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-3_grain-der-fact-table.md
+-- Zuerst allein, dann zu zweit, 8 Minuten
+-- Aufgabe: tag07_sql/uebung-3_grain-der-fact-table.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-3_grain-der-fact-table.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -12,8 +13,8 @@
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Grain nachweisen
--- erwartet: 71'633 Positionen, 71'632 Kombinationen aus Tag, Kunde, Artikel
+-- Schritt 2: Den Grain prüfen
+-- erwartet: 71'633 Positionen, 71'632 Kombinationen aus Tag, Kunde und Artikel
 WITH valid_line AS (
     SELECT b.bestelltag, b.kunde_id, p.artikel_id, b.bestell_id, p.position_nr
     FROM   ARBEIT.CORE.BESTELLPOSITION p
@@ -28,7 +29,7 @@ FROM   valid_line;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Die Abweichung
+-- Schritt 3: Die Abweichung
 -- erwartet: 2 Zeilen, dieselbe Bestellung, derselbe Artikel in zwei Positionen
 WITH valid_line AS (
     SELECT b.bestelltag, b.kunde_id, p.artikel_id, b.bestell_id, p.position_nr
@@ -49,7 +50,7 @@ ORDER  BY v.position_nr;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Mehrere Bestellungen eines Kunden am selben Tag
+-- Schritt 4: Mehrere Bestellungen eines Kunden am selben Tag
 -- erwartet: 68 Kunden-Tage
 SELECT COUNT(*) AS customer_days_with_several_orders
 FROM  (SELECT b.bestelltag, b.kunde_id
@@ -58,8 +59,8 @@ FROM  (SELECT b.bestelltag, b.kunde_id
        GROUP  BY b.bestelltag, b.kunde_id
        HAVING COUNT(*) > 1);
 
--- Gegenprobe: Mit dem Grain Position bleibt die Zahl der Bestellungen
--- bestimmbar. erwartet: 49'446 Bestellungen
+-- Mit dem Grain Position bleibt die Zahl der Bestellungen bestimmbar.
+-- erwartet: 49'446 Bestellungen
 SELECT COUNT(DISTINCT b.bestell_id) AS order_count
 FROM   ARBEIT.CORE.BESTELLPOSITION p
 JOIN   ARBEIT.CORE.BESTELLUNG b ON b.bestell_id = p.bestell_id
@@ -67,7 +68,7 @@ WHERE  b.status IS DISTINCT FROM 'storniert';
 
 
 -- ---------------------------------------------------------------
--- Schritt 5 · Status in Bestellung und Position
+-- Schritt 5: Status in Bestellung und Position
 -- erwartet: 31 Positionen, alle aus den 25 Bestellungen ohne Status
 SELECT b.status AS order_status,
        p.status AS line_status,

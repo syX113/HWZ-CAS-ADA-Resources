@@ -1,15 +1,16 @@
 -- Lösung: Wie viele Kunden haben wir?
--- Format: Grain bestimmen | Richtzeit: 8 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-1_wie-viele-kunden.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-1_wie-viele-kunden.md
+-- Zuerst allein, dann zu zweit, 8 Minuten
+-- Aufgabe: tag07_sql/uebung-1_wie-viele-kunden.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-1_wie-viele-kunden.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
--- Grain von CRM.RAW.KUNDE: eine Zeile je Abzug und Kunde, dazu Dubletten
--- innerhalb eines Abzugs. Die Antwort an Marketing lautet 94'043.
+-- Eine Zeile von CRM.RAW.KUNDE ist ein Kunde in einem Abzug. Innerhalb der
+-- Abzüge gibt es Dubletten. Die Antwort an Marketing lautet 94'043.
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Zeilen und verschiedene Werte
+-- Schritt 2: Zeilen und verschiedene Werte
 -- erwartet: 262'878 Zeilen, 3 Abzüge, 94'043 Kunden, 262'764 Paare aus Abzug und Kunde
 SELECT COUNT(*)                   AS row_count,
        COUNT(DISTINCT quelldatei) AS snapshot_count,
@@ -21,8 +22,9 @@ FROM   CRM.RAW.KUNDE;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Je Abzug
--- erwartet: 81'232/81'195, 87'564/87'526, 94'082/94'043; Differenz 37, 38, 39
+-- Schritt 3: Je Abzug
+-- erwartet: 81'232 und 81'195, 87'564 und 87'526, 94'082 und 94'043;
+-- Differenz 37, 38 und 39
 SELECT quelldatei,
        COUNT(*)                            AS row_count,
        COUNT(DISTINCT kunde_id)            AS customer_count,
@@ -33,8 +35,8 @@ ORDER  BY quelldatei;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Dubletten: gleicher Kunde, Name einmal in Grossbuchstaben
--- erwartet: 114 Dublettenzeilen, alle mit Namen in Grossbuchstaben, 39 Kunden
+-- Schritt 4: Dubletten, gleicher Kunde, Name einmal in Grossbuchstaben
+-- erwartet: 114 Dublettenzeilen von 39 Kunden, alle mit Namen in Grossbuchstaben
 SELECT COUNT(*)                 AS duplicate_rows,
        COUNT(DISTINCT kunde_id) AS customer_count
 FROM  (SELECT quelldatei, kunde_id, name
@@ -46,7 +48,7 @@ WHERE  name = UPPER(name);
 
 
 -- ---------------------------------------------------------------
--- Zusatz · Dubletten entfernen
+-- Für Schnelle: Dubletten entfernen
 -- erwartet: 262'764 Zeilen, eine je Abzug und Kunde
 SELECT COUNT(*) AS row_count
 FROM  (SELECT quelldatei, kunde_id, name
@@ -55,7 +57,7 @@ FROM  (SELECT quelldatei, kunde_id, name
                    PARTITION BY quelldatei, kunde_id
                    ORDER BY CASE WHEN name = UPPER(name) THEN 1 ELSE 0 END, name) = 1);
 
--- Gegenprobe auf zweitem Weg: der Core Layer
+-- Zweiter Weg zur selben Zahl: der Core Layer
 -- erwartet: 94'043
 SELECT COUNT(*) AS customer_count
 FROM   ARBEIT.CORE.KUNDE;

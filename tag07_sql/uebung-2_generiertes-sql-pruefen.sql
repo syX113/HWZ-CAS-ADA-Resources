@@ -1,29 +1,26 @@
 -- Generiertes SQL prüfen
--- Format: Code lesen und Fehlersuche | Richtzeit: 9 Minuten | Sozialform: zu zweit
+-- Zu zweit, 9 Minuten
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-2_generiertes-sql-pruefen.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- Eine Produktmanagerin hat einen KI-Assistenten gebeten: «Durchschnittlicher
--- Bestellwert je Kundensegment 2025, ohne Stornierungen.» Der Assistent
--- liefert die Query unten. Sie läuft ohne Fehlermeldung, das Segment
--- «privat» erscheint mit 51.09 CHF. Die Zahl soll in eine Präsentation.
+-- Eine Produktmanagerin präsentiert morgen der Geschäftsleitung den
+-- durchschnittlichen Bestellwert je Kundensegment 2025, ohne Stornierungen.
+-- Die Query unten hat ein KI-Assistent für sie geschrieben. Sie läuft ohne
+-- Fehlermeldung, das Segment «privat» erscheint mit 51.09 CHF. Bevor die
+-- Zahl auf die Folie kommt, bittet sie Sie um eine Prüfung.
+--
+-- Die Query liest SHOP.RAW.BESTELLUNG, SHOP.RAW.BESTELLPOSITION und
+-- CRM.RAW.KUNDE. Für die Korrektur stehen ARBEIT.CORE.BESTELLUNG,
+-- ARBEIT.CORE.BESTELLPOSITION und ARBEIT.CORE.KUNDE bereit.
 
 -- ---------------------------------------------------------------
--- Daten
--- SHOP.RAW.BESTELLUNG, SHOP.RAW.BESTELLPOSITION, CRM.RAW.KUNDE,
--- ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION, ARBEIT.CORE.KUNDE
-
--- ---------------------------------------------------------------
--- Frage
--- Darf die Zahl in die Präsentation? Welche Stellen der Query sind falsch,
--- und welcher Kontrollwert hätte jeden Fehler gezeigt?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Grain des gemittelten Zwischenergebnisses und der gemeinte Grain, je
--- Fehler die Stelle, die Fehlerart und der entlarvende Kontrollwert, dazu
--- der korrigierte Wert für «privat».
+-- Aufgabe
+-- Darf die Zahl in die Präsentation? Bestimmen Sie, über welche Zeilen die
+-- Query mittelt und über welche sie mitteln müsste. Notieren Sie zu jedem
+-- Fehler die Stelle, die Fehlerart und den Kontrollwert, der ihn zeigt, und
+-- ergänzen Sie die korrigierte Fassung. Am Ende steht der richtige Wert für
+-- «privat».
 
 
 -- ---------------------------------------------------------------
@@ -39,18 +36,19 @@ ORDER  BY k.segment;
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Lesen, ohne auszuführen
--- Was ist eine Zeile, über die AVG mittelt? Was müsste sie sein, damit das
--- Ergebnis ein Bestellwert ist?
+-- Schritt 1: Lesen, ohne auszuführen
+-- Was ist eine Zeile, über die AVG mittelt? Was müsste eine Zeile sein,
+-- damit das Ergebnis ein Bestellwert ist?
 -- Gemittelt wird über: ...
 -- Gemeint ist: ...
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Zeilen zählen
+-- Schritt 2: Zeilen zählen
 -- Wie viele Zeilen erwarten Sie nach den beiden Joins und dem Filter?
--- Zum Vergleich: Bestellungen, die nicht storniert sind, haben 71'633
--- Positionen (Bestellungen ohne Status eingeschlossen).
+-- Zum Vergleich: 2025 gibt es 49'446 Bestellungen, die nicht storniert
+-- sind, mit zusammen 71'633 Positionen. Bestellungen ohne Status sind darin
+-- eingeschlossen.
 -- Ihre Erwartung: ...
 SELECT COUNT(*)                     AS row_count,
        COUNT(DISTINCT b.bestell_id) AS order_count
@@ -61,19 +59,20 @@ WHERE  b.status <> 'storniert';
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Fehler benennen
--- Tragen Sie je gefundene Stelle ein: was falsch ist, welche Fehlerart
--- (syntaktisch, semantisch, logisch, Complication) und welcher Kontrollwert
--- den Fehler zeigt. Erwartet werden mindestens drei Stellen.
+-- Schritt 3: Fehler benennen
+-- Die Query hat vier fehlerhafte Stellen. Tragen Sie zu jeder ein, was
+-- falsch ist, welche Fehlerart vorliegt (syntaktisch, semantisch, logisch
+-- oder Complication) und welcher Kontrollwert den Fehler zeigt.
 --   1 ...
 --   2 ...
 --   3 ...
+--   4 ...
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Korrigierte Fassung ergänzen
+-- Schritt 4: Korrigierte Fassung ergänzen
 -- Die Fassung arbeitet auf dem Core Layer. Ergänzen Sie die drei Lücken ???.
--- Grain von order_value: eine Zeile je Bestellung.
+-- Die CTE order_value hat eine Zeile je Bestellung.
 WITH order_value AS (
     SELECT b.bestell_id,
            b.kunde_id,

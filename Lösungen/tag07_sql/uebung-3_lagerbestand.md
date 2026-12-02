@@ -5,7 +5,7 @@ Aufgabe: [tag07_sql/uebung-3_lagerbestand.sql](../../tag07_sql/uebung-3_lagerbes
 <details>
 <summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Ein Bestand beschreibt einen Zustand an einem Tag. Wenn am Montag 80 Stück im Lager liegen und am Dienstag dieselben 80, wie viele Stück lagen dann «Montag plus Dienstag»?
+Ein Bestand beschreibt einen Zustand an einem Tag. Wenn am Montag 80 Stück im Lager liegen und am Dienstag dieselben 80, wie viele Stück lagen dann «Montag plus Dienstag» im Lager?
 
 </details>
 
@@ -21,28 +21,24 @@ Ein Bestand beschreibt einen Zustand an einem Tag. Wenn am Montag 80 Stück im L
 
 Lösungs-SQL: [uebung-3_lagerbestand_loesung.sql](uebung-3_lagerbestand_loesung.sql)
 
-### Schritt 1: Grain
+### Ergebnis
 
-1'782'501 Zeilen und ebenso viele Kombinationen aus Tag, Artikel und Lager: eine Zeile je Tag, Artikel und Lager. Die Tabelle umfasst 357 Tage und 4'993 Artikel.
-
-### Schritt 2: Die Kachelzahl
-
-24'827'111 ist die Summe der 357 Tagesbestände. Geteilt durch 357 ergibt sich 69'543.73, der durchschnittliche Tagesbestand. Die Kachel zählt jedes Stück so oft, wie es Tage im Lager lag. Das passt zur Aussage des Leiters Logistik: Die Verteilzentren halten nie mehr als rund 80'000 Stück.
-
-### Schritt 3: Zwei zulässige Kennzahlen
-
-Lücken: `DATE '2025-12-31'` und `AVG(stock)`.
+LAGER.RAW.BESTAND hat eine Zeile je Tag, Artikel und Lager. 24'827'111 ist die Summe der 357 Tagesbestände und zählt jedes Stück so oft, wie es Tage im Lager lag. Auf die Kachel gehört eine der beiden zulässigen Kennzahlen:
 
 | Kennzahl | Wert | Frage, die sie beantwortet |
 |---|---:|---|
 | Bestand am 31.12.2025 | 79'024 | Wie viel liegt am Jahresende im Lager? |
 | durchschnittlicher Tagesbestand | 69'543.73 | Wie viel lag 2025 an einem typischen Tag im Lager? |
 
-Zum Vergleich die Quartalsenden: 64'080, 69'261, 74'839, 79'024. Der Bestand wächst über das Jahr.
+An 8 Tagen fehlen die Daten. Dort darf die Kachel nicht 0 zeigen, sondern «keine Daten» oder den letzten gelieferten Stand mit Kennzeichnung.
 
-### Schritt 4: Tage ohne Daten
+### Begründung
 
-Es fehlen 8 Tage: 3.2., 4.2., 17.3., 6.4., 20.7., 9.9., 24.11. und 8.12.2025. An diesen Tagen hat die Tabelle keine Zeile. Eine Kachel «Bestand am Tag» darf dort nicht 0 zeigen, denn das Lager war nicht leer, sondern die Lieferung fehlt. Sie zeigt «keine Daten» oder den letzten gelieferten Stand mit Kennzeichnung. Der Durchschnitt oben teilt durch die 357 Tage mit Daten, nicht durch 365.
+Die Tabelle hat 1'782'501 Zeilen und ebenso viele Kombinationen aus Tag, Artikel und Lager. Sie umfasst 357 Tage und 4'993 Artikel. 24'827'111 geteilt durch 357 ergibt 69'543.73, den durchschnittlichen Tagesbestand. Das passt zur Aussage des Leiters Logistik, die Verteilzentren hielten nie mehr als rund 80'000 Stück.
+
+Die Lücken in Schritt 3: `DATE '2025-12-31'` und `AVG(stock)`. Zum Vergleich die Bestände an den Quartalsenden: 64'080, 69'261, 74'839 und 79'024. Der Bestand wächst über das Jahr.
+
+Es fehlen der 3.2., 4.2., 17.3., 6.4., 20.7., 9.9., 24.11. und 8.12.2025. An diesen Tagen hat die Tabelle keine Zeile. Das Lager war nicht leer, die Lieferung fehlt. Der Durchschnitt oben teilt deshalb durch die 357 Tage mit Daten, nicht durch 365.
 
 ### Typische Denkfehler
 

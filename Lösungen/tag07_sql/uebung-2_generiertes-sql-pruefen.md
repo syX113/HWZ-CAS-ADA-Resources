@@ -12,7 +12,7 @@ Bestimmen Sie den Grain jeder Tabelle im FROM: Was ist eine Zeile in SHOP.RAW.BE
 <details>
 <summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
-Vergleichen Sie die Zeilenzahl nach den Joins (Schritt 2) mit den 71'633 Positionen und die Zahl der Bestellungen mit 49'446. Ein Bestellwert ist die Summe der Positionen einer Bestellung: Erst je Bestellung summieren, dann je Segment mitteln. Für die Lücken passen `IS DISTINCT FROM`, `LEFT JOIN` und die Expression aus der Spaltenliste.
+Vergleichen Sie die Zeilenzahl nach den Joins (Schritt 2) mit den 71'633 Positionen und die Zahl der Bestellungen mit 49'446. Ein Bestellwert ist die Summe der Positionen einer Bestellung: zuerst je Bestellung summieren, dann je Segment mitteln. In die Lücken passen `IS DISTINCT FROM`, `LEFT JOIN` und der Ausdruck aus der Spaltenliste.
 
 </details>
 
@@ -21,28 +21,26 @@ Vergleichen Sie die Zeilenzahl nach den Joins (Schritt 2) mit den 71'633 Positio
 
 Lösungs-SQL: [uebung-2_generiertes-sql-pruefen_loesung.sql](uebung-2_generiertes-sql-pruefen_loesung.sql)
 
-### Schritt 1: Grain
+### Ergebnis
 
-AVG mittelt über Zeilen der Form «Position mal Kundenzeile im CRM». Gemeint ist eine Zeile je Bestellung mit ihrem Bestellwert.
-
-### Schritt 2: Zeilen
-
-Nach den Joins stehen 183'783 Zeilen aus 48'125 Bestellungen. Erwartet wären 71'633 Positionen aus 49'446 Bestellungen.
-
-### Schritt 3: Fehler
+Die Zahl darf nicht in die Präsentation. AVG mittelt über Zeilen der Form «Position mal Kundenzeile im CRM»; gemeint ist eine Zeile je Bestellung mit ihrem Bestellwert. Nach den Joins stehen 183'783 Zeilen aus 48'125 Bestellungen, erwartet wären 71'633 Positionen aus 49'446 Bestellungen.
 
 | Stelle | Fehler | Fehlerart | Kontrollwert |
 |---|---|---|---|
-| `JOIN CRM.RAW.KUNDE` | Die Tabelle hat eine Zeile je Abzug und Kunde, dazu Dubletten. Jede Position erscheint so oft, wie ihr Kunde Zeilen hat (bis zu sechsmal). 41'131 Positionen zählen in mehr als einem Segment. | logisch (Fan-out) | 183'783 Zeilen statt 71'633; 262'878 Zeilen für 94'043 Kunden |
-| `AVG(p.menge * ...)` | Mittelwert je Position statt je Bestellung | logisch | Umsatz geteilt durch Bestellungen: 86.95 CHF über alle Segmente |
-| `b.status <> 'storniert'` | verliert die 25 Bestellungen ohne Status | logisch (NULL) | 49'428 statt 49'453 Bestellungen |
-| `JOIN` statt `LEFT JOIN` | verliert Bestellungen ohne Stammsatz im CRM, davon 1'296 nicht storniert | logisch | 48'125 statt 49'446 Bestellungen |
+| `JOIN CRM.RAW.KUNDE` | Fan-out über Abzüge und Dubletten | logisch | 183'783 Zeilen statt 71'633 |
+| `AVG(p.menge * ...)` | Mittelwert je Position statt je Bestellung | logisch | 86.95 CHF über alle Segmente |
+| `b.status <> 'storniert'` | verliert 25 Bestellungen ohne Status | logisch | 49'428 statt 49'453 |
+| `JOIN` statt `LEFT JOIN` | verliert Bestellungen ohne Stammsatz | logisch | 48'125 statt 49'446 |
 
-Die Umrechnung des Dezimalkommas im Preis ist korrekt, aber im Raw Layer wiederholt. Der Core Layer erledigt sie einmal für alle Queries.
+Der richtige Wert für «privat» ist 68.70 CHF statt 51.09 CHF, mit dem Vermerk «Segment nach Stand des CRM vom 15.11.2025».
 
-### Schritt 4: Korrigierte Fassung
+### Begründung
 
-Lücken: `WHERE b.status IS DISTINCT FROM 'storniert'`, `LEFT JOIN ARBEIT.CORE.KUNDE k`, `GROUP BY COALESCE(k.segment, 'ohne Stammsatz')`.
+CRM.RAW.KUNDE hat eine Zeile je Abzug und Kunde, dazu Dubletten (262'878 Zeilen für 94'043 Kunden). Jede Position erscheint so oft, wie ihr Kunde Zeilen hat, bis zu sechsmal. 41'131 Positionen zählen dadurch in mehr als einem Segment. Die übrigen drei Fehler wirken unabhängig davon: AVG mittelt über Positionen, `<>` verliert die Bestellungen ohne Status, und der INNER JOIN verliert die Bestellungen ohne Stammsatz im CRM, davon 1'296 nicht stornierte. Den Mittelwert über alle Segmente liefert der zweite Weg ohne AVG: 4'299'423.38 CHF Umsatz geteilt durch 49'446 Bestellungen ergibt 86.95 CHF.
+
+Die Umrechnung des Dezimalkommas im Preis ist korrekt, aber im Raw Layer bei jeder Query neu nötig. Der Core Layer erledigt sie einmal für alle Queries.
+
+Die Lücken der korrigierten Fassung: `WHERE b.status IS DISTINCT FROM 'storniert'`, `LEFT JOIN ARBEIT.CORE.KUNDE k` und `GROUP BY COALESCE(k.segment, 'ohne Stammsatz')`.
 
 | Segment | Bestellungen | Bestellwert (CHF) |
 |---|---:|---:|
@@ -52,12 +50,12 @@ Lücken: `WHERE b.status IS DISTINCT FROM 'storniert'`, `LEFT JOIN ARBEIT.CORE.K
 | ohne Stammsatz | 1'296 | 90.15 |
 | privat | 36'858 | 68.70 |
 
-Die Bestellungen ergeben zusammen 49'446. Die Zahl für die Präsentation lautet 68.70 CHF statt 51.09 CHF, mit dem Vermerk: Segment nach Stand des CRM vom 15.11.2025. Das Segment zum Zeitpunkt der Bestellung liefert erst die historisierte Kundendimension (Übung 4).
+Zusammen sind es 49'446 Bestellungen. Das Segment ist der Stand des CRM vom 15.11.2025; das Segment zum Zeitpunkt der Bestellung liefert erst die historisierte Kundendimension aus Übung 4.
 
 ### Typische Denkfehler
 
 - Eine Query für richtig halten, weil sie ohne Fehlermeldung läuft und plausible Beträge zeigt.
 - Nur den ersten gefundenen Fehler korrigieren. Jede Stelle verschiebt das Ergebnis für sich.
-- AVG über einer Tabelle mit dem falschen Grain; vor dem Mitteln steht immer die Frage, was eine Zeile ist.
+- Mitteln, ohne vorher zu klären, was eine Zeile ist.
 
 </details>

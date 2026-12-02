@@ -5,7 +5,7 @@ Aufgabe: [tag07_sql/uebung-2_nie-oder-nicht.sql](../../tag07_sql/uebung-2_nie-od
 <details>
 <summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
-Fassung A prüft jede Bestellung einzeln, Fassung B prüft alle Bestellungen eines Kunden. Was passiert mit einem Kunden, der eine stornierte und eine nicht stornierte Bestellung hat?
+Fassung A prüft alle Bestellungen eines Kunden, Fassung B prüft jede Bestellung einzeln. Was passiert mit einem Kunden, der eine stornierte und eine nicht stornierte Bestellung hat?
 
 </details>
 
@@ -21,27 +21,23 @@ Fassung A prüft jede Bestellung einzeln, Fassung B prüft alle Bestellungen ein
 
 Lösungs-SQL: [uebung-2_nie-oder-nicht_loesung.sql](uebung-2_nie-oder-nicht_loesung.sql)
 
-### Schritt 1: Welche Frage jede Fassung beantwortet
+### Ergebnis
 
-- A (38'834): Wie viele Kunden haben mindestens eine Bestellung mit einem Status ausser «storniert»?
-- B (35'739): Wie viele Kunden haben keine einzige stornierte Bestellung?
+- A (35'739): Wie viele Kunden haben keine einzige stornierte Bestellung?
+- B (38'834): Wie viele Kunden haben mindestens eine Bestellung mit einem anderen Status als «storniert»?
 
-Für die Treueaktion «nie storniert» passt B.
+Für die Treueaktion «nie storniert» passt A. Fassung C liefert 0, weil zwei Retouren keine `kunde_id` haben. Richtig gezählt haben 38'321 Kunden nie etwas retourniert.
 
-### Schritt 2: Gegenprobe über die Mengen
+### Begründung
 
-| Seite | Kunden | Erklärung |
+| Menge | Kunden | Wer das ist |
 |---|---:|---|
-| nur in A | 3'108 | Kunden mit stornierten und nicht stornierten Bestellungen |
-| nur in B | 13 | Kunden ohne Stornierung, deren Bestellungen alle keinen Status haben; `<>` lässt sie aus |
+| nur in A | 13 | Kunden ohne Stornierung, deren Bestellungen alle keinen Status haben; `<>` lässt sie aus |
+| nur in B | 3'108 | Kunden mit stornierten und nicht stornierten Bestellungen |
 
-### Schritt 3: Gegenprobe über die Summe
+Die Summe bestätigt A: 44'020 Kunden haben eine Bestellung, 8'281 davon mindestens eine stornierte. 8'281 plus 35'739 ergibt 44'020.
 
-44'020 Kunden haben eine Bestellung, 8'281 davon mindestens eine stornierte. 8'281 + 35'739 = 44'020: Die Zahl von B schliesst die Lücke genau.
-
-### Schritt 4: Warum Fassung C 0 liefert
-
-RETOURE.RAW.RETOURE hat 8'581 Zeilen, aber nur 8'579 mit `kunde_id`. Wegen der zwei NULL-Werte ist `kunde_id NOT IN (...)` für keinen Kunden wahr. Neu geschrieben:
+RETOURE.RAW.RETOURE hat 8'581 Zeilen, aber nur 8'579 mit `kunde_id`. Wegen der zwei NULL-Werte ist `kunde_id NOT IN (...)` für keinen Kunden wahr. Mit `NOT EXISTS` geschrieben:
 
 ```sql
 SELECT COUNT(DISTINCT b.kunde_id) AS customer_count
@@ -51,14 +47,14 @@ WHERE  NOT EXISTS (SELECT 1
                    WHERE  r.kunde_id = b.kunde_id);
 ```
 
-Ergebnis: 38'321 Kunden ohne Retoure. Gegenprobe: 5'699 Kunden mit Retoure plus 38'321 ergeben 44'020.
+Ergebnis: 38'321 Kunden ohne Retoure. 5'699 Kunden mit Retoure plus 38'321 ergeben wieder 44'020.
+
+B und C laufen, beantworten aber nicht die gestellte Frage. In der Einteilung von Teil 2 sind das logische Fehler.
 
 ### Typische Denkfehler
 
 - «Nicht storniert» je Bestellung prüfen, wenn die Frage «nie» je Kunde lautet.
-- Einer 0 trauen, weil die Query ohne Fehlermeldung läuft. Eine 0 bei 44'020 Kunden verlangt eine Gegenprobe.
+- Einer 0 trauen, weil die Query ohne Fehlermeldung läuft. Eine 0 bei 44'020 Kunden verlangt eine zweite Prüfung.
 - `NOT IN` mit einer Subquery auf eine Spalte, die NULL enthalten kann. `WHERE r.kunde_id IS NOT NULL` in der Subquery hilft ebenfalls, `NOT EXISTS` ist robuster.
-
-Fehlerart nach Taipalus: A und C laufen und beantworten nicht die gestellte Frage (logische Fehler).
 
 </details>

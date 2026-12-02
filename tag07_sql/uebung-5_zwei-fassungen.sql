@@ -1,27 +1,23 @@
 -- Zwei Fassungen, ein Ergebnis
--- Format: Zwei Lösungen vergleichen | Richtzeit: 10 Minuten | Sozialform: zu zweit
+-- Zu zweit, 6 Minuten, danach 4 Minuten im Plenum
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-5_zwei-fassungen.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- Der Monatsbericht März zeigt den Umsatz je Kategorie. Zwei Kolleginnen
--- haben je eine Fassung geschrieben. Ab Tag 8 läuft der Bericht jede Nacht
--- auf der gemeinsamen Instanz; die Fact Table wächst dort mit jedem Monat.
+-- Der Monatsbericht März zeigt den Umsatz je Kategorie. Er soll künftig
+-- jede Nacht automatisch laufen, auf einer Fact Table, die mit jedem Monat
+-- wächst. Zwei Kolleginnen haben je eine Fassung geschrieben, Fassung A und
+-- Fassung B. Das Datenteam muss entscheiden, welche in den nächtlichen Lauf
+-- kommt; was Snowflake dabei liest, kostet jede Nacht Credits. Sie arbeiten
+-- mit ARBEIT.MART.FAKT_BESTELLUNG, ARBEIT.MART.DIM_DATUM,
+-- ARBEIT.MART.DIM_KUNDE und ARBEIT.MART.DIM_ARTIKEL.
 
 -- ---------------------------------------------------------------
--- Daten
--- ARBEIT.MART.FAKT_BESTELLUNG, ARBEIT.MART.DIM_DATUM, ARBEIT.MART.DIM_KUNDE,
--- ARBEIT.MART.DIM_ARTIKEL
-
--- ---------------------------------------------------------------
--- Frage
+-- Aufgabe
 -- Liefern beide Fassungen dasselbe? Welche Fassung lässt Snowflake weniger
--- lesen, und an welcher Stelle?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Das Ergebnis der Gegenprobe, je Fassung die Hebel, die verletzt sind,
--- und je Fassung die Angaben aus dem Query Profile (nur in Snowflake).
+-- lesen, und an welcher Stelle? Notieren Sie das Ergebnis des Vergleichs,
+-- zu jeder Fassung die Hebel, die sie verletzt, und, wenn Sie in Snowflake
+-- arbeiten, die Angaben aus dem Query Profile.
 
 
 -- ---------------------------------------------------------------
@@ -85,17 +81,18 @@ ORDER  BY revenue DESC;
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Vorhersage
+-- Schritt 1: Erwartung notieren
 -- Liefern A und B dieselben Zeilen? Kann der JOIN mit DIM_KUNDE in A Zeilen
 -- verlieren oder vervielfachen? Begründen Sie mit dem Unknown Member -1.
 -- Ihre Vorhersage: ...
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Gegenprobe
--- Vergleichen Sie beide Ergebnisse in beide Richtungen. Erwartet: 0 und 0.
--- Ergänzen Sie die Join-Bedingung ???. Eine Kategorie fehlt bei 60
--- Artikeln; überlegen Sie, was ein Vergleich mit = bei NULL ergibt.
+-- Schritt 2: Gegenprobe
+-- Vergleichen Sie beide Ergebnisse in beide Richtungen. Stimmen sie
+-- überein, liefert die Query 0 und 0. Ergänzen Sie die Bedingung ???.
+-- Bei 60 Artikeln fehlt die Kategorie; überlegen Sie, was ein Vergleich mit
+-- = bei NULL ergibt.
 WITH version_a AS (
     SELECT a.kategorie, SUM(f.umsatz) AS revenue
     FROM   ARBEIT.MART.FAKT_BESTELLUNG f
@@ -125,7 +122,7 @@ SELECT (SELECT COUNT(*) FROM version_a)                     AS rows_a,
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Die Hebel
+-- Schritt 3: Die vier Hebel
 -- Prüfen Sie Fassung A gegen die vier Hebel: gelesene Spalten, gelesene
 -- Partitions, Zahl der Zeilen in Joins, Zahl der Joins.
 -- Welcher Hebel ist verletzt, welcher nur scheinbar?
@@ -134,9 +131,10 @@ SELECT (SELECT COUNT(*) FROM version_a)                     AS rows_a,
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Nur in Snowflake: Query Profile
--- Führen Sie A und B aus und öffnen Sie je das Query Profile (Query History,
--- Query wählen, Query Profile). Notieren Sie je Fassung: Partitions
--- scanned und Partitions total, Bytes scanned, Zahl der TableScans.
+-- Schritt 4: Query Profile, nur in Snowflake
+-- Führen Sie A und B aus und öffnen Sie jeweils das Query Profile (Query
+-- History, Query wählen, Query Profile). Notieren Sie für jede Fassung
+-- Partitions scanned und Partitions total, Bytes scanned und die Zahl der
+-- TableScans.
 -- Was zeigt sich bei rund 72'000 Zeilen, was erst bei einer Fact Table mit
 -- Millionen Zeilen über mehrere Jahre?

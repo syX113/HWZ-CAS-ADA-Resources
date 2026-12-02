@@ -1,6 +1,7 @@
 -- Lösung: Bestellte Artikel
--- Format: Zeilenbilanz und Fehlersuche | Richtzeit: 8 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-1_bestellte-artikel.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-1_bestellte-artikel.md
+-- Zuerst allein, dann zu zweit, 8 Minuten
+-- Aufgabe: tag07_sql/uebung-1_bestellte-artikel.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-1_bestellte-artikel.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -9,9 +10,9 @@
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Zeilenbilanz
--- erwartet: INNER 84'169 · LEFT, Bestellungen links 84'177 ·
---           LEFT, Positionen links 84'310 · FULL 84'318
+-- Schritt 1: Zeilenbilanz
+-- erwartet: INNER 84'169, LEFT mit Bestellungen links 84'177,
+-- LEFT mit Positionen links 84'310, FULL 84'318
 SELECT 'INNER JOIN' AS join_type, COUNT(*) AS row_count
 FROM   SHOP.RAW.BESTELLUNG b
 JOIN   SHOP.RAW.BESTELLPOSITION p ON p.bestell_id = b.bestell_id
@@ -30,7 +31,7 @@ FULL OUTER JOIN SHOP.RAW.BESTELLPOSITION p ON p.bestell_id = b.bestell_id;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Summe vor und nach dem Join
+-- Schritt 2: Summe vor und nach dem Join
 -- erwartet: 84'186 vor, 159'446 nach dem Join
 SELECT (SELECT SUM(anzahl_artikel)
         FROM   SHOP.RAW.BESTELLUNG)                           AS sum_before_join,
@@ -38,9 +39,10 @@ SELECT (SELECT SUM(anzahl_artikel)
         FROM   SHOP.RAW.BESTELLUNG b
         JOIN   SHOP.RAW.BESTELLPOSITION p ON p.bestell_id = b.bestell_id) AS sum_after_join;
 
--- Gegenprobe zum Fan-out: Jede Bestellung zählt anzahl_artikel so oft,
+-- Zweiter Weg zum Fan-out: Jede Bestellung zählt anzahl_artikel so oft,
 -- wie sie Positionen hat. Die Summe von anzahl_artikel mal Positionen
--- ergibt dieselbe Zahl. erwartet: 159'446
+-- ergibt dieselbe Zahl.
+-- erwartet: 159'446
 WITH line_count AS (
     SELECT bestell_id, COUNT(*) AS lines
     FROM   SHOP.RAW.BESTELLPOSITION
@@ -52,7 +54,7 @@ JOIN   line_count l ON l.bestell_id = b.bestell_id;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Positionen ohne Bestellung
+-- Schritt 3: Positionen ohne Bestellung
 -- erwartet: 124 aus bestellposition_2025-02-12.csv, 17 an anderen Tagen;
 -- zusammen 141. Nach Ursache: 123 Positionen, deren Bestelldatei (12.2.)
 -- leer ist, und 18 mit Nummern B99..., zu denen es keine Bestellung gibt.
@@ -68,7 +70,7 @@ ORDER  BY origin;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Kandidaten für die Antwort
+-- Schritt 4: Kandidaten für die Antwort
 -- erwartet: 84'310 Positionen, Menge 84'304 (6 Positionen mit Menge 0);
 -- mit gültiger Bestellung 84'169 Positionen und Menge 84'163;
 -- ohne stornierte Bestellungen 71'633 Positionen und Menge 71'627

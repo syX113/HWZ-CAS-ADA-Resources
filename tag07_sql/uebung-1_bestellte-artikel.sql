@@ -1,39 +1,36 @@
 -- Bestellte Artikel
--- Format: Zeilenbilanz und Fehlersuche | Richtzeit: 8 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Zuerst allein, dann zu zweit, 8 Minuten
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-1_bestellte-artikel.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- Der Einkauf plant die Lagerkapazität 2026 und fragt, wie viele Artikel 2025
--- bestellt wurden. Ein Kollege liefert 159'446 mit dieser Query:
+-- Der Einkauf plant die Lagerkapazität 2026 und braucht für die
+-- Budgetsitzung nächste Woche die Zahl der Stück, die 2025 bestellt wurden.
+-- Ein Kollege hat 159'446 gemeldet und diese Query mitgeschickt:
 --
 --   SELECT SUM(b.anzahl_artikel)
 --   FROM   SHOP.RAW.BESTELLUNG b
 --   JOIN   SHOP.RAW.BESTELLPOSITION p ON p.bestell_id = b.bestell_id;
+--
+-- Sie arbeiten mit SHOP.RAW.BESTELLUNG und SHOP.RAW.BESTELLPOSITION.
 
 -- ---------------------------------------------------------------
--- Daten
--- SHOP.RAW.BESTELLUNG, SHOP.RAW.BESTELLPOSITION
-
--- ---------------------------------------------------------------
--- Frage
--- Stimmt die Zahl? Wenn nicht: Wo entsteht der Fehler, und welche Zahl
--- gehört in die Antwort?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Die ausgefüllte Zeilenbilanz aus Schritt 1, die Erklärung für 159'446 und
--- Ihre Antwort an den Einkauf.
+-- Aufgabe
+-- Stimmt die Zahl des Kollegen? Wenn nicht: Wo entsteht der Fehler, und
+-- welche Zahl gehört in die Antwort? Notieren Sie die Zeilenbilanz aus
+-- Schritt 1, erklären Sie, wie 159'446 zustande kommt, und formulieren Sie
+-- die Antwort an den Einkauf.
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Zeilenbilanz vorhersagen
--- Bekannt sind:
+-- Schritt 1: Zeilenbilanz vorhersagen
+-- Bekannt ist:
 --   SHOP.RAW.BESTELLUNG       58'110 Zeilen, eine je Bestellung
 --   SHOP.RAW.BESTELLPOSITION  84'310 Zeilen, eine je Position
 --   8 Bestellungen haben keine Position.
 --   141 Positionen haben keine passende Bestellung.
--- Wie viele Zeilen liefert jeder Join? Erst eintragen, dann ausführen.
+-- Wie viele Zeilen liefert jeder Join? Tragen Sie die Zahlen ein, bevor Sie
+-- ausführen.
 --   INNER JOIN                               ...
 --   LEFT JOIN, Bestellungen links            ...
 --   LEFT JOIN, Positionen links              ...
@@ -56,7 +53,7 @@ FULL OUTER JOIN SHOP.RAW.BESTELLPOSITION p ON p.bestell_id = b.bestell_id;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Dieselbe Spalte, zwei Summen
+-- Schritt 2: Dieselbe Spalte, zwei Summen
 -- anzahl_artikel steht im Bestellkopf. Notieren Sie vor dem Ausführen,
 -- welche der beiden Summen grösser ist und warum.
 SELECT (SELECT SUM(anzahl_artikel)
@@ -67,7 +64,7 @@ SELECT (SELECT SUM(anzahl_artikel)
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Woher kommen die 141 Positionen ohne Bestellung?
+-- Schritt 3: Woher kommen die 141 Positionen ohne Bestellung?
 -- Die Spalte quelldatei nennt die Tagesdatei jeder Zeile.
 SELECT p.quelldatei,
        COUNT(*) AS line_count
@@ -81,11 +78,11 @@ LIMIT  5;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Antwort an den Einkauf
--- Drei Kandidaten: SUM(anzahl_artikel) aus dem Bestellkopf, die Zahl der
--- Positionen, SUM(menge) der Positionen. Welche wählen Sie, und welche
--- Zeilen schliessen Sie dabei aus?
-SELECT COUNT(*)   AS line_count,
-       SUM(menge) AS quantity
+-- Schritt 4: Antwort an den Einkauf
+-- In Frage kommen SUM(menge) der Positionen, SUM(anzahl_artikel) aus dem
+-- Bestellkopf und die Zahl der Positionen. Welche Zahl wählen Sie, und
+-- welche Zeilen schliessen Sie dabei aus?
+SELECT SUM(menge) AS quantity,
+       COUNT(*)   AS line_count
 FROM   SHOP.RAW.BESTELLPOSITION;
 -- Ihre Antwort: ...

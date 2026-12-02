@@ -1,31 +1,26 @@
 -- Grain der Fact Table
--- Format: Modellentwurf mit Entscheidung | Richtzeit: 8 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Zuerst allein, dann zu zweit, 8 Minuten
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-3_grain-der-fact-table.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- Der Verkauf wünscht eine Fact Table «Bestellungen» und gibt den Grain vor:
--- eine Zeile je Tag, Kunde und Artikel. Daraus sollen Umsatz, Menge und die
--- Zahl der Bestellungen auswertbar sein. Sie entwerfen das Modell, bevor
--- jemand eine Zeile SQL für die Ladung schreibt.
+-- Der Verkauf will in seinem neuen Dashboard Umsatz, Menge und die Zahl der
+-- Bestellungen sehen, gegliedert nach Tag, Kunde und Artikel. Der Leiter
+-- Verkauf schlägt deshalb vor, die Fact Table gleich so zu bauen: eine Zeile
+-- je Tag, Kunde und Artikel. Sie entwerfen das Modell, bevor jemand eine
+-- Zeile SQL für die Ladung schreibt. Die Daten stehen in
+-- ARBEIT.CORE.BESTELLUNG und ARBEIT.CORE.BESTELLPOSITION.
 
 -- ---------------------------------------------------------------
--- Daten
--- ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION
-
--- ---------------------------------------------------------------
--- Frage
--- Trägt der vorgeschlagene Grain die drei Kennzahlen? Welchen Grain wählen
--- Sie, und wo gehört der Status hin?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Die vier Entwurfsschritte als Stichworte, Ihr Grain mit dem Nachweis aus
--- Schritt 2 und 3, eine Entscheidung zum Status.
+-- Aufgabe
+-- Lassen sich mit dem vorgeschlagenen Grain alle drei Kennzahlen auswerten?
+-- Welchen Grain wählen Sie, und wo gehört der Status hin? Notieren Sie die
+-- vier Entwurfsschritte in Stichworten, Ihren Grain mit den Zahlen aus
+-- Schritt 2 und 3 und Ihre Entscheidung zum Status.
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Entwurf in vier Schritten
+-- Schritt 1: Entwurf in vier Schritten
 -- Geschäftsprozess:  ...
 -- Grain:             ...
 -- Dimensionen:       ...
@@ -34,11 +29,11 @@
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Grain nachweisen
--- Ein Grain ist nur dann eine Zeile je Tag, Kunde und Artikel, wenn jede
+-- Schritt 2: Den Grain prüfen
+-- Der Grain ist nur dann eine Zeile je Tag, Kunde und Artikel, wenn jede
 -- Kombination höchstens einmal vorkommt. Notieren Sie vor dem Ausführen,
 -- welche beiden Zahlen gleich sein müssten.
--- Grain von valid_line: eine Zeile je Position einer nicht stornierten Bestellung.
+-- Die CTE valid_line hat eine Zeile je Position einer nicht stornierten Bestellung.
 WITH valid_line AS (
     SELECT b.bestelltag, b.kunde_id, p.artikel_id, b.bestell_id, p.position_nr
     FROM   ARBEIT.CORE.BESTELLPOSITION p
@@ -53,7 +48,7 @@ FROM   valid_line;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Die Abweichung finden
+-- Schritt 3: Die Abweichung finden
 -- Welche Kombination kommt mehrfach vor, und warum?
 WITH valid_line AS (
     SELECT b.bestelltag, b.kunde_id, p.artikel_id, b.bestell_id, p.position_nr
@@ -73,7 +68,7 @@ JOIN  (SELECT bestelltag, kunde_id, artikel_id
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Bestellungen zählen
+-- Schritt 4: Bestellungen zählen
 -- Lässt sich die Zahl der Bestellungen aus einer Tabelle mit dem Grain Tag,
 -- Kunde und Artikel noch richtig bestimmen? Die Query zählt die Fälle, in
 -- denen ein Kunde am selben Tag mehrere Bestellungen aufgegeben hat.
@@ -87,7 +82,7 @@ FROM  (SELECT b.bestelltag, b.kunde_id
 
 
 -- ---------------------------------------------------------------
--- Schritt 5 · Wo gehört der Status hin?
+-- Schritt 5: Wo gehört der Status hin?
 -- Der Status steht in der Bestellung und in jeder Position. Die Query
 -- zählt Positionen, deren Status vom Status ihrer Bestellung abweicht.
 -- Welche Anomalie aus der Normalisierung (Tag 4) zeigt sich, und wo führen

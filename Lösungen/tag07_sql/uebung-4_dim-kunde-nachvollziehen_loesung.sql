@@ -1,16 +1,18 @@
 -- Lösung: Die Kundendimension nachvollziehen
--- Format: Code lesen, Vorhersage, Prüfung | Richtzeit: 13 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-4_dim-kunde-nachvollziehen.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-4_dim-kunde-nachvollziehen.md
+-- Zuerst allein, dann zu zweit, 13 Minuten
+-- Aufgabe: tag07_sql/uebung-4_dim-kunde-nachvollziehen.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-4_dim-kunde-nachvollziehen.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
 -- Beim Abzug vom 15.7.2025 schliesst der MERGE 10'665 Versionen ab und nimmt
 -- 6'331 neue Kunden auf; das INSERT legt 10'665 neue Versionen an.
--- Gesamt: 94'043 + 10'665 + 11'974 + 1 = 116'683 Sätze, 94'044 aktuell.
+-- Insgesamt 94'043 plus 10'665 plus 11'974 plus 1, also 116'683 Sätze,
+-- davon 94'044 aktuell.
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Vorhersage mit der Quelle
+-- Schritt 2: Mit der Quelle vorhersagen
 -- erwartet: 6'331 neue Kunden
 SELECT COUNT(*) AS new_customers
 FROM   ARBEIT.CORE.KUNDE_ABZUG s
@@ -36,14 +38,14 @@ ORDER  BY gueltig_bis;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Gesamtzahl
+-- Schritt 3: Gesamtzahl
 -- erwartet: 116'683 Sätze, 94'044 aktuell, 22'639 abgeschlossen
 SELECT COUNT(*)                                       AS row_count,
        SUM(CASE WHEN ist_aktuell THEN 1 ELSE 0 END)   AS current_count,
        SUM(CASE WHEN gueltig_bis < DATE '9999-12-31' THEN 1 ELSE 0 END) AS closed_count
 FROM   ARBEIT.MART.DIM_KUNDE;
 
--- K000325: neu ab Erfassung 2024-08-31, privat ab 15.7., geschaeft ab 15.11.2025
+-- K000325: neu ab der Erfassung am 31.8.2024, privat ab 15.7., geschaeft ab 15.11.2025
 SELECT kunde_sid, kunde_id, segment, gueltig_ab, gueltig_bis, ist_aktuell
 FROM   ARBEIT.MART.DIM_KUNDE
 WHERE  kunde_id = 'K000325'
@@ -51,7 +53,8 @@ ORDER  BY gueltig_ab;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Assertions, erwartet je 0
+-- Schritt 4: Assertions
+-- erwartet: je 0
 SELECT COUNT(*) AS violations
 FROM  (SELECT kunde_id
        FROM   ARBEIT.MART.DIM_KUNDE
@@ -77,7 +80,8 @@ SELECT COUNT(*) AS violations
 FROM   ARBEIT.MART.DIM_KUNDE
 WHERE  gueltig_ab >= gueltig_bis;
 
--- Dieselben Assertions für DIM_ARTIKEL, erwartet je 0
+-- Dieselben Assertions für DIM_ARTIKEL
+-- erwartet: je 0
 SELECT (SELECT COUNT(*) FROM (SELECT artikel_id FROM ARBEIT.MART.DIM_ARTIKEL
                               GROUP BY artikel_id
                               HAVING SUM(CASE WHEN ist_aktuell THEN 1 ELSE 0 END) <> 1)) AS check_current,
@@ -94,7 +98,7 @@ SELECT (SELECT COUNT(*) FROM (SELECT artikel_id FROM ARBEIT.MART.DIM_ARTIKEL
 
 
 -- ---------------------------------------------------------------
--- Schritt 5 · ort als Type 2
+-- Schritt 5: ort als Type 2
 -- erwartet: 235 zusätzliche Versionen (vorher ohne Ort 120, nachher ohne Ort
 -- 115), kein einziger Wechsel zwischen zwei bekannten Orten
 WITH snapshot AS (

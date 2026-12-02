@@ -21,31 +21,28 @@ Jeder Kunde erhält genau eine erste Version. Jeder Segmentwechsel erzeugt genau
 
 Lösungs-SQL: [uebung-4_dim-kunde-nachvollziehen_loesung.sql](uebung-4_dim-kunde-nachvollziehen_loesung.sql)
 
-### Schritt 1: Den Ladecode lesen
+### Ergebnis
 
-- MERGE, UPDATE: Kunden, deren aktuelle Version ein anderes Segment hat als der Abzug. Die Version wird mit `gueltig_bis` = Tag des Abzugs abgeschlossen.
+- Vorhersage für den 15.7.2025: Der MERGE schliesst 10'665 Versionen ab (UPDATE) und nimmt 6'331 neue Kunden auf (INSERT im MERGE); das INSERT danach legt 10'665 neue Versionen an.
+- Gesamtzahl: 94'043 erste Versionen plus 10'665 plus 11'974 neue Versionen plus 1 Unknown Member ergibt 116'683 Sätze. Aktuell sind 94'044, jeder Kunde einmal und der Unknown Member; abgeschlossen sind 22'639.
+- Alle vier Assertions ergeben 0, für DIM_KUNDE wie für DIM_ARTIKEL.
+- `ort` bleibt Type 1 mit dem letzten bekannten Wert.
+
+### Begründung
+
+Der Ladecode für einen Abzug arbeitet in zwei Durchläufen:
+
+- MERGE, UPDATE: Kunden, deren aktuelle Version ein anderes Segment hat als der Abzug. Die Version wird mit dem Tag des Abzugs als `gueltig_bis` abgeschlossen.
 - MERGE, INSERT: Kunden, die noch keine aktuelle Version haben, also neu im CRM sind. Ihre erste Version gilt ab `erfasst_am`.
-- danach INSERT: Kunden, die nach dem MERGE keine aktuelle Version mehr haben, also genau die eben abgeschlossenen. Die neue Version gilt ab dem Tag des Abzugs.
+- INSERT danach: Kunden, die nach dem MERGE keine aktuelle Version mehr haben, also genau die eben abgeschlossenen. Die neue Version gilt ab dem Tag des Abzugs.
 
-Kunden mit unverändertem Segment fallen durch beide Zweige: Ihr Satz bleibt, wie er ist. Ein MERGE allein kann denselben Kunden nicht zugleich abschliessen und neu einfügen; deshalb braucht es den zweiten Durchlauf.
+Kunden mit unverändertem Segment fallen durch beide Zweige, ihr Satz bleibt, wie er ist. Ein MERGE allein kann denselben Kunden nicht zugleich abschliessen und neu einfügen; deshalb braucht es den zweiten Durchlauf.
 
-### Schritt 2: Vorhersage für den 15.7.2025
+Die Quelle sagt den 15.7.2025 voraus: 6'331 Kunden fehlen im Abzug vom 15.3., 10'665 haben dort ein anderes Segment. Die Dimension bestätigt das, 10'665 Versionen enden am 15.7.2025 und 11'974 am 15.11.2025.
 
-6'331 neue Kunden und 10'665 Segmentwechsel. Also: UPDATE 10'665, INSERT im MERGE 6'331, INSERT danach 10'665. Die Dimension bestätigt das: 10'665 Versionen enden am 15.7.2025, 11'974 am 15.11.2025.
+K000325 zeigt alle drei Versionen: «neu» ab der Erfassung am 31.8.2024, «privat» ab 15.7.2025, «geschaeft» ab 15.11.2025. Die erste Version beginnt bei `erfasst_am` und nicht beim ersten Abzug, sonst fänden Bestellungen vor dem 15.3.2025 keine Version.
 
-### Schritt 3: Gesamtzahl
-
-94'043 erste Versionen + 10'665 + 11'974 neue Versionen + 1 Unknown Member = 116'683 Sätze. Aktuell sind 94'044 (jeder Kunde einmal und der Unknown Member), abgeschlossen 22'639.
-
-K000325 zeigt alle drei Versionen: «neu» ab der Erfassung am 31.8.2024, «privat» ab 15.7.2025, «geschaeft» ab 15.11.2025. Die erste Version beginnt bei `erfasst_am` und nicht beim ersten Abzug; sonst fänden Bestellungen vor dem 15.3.2025 keine Version.
-
-### Schritt 4: Vier Assertions
-
-Alle vier ergeben 0, für DIM_KUNDE wie für DIM_ARTIKEL: genau ein aktueller Satz je Business Key, keine Überschneidung, keine Lücke, kein leerer Zeitraum.
-
-### Schritt 5: ort als Type 2
-
-Die Query findet 235 zusätzliche Versionen: 120 Mal fehlte der Ort im früheren Abzug, 115 Mal im späteren. Einen Wechsel zwischen zwei bekannten Orten gibt es im Kursstand nicht. Ein Type 2 auf `ort` würde also nur fehlende Werte historisieren, und jede Version stünde für einen Umzug, den es nie gab. Entscheidung: `ort` bleibt Type 1 mit dem letzten bekannten Wert. Das CRM schreibt für einen fehlenden Ort meist den Text 'nan'; der Core Layer macht daraus NULL, damit 'nan' nicht als Ortsname gilt.
+Zu `ort`: Die Query findet 235 zusätzliche Versionen. 120 Mal fehlte der Ort im früheren Abzug, 115 Mal im späteren. Einen Wechsel zwischen zwei bekannten Orten gibt es im Datenbestand nicht. Ein Type 2 auf `ort` würde also nur fehlende Werte historisieren, und jede Version stünde für einen Umzug, den es nie gab. Für die Frage des Marketings taugt das nicht. Das CRM schreibt für einen fehlenden Ort meist den Text 'nan'; der Core Layer macht daraus NULL, damit 'nan' nicht als Ortsname gilt.
 
 ### Typische Denkfehler
 

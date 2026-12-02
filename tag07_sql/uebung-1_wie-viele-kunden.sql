@@ -1,31 +1,27 @@
 -- Wie viele Kunden haben wir?
--- Format: Grain bestimmen | Richtzeit: 8 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Zuerst allein, dann zu zweit, 8 Minuten
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-1_wie-viele-kunden.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- Die Leiterin Marketing braucht für den Jahresbericht die Zahl der Kunden,
--- Stand 15.11.2025. Im Team kursieren drei Antworten: 262'878, 94'082 und
--- 94'043. Alle drei stammen aus derselben Tabelle CRM.RAW.KUNDE.
+-- Die Leiterin Marketing schreibt am Montag: «Für den Jahresbericht brauche
+-- ich die Zahl unserer Kunden per 15.11.2025, bitte bis Freitag.» Im Team
+-- kursieren drei Antworten: 262'878, 94'043 und 94'082. Alle drei stammen aus
+-- CRM.RAW.KUNDE. In dieser Tabelle liegen die drei Vollabzüge, die das CRM
+-- 2025 geliefert hat.
 
 -- ---------------------------------------------------------------
--- Daten
--- CRM.RAW.KUNDE
-
--- ---------------------------------------------------------------
--- Frage
--- Was zählt jede der drei Zahlen, und welche beantwortet die Frage?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Ein Satz zum Grain von CRM.RAW.KUNDE, je Zahl ein Satz, was sie zählt,
--- und Ihre Antwort an die Leiterin Marketing.
+-- Aufgabe
+-- Bestimmen Sie, was eine Zeile von CRM.RAW.KUNDE darstellt, was jede der
+-- drei Zahlen zählt und welche die Frage beantwortet. Am Ende stehen in
+-- Schritt 5 Ihre Notizen zu den drei Zahlen und die Antwort an die Leiterin
+-- Marketing.
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Vor dem Ausführen
--- Sehen Sie sich zehn Zeilen an. Notieren Sie, was eine Zeile der Tabelle
--- darstellt (Grain). Achten Sie auf die Spalte quelldatei.
+-- Schritt 1: Zehn Zeilen ansehen
+-- Notieren Sie, was eine Zeile der Tabelle darstellt (Grain). Achten Sie auf
+-- die Spalte quelldatei.
 SELECT *
 FROM   CRM.RAW.KUNDE
 LIMIT  10;
@@ -34,7 +30,7 @@ LIMIT  10;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Vermutung prüfen
+-- Schritt 2: Vermutung prüfen
 -- Die Query zählt Zeilen und verschiedene Werte. Notieren Sie vor dem
 -- Ausführen, welche der vier Zahlen gleich gross sein müssten, wenn Ihre
 -- Vermutung aus Schritt 1 stimmt.
@@ -48,7 +44,7 @@ FROM   CRM.RAW.KUNDE;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Je Abzug zählen
+-- Schritt 3: Je Abzug zählen
 -- Vergleichen Sie je Abzug die Zeilen mit den verschiedenen Kunden.
 SELECT quelldatei,
        COUNT(*)                 AS row_count,
@@ -59,9 +55,9 @@ ORDER  BY quelldatei;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Die Differenz ansehen
--- Zeigen Sie die Kunden, die innerhalb eines Abzugs mehr als einmal
--- vorkommen. Worin unterscheiden sich die beiden Zeilen?
+-- Schritt 4: Die Differenz ansehen
+-- Die Query zeigt Kunden, die innerhalb eines Abzugs mehr als einmal
+-- vorkommen. Worin unterscheiden sich ihre Zeilen?
 SELECT k.quelldatei, k.kunde_id, k.name, k.email, k.segment
 FROM   CRM.RAW.KUNDE k
 JOIN  (SELECT quelldatei, kunde_id
@@ -75,19 +71,19 @@ LIMIT  12;
 
 
 -- ---------------------------------------------------------------
--- Schritt 5 · Antwort
--- Notieren Sie je Zahl, was sie zählt:
+-- Schritt 5: Antwort
+-- Notieren Sie zu jeder Zahl, was sie zählt:
 --   262'878 ...
---    94'082 ...
 --    94'043 ...
+--    94'082 ...
 -- Antwort an die Leiterin Marketing: ...
 
 
 -- ---------------------------------------------------------------
--- Zusatz für Schnelle · Dubletten mit einer Window Function entfernen
--- Ergänzen Sie die Sortierung so, dass je Abzug und Kunde die Zeile mit
--- normaler Schreibweise des Namens die Nummer 1 erhält. Erwartet sind so
--- viele Zeilen wie snapshot_customer_count aus Schritt 2.
+-- Für Schnelle: Dubletten mit einer Window Function entfernen
+-- Ergänzen Sie die Sortierung so, dass je Abzug und Kunde die Zeile mit der
+-- normalen Schreibweise des Namens die Nummer 1 erhält. Es sollen so viele
+-- Zeilen herauskommen, wie snapshot_customer_count in Schritt 2 zeigt.
 SELECT COUNT(*) AS row_count
 FROM  (SELECT quelldatei, kunde_id, name
        FROM   CRM.RAW.KUNDE

@@ -1,34 +1,30 @@
 -- Retourenquote je Monat
--- Format: Grain für zwei Fachfragen begründen | Richtzeit: 15 Minuten, danach 10 Minuten Plenum | Sozialform: Gruppen zu dritt
+-- In Gruppen zu dritt, 15 Minuten, danach 10 Minuten im Plenum
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-3_retourenquote.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- An Tag 8 baut Team D die Fact Table FAKT_RETOURE. Die Geschäftsleitung
--- will monatlich die Retourenquote sehen: Retourenwert im Verhältnis zum
--- Umsatz. Zwei Abteilungen lesen dieselbe Zahl. Die Logistik plant damit das
--- Personal im Retourenlager. Das Kategorie-Management beurteilt damit, welche
--- Artikel zurückkommen.
+-- Die Geschäftsleitung will ab Januar im Monatsreporting die Retourenquote
+-- sehen, also den Retourenwert im Verhältnis zum Umsatz. Zwei Abteilungen
+-- lesen dieselbe Zahl: Die Logistik plant damit das Personal im
+-- Retourenlager, das Category Management beurteilt damit, welche Artikel
+-- zurückkommen. Das Datenteam soll dafür eine Fact Table FAKT_RETOURE
+-- entwerfen. Die Daten stehen in RETOURE.RAW.RETOURE,
+-- ARBEIT.CORE.BESTELLUNG und ARBEIT.CORE.BESTELLPOSITION.
 
 -- ---------------------------------------------------------------
--- Daten
--- RETOURE.RAW.RETOURE, ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION
-
--- ---------------------------------------------------------------
--- Frage
+-- Aufgabe
 -- Welchen Grain bekommt FAKT_RETOURE, welches Datum bestimmt den Monat einer
--- Retoure, und wo entsteht die Quote?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Ein Entwurf auf einer Seite: Grain in einem Satz, Datum je Abteilung mit
--- Begründung, Rechenweg der Quote und eine Frage, die der Entwurf nicht
--- beantwortet. Mehr als eine Lösung ist vertretbar.
+-- Retoure, und wo entsteht die Quote? Halten Sie Ihren Entwurf auf einer
+-- Seite fest: den Grain, das Datum für jede Abteilung mit Begründung, wie
+-- die Quote gerechnet wird, und eine Frage, die Ihr Entwurf nicht
+-- beantwortet. Es gibt mehr als eine vertretbare Lösung. An Tag 8 baut
+-- Team D diese Fact Table.
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Was beschreibt eine Zeile? (3 Minuten)
--- Vergleichen Sie die Zählungen. Was ist eine Retoure im Kursstand?
+-- Schritt 1: Was beschreibt eine Zeile?
+-- Vergleichen Sie die Zählungen. Was ist eine Retoure im Datenbestand?
 SELECT COUNT(*)                                         AS row_count,
        COUNT(DISTINCT retoure_id)                       AS return_ids,
        COUNT(DISTINCT bestell_id || '|' || artikel_id)  AS order_article_pairs,
@@ -40,14 +36,15 @@ FROM   RETOURE.RAW.RETOURE;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Welches Datum bestimmt den Monat? (5 Minuten)
+-- Schritt 2: Welches Datum bestimmt den Monat?
 -- Eine Retoure lässt sich dem Monat zuordnen, in dem sie eintrifft, oder dem
 -- Monat, in dem die Bestellung aufgegeben wurde. Gezählt werden nur
 -- Retouren bis zum Ladeschnitt am 1.1.2026.
--- Vorhersage vor dem Ausführen: In welchen Monaten liegen die beiden Quoten
--- am weitesten auseinander, und welche ist dort tiefer?
+-- Bevor Sie ausführen: In welchen Monaten liegen die beiden Quoten am
+-- weitesten auseinander, und welche ist dort tiefer?
 -- ...
--- Grain von revenue: ein Monat. Umsatz nicht stornierter Bestellungen nach Bestellmonat.
+-- Die CTE revenue hat eine Zeile je Monat mit dem Umsatz nicht stornierter
+-- Bestellungen nach Bestellmonat.
 WITH revenue AS (
     SELECT MONTH(b.bestelltag) AS month_nr, SUM(p.umsatz) AS revenue
     FROM   ARBEIT.CORE.BESTELLPOSITION p
@@ -55,14 +52,14 @@ WITH revenue AS (
     WHERE  b.status IS DISTINCT FROM 'storniert'
     GROUP BY MONTH(b.bestelltag)
 ),
--- Grain von by_return_month: ein Monat. Retourenwert nach Eingangsmonat.
+-- by_return_month: eine Zeile je Monat mit dem Retourenwert nach Eingangsmonat
 by_return_month AS (
     SELECT MONTH(retourdatum) AS month_nr, SUM(retourwert) AS returned
     FROM   RETOURE.RAW.RETOURE
     WHERE  retourdatum < DATE '2026-01-01'
     GROUP BY MONTH(retourdatum)
 ),
--- Grain von by_order_month: ein Monat. Retourenwert nach Bestellmonat.
+-- by_order_month: eine Zeile je Monat mit dem Retourenwert nach Bestellmonat
 by_order_month AS (
     SELECT MONTH(b.bestelltag) AS month_nr, SUM(r.retourwert) AS returned
     FROM   RETOURE.RAW.RETOURE r
@@ -81,8 +78,8 @@ ORDER BY v.month_nr;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Entwurf (7 Minuten)
--- a) Welches Datum braucht die Logistik, welches das Kategorie-Management?
+-- Schritt 3: Entwurf
+-- a) Welches Datum braucht die Logistik, welches das Category Management?
 --    Begründen Sie mit der Frage, die jede Abteilung stellt.
 -- b) Welche Keys braucht FAKT_RETOURE, damit Ihre Wahl aus a) möglich ist?
 -- c) Wo entsteht die Quote: als Spalte in FAKT_RETOURE, in einer Tabelle je

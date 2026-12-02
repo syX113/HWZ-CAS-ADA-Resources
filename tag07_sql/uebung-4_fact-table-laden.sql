@@ -1,43 +1,38 @@
 -- Die Fact Table laden
--- Format: Lücken ergänzen und Bilanz | Richtzeit: 20 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Zuerst allein, dann zu zweit, 20 Minuten
 -- Tipps und Lösung: Lösungen/tag07_sql/uebung-4_fact-table-laden.md
 
 -- ---------------------------------------------------------------
 -- Ausgangslage
--- Das Star Schema braucht seine Fact Table. Entschieden ist: eine Zeile je
--- Position einer nicht stornierten Bestellung; Bestellungen ohne Status
--- zählen dazu. Jede Zeile zeigt auf die Version von Kunde und Artikel, die am
--- Bestelltag galt. Morgen arbeitet ein Team mit der Tabelle weiter und will
--- belegt haben, dass beim Laden nichts verloren ging.
-
--- ---------------------------------------------------------------
--- Daten
+-- Das Controlling will die neue Fact Table ab Januar für das
+-- Monatsreporting nutzen. Vorher verlangt es eine Bilanz: Jeder Franken,
+-- der zwischen Core Layer und Fact Table fehlt, muss benannt sein.
+-- Entschieden ist der Grain: eine Zeile je Position einer nicht stornierten
+-- Bestellung, Bestellungen ohne Status eingeschlossen. Jede Zeile zeigt auf
+-- die Version von Kunde und Artikel, die am Bestelltag galt. Sie arbeiten mit
 -- ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION, ARBEIT.MART.DIM_DATUM,
--- ARBEIT.MART.DIM_KUNDE, ARBEIT.MART.DIM_ARTIKEL
+-- ARBEIT.MART.DIM_KUNDE und ARBEIT.MART.DIM_ARTIKEL.
 -- Voraussetzung: vorbereitung-2_dimensionen.sql ist gelaufen.
 
 -- ---------------------------------------------------------------
--- Frage
--- Wie lautet die Lade-Query, und geht die Bilanz zwischen Quelle und Ziel
--- auf den Rappen auf?
-
--- ---------------------------------------------------------------
--- Ergebnis
--- Die ergänzte Lade-Query, Ihre Vorhersage und die gemessenen
--- Kontrollwerte, die Bilanz mit unerklärter Differenz.
+-- Aufgabe
+-- Ergänzen Sie die Lade-Query und prüfen Sie, ob die Bilanz zwischen Quelle
+-- und Ziel auf den Rappen aufgeht. Notieren Sie Ihre Vorhersage, die
+-- gemessenen Kontrollwerte und die Bilanz mit der unerklärten Differenz.
+-- Übung 5 und der Projekttag arbeiten mit dieser Tabelle weiter.
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Vorhersage
+-- Schritt 1: Erwartung notieren
 -- Notieren Sie, bevor Sie die Lücken füllen:
---   Zeilen der Fact Table                         ...  (Grain aus Übung 3)
+--   Zeilen der Fact Table (Grain aus Übung 3)                 ...
 --   Zeilen mit kunde_sid = -1, mehr oder weniger als 1'000?   ...
---   Zeilen mit artikel_sid = -1                    ...
+--   Zeilen mit artikel_sid = -1                               ...
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Lücken ergänzen
--- Vier Lücken ???:
+-- Schritt 2: Lücken ergänzen
+-- Die Query hat vier Lücken ???:
 --   1 und 2: die Version, die am Bestelltag galt (halboffener Zeitraum)
 --   3: Zeilen ohne gültige Version zeigen auf den Unknown Member -1
 --   4: nur nicht stornierte Bestellungen, ohne die 25 ohne Status zu verlieren
@@ -64,7 +59,7 @@ WHERE  ???;                                              -- Lücke 4
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Kontrollwerte
+-- Schritt 3: Kontrollwerte
 SELECT COUNT(*)                                           AS row_count,
        SUM(umsatz)                                        AS revenue,
        COUNT(DISTINCT bestell_id)                         AS order_count,
@@ -85,11 +80,11 @@ ORDER  BY period;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Bilanz zwischen Quelle und Ziel
--- Quelle sind alle Positionen des Core Layers. Jeder bewusste Ausschluss
--- wird benannt und beziffert; übrig bleiben darf 0.00.
--- Ergänzen Sie die beiden Ausschlüsse ???.
--- Grain jeder CTE: eine Zeile mit einem Betrag.
+-- Schritt 4: Bilanz zwischen Quelle und Ziel
+-- Quelle sind alle Positionen des Core Layers. Jeder Ausschluss wird
+-- benannt und beziffert; übrig bleiben darf 0.00.
+-- Ergänzen Sie die beiden Ausschlüsse ???. Jede CTE liefert eine Zeile mit
+-- einem Betrag.
 WITH source AS (
     SELECT SUM(umsatz) AS amount
     FROM   ARBEIT.CORE.BESTELLPOSITION

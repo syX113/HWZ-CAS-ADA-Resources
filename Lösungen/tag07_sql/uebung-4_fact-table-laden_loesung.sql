@@ -1,6 +1,7 @@
 -- Lösung: Die Fact Table laden
--- Format: Lücken ergänzen und Bilanz | Richtzeit: 20 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-4_fact-table-laden.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-4_fact-table-laden.md
+-- Zuerst allein, dann zu zweit, 20 Minuten
+-- Aufgabe: tag07_sql/uebung-4_fact-table-laden.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-4_fact-table-laden.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -10,8 +11,8 @@
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Lade-Query
--- Grain: eine Zeile je Position einer nicht stornierten Bestellung.
+-- Schritt 2: Lade-Query
+-- Eine Zeile je Position einer nicht stornierten Bestellung.
 CREATE OR REPLACE TABLE ARBEIT.MART.FAKT_BESTELLUNG AS
 SELECT d.datum_sid,
        COALESCE(k.kunde_sid, -1)    AS kunde_sid,       -- Lücke 3
@@ -36,8 +37,9 @@ WHERE  b.status IS DISTINCT FROM 'storniert';            -- Lücke 4
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Kontrollwerte
--- erwartet: 71'633 · 4'299'423.38 · 49'446 · 1'902 · 0
+-- Schritt 3: Kontrollwerte
+-- erwartet: 71'633 Zeilen, 4'299'423.38 Umsatz, 49'446 Bestellungen,
+-- 1'902 Zeilen mit kunde_sid = -1, 0 mit artikel_sid = -1
 SELECT COUNT(*)                                           AS row_count,
        SUM(umsatz)                                        AS revenue,
        COUNT(DISTINCT bestell_id)                         AS order_count,
@@ -46,9 +48,9 @@ SELECT COUNT(*)                                           AS row_count,
 FROM   ARBEIT.MART.FAKT_BESTELLUNG;
 
 -- Herkunft der Zeilen mit kunde_sid = -1
--- erwartet: 1'865 ab 15.11.2025 (fast alle von Kunden, die nach dem letzten
---           Abzug erfasst wurden), 37 vor 15.11.2025 (Kundennummern
---           ausserhalb des Nummernkreises K000001 bis K100000)
+-- erwartet: 1'865 ab 15.11.2025, fast alle von Kunden, die nach dem letzten
+-- Abzug erfasst wurden; 37 vor 15.11.2025 mit Kundennummern ausserhalb des
+-- Nummernkreises K000001 bis K100000
 SELECT CASE WHEN b.bestelltag >= DATE '2025-11-15' THEN 'ab 15.11.2025'
             ELSE 'vor 15.11.2025' END AS period,
        COUNT(*)                       AS row_count
@@ -60,8 +62,9 @@ ORDER  BY period;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Bilanz
--- erwartet: 5'049'041.41 · 740'262.21 · 9'355.82 · 4'299'423.38 · 0.00
+-- Schritt 4: Bilanz
+-- erwartet: Quelle 5'049'041.41, storniert 740'262.21, ohne Bestellung
+-- 9'355.82, Ziel 4'299'423.38, unerklärt 0.00
 WITH source AS (
     SELECT SUM(umsatz) AS amount
     FROM   ARBEIT.CORE.BESTELLPOSITION
@@ -92,8 +95,9 @@ CROSS JOIN excluded_cancelled c
 CROSS JOIN excluded_without_order w
 CROSS JOIN target t;
 
--- Gegenprobe auf zweitem Weg: Umsatz je Monat aus der Fact Table gegen die
--- Core Layer, in beide Richtungen verglichen. erwartet: 0 und 0
+-- Gegenprobe auf zweitem Weg: Umsatz je Monat aus der Fact Table gegen den
+-- Core Layer, in beide Richtungen verglichen
+-- erwartet: 0 und 0
 WITH fact_month AS (
     SELECT d.monat AS order_month, SUM(f.umsatz) AS revenue
     FROM   ARBEIT.MART.FAKT_BESTELLUNG f

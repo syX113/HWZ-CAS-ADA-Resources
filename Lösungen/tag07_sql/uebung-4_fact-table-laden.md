@@ -21,22 +21,14 @@ Lücken 1 und 2: `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis`
 
 Lösungs-SQL: [uebung-4_fact-table-laden_loesung.sql](uebung-4_fact-table-laden_loesung.sql)
 
-### Schritt 1: Vorhersage
+### Ergebnis
 
-- Zeilen: 71'633, eine je Position einer nicht stornierten Bestellung (Grain aus Übung 3).
-- `kunde_sid = -1`: mehr als 1'000. 1'495 Bestellungen haben keinen Stammsatz im CRM, davon 1'296 nicht storniert; jede hat eine oder mehrere Positionen.
-- `artikel_sid = -1`: 0, jede bestellte Artikelnummer hat eine Preisversion am Bestelltag.
-
-### Schritt 2: Lade-Query
+Die vier Lücken der Lade-Query:
 
 - Lücke 1: `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis`
 - Lücke 2: `b.bestelltag >= a.gueltig_ab AND b.bestelltag < a.gueltig_bis`
 - Lücke 3: `COALESCE(k.kunde_sid, -1)`
 - Lücke 4: `b.status IS DISTINCT FROM 'storniert'`
-
-Der Bestelltag gehört damit zu genau einer Version: Am Wechseltag endet die alte Version, die neue beginnt.
-
-### Schritt 3: Kontrollwerte
 
 | Kontrollwert | Wert |
 |---|---:|
@@ -46,10 +38,6 @@ Der Bestelltag gehört damit zu genau einer Version: Am Wechseltag endet die alt
 | Zeilen mit `kunde_sid = -1` | 1'902 |
 | Zeilen mit `artikel_sid = -1` | 0 |
 
-Von den 1'902 Zeilen mit unbekanntem Kunden stammen 1'865 aus Bestellungen ab dem 15.11.2025; fast alle gehören zu Kunden, die nach dem letzten CRM-Abzug erfasst wurden. Die übrigen 37 liegen vor dem 15.11.2025 und tragen Kundennummern ausserhalb des Nummernkreises K000001 bis K100000. Der Unknown Member hält beide Gruppen sichtbar, statt sie zu verlieren: Ein INNER JOIN auf DIM_KUNDE hätte 116'831.80 CHF ohne Meldung entfernt.
-
-### Schritt 4: Bilanz
-
 | Posten | Betrag (CHF) |
 |---|---:|
 | Quelle: alle Positionen des Core Layers | 5'049'041.41 |
@@ -58,7 +46,17 @@ Von den 1'902 Zeilen mit unbekanntem Kunden stammen 1'865 aus Bestellungen ab de
 | Ziel: Fact Table | 4'299'423.38 |
 | unerklärte Differenz | 0.00 |
 
-Lücken: `WHERE b.status = 'storniert'` und `WHERE NOT EXISTS (SELECT 1 FROM ARBEIT.CORE.BESTELLUNG b WHERE b.bestell_id = p.bestell_id)`. Eine zweite Gegenprobe vergleicht den Umsatz je Monat aus Fact Table und Core Layer in beide Richtungen; beide Richtungen ergeben 0 Abweichungen.
+Die Bilanz geht auf den Rappen auf.
+
+### Begründung
+
+Die Vorhersage: 71'633 Zeilen, eine je Position einer nicht stornierten Bestellung (Grain aus Übung 3). Mehr als 1'000 Zeilen mit `kunde_sid = -1`, denn 1'495 Bestellungen haben keinen Stammsatz im CRM, davon 1'296 nicht storniert, und jede hat eine oder mehrere Positionen. Keine Zeile mit `artikel_sid = -1`, denn jede bestellte Artikelnummer hat am Bestelltag eine Preisversion.
+
+Mit dem halboffenen Zeitraum gehört der Bestelltag zu genau einer Version: Am Wechseltag endet die alte Version, und die neue beginnt.
+
+Von den 1'902 Zeilen mit unbekanntem Kunden stammen 1'865 aus Bestellungen ab dem 15.11.2025; fast alle gehören zu Kunden, die nach dem letzten CRM-Abzug erfasst wurden. Die übrigen 37 liegen vor dem 15.11.2025 und tragen Kundennummern ausserhalb des Nummernkreises K000001 bis K100000. Der Unknown Member hält beide Gruppen sichtbar, statt sie zu verlieren: Ein INNER JOIN auf DIM_KUNDE hätte 116'831.80 CHF ohne Meldung entfernt.
+
+Die Lücken der Bilanz: `WHERE b.status = 'storniert'` und `WHERE NOT EXISTS (SELECT 1 FROM ARBEIT.CORE.BESTELLUNG b WHERE b.bestell_id = p.bestell_id)`. Ein zweiter Weg vergleicht den Umsatz je Monat aus Fact Table und Core Layer in beide Richtungen; beide Richtungen ergeben 0 Abweichungen.
 
 ### Typische Denkfehler
 

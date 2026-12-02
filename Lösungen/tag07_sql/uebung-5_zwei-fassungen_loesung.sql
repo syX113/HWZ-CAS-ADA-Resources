@@ -1,6 +1,7 @@
 -- Lösung: Zwei Fassungen, ein Ergebnis
--- Format: Zwei Lösungen vergleichen | Richtzeit: 10 Minuten | Sozialform: zu zweit
--- Aufgabe: tag07_sql/uebung-5_zwei-fassungen.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-5_zwei-fassungen.md
+-- Zu zweit, 6 Minuten, danach 4 Minuten im Plenum
+-- Aufgabe: tag07_sql/uebung-5_zwei-fassungen.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-5_zwei-fassungen.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -10,7 +11,8 @@
 
 
 -- ---------------------------------------------------------------
--- Fassung A · erwartet 27 Zeilen
+-- Fassung A
+-- erwartet: 27 Zeilen
 WITH fact AS (
     SELECT * FROM ARBEIT.MART.FAKT_BESTELLUNG
 )
@@ -26,7 +28,8 @@ ORDER  BY revenue DESC;
 
 
 -- ---------------------------------------------------------------
--- Fassung B · erwartet 27 Zeilen, Outerwear & Coats 35'842.36 zuoberst
+-- Fassung B
+-- erwartet: 27 Zeilen, zuoberst Outerwear & Coats mit 35'842.36
 WITH march AS (
     SELECT f.artikel_sid, SUM(f.umsatz) AS revenue
     FROM   ARBEIT.MART.FAKT_BESTELLUNG f
@@ -42,8 +45,8 @@ ORDER  BY revenue DESC;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Gegenprobe mit IS NOT DISTINCT FROM
--- erwartet: 27 · 27 · 0 · 0
+-- Schritt 2: Gegenprobe mit IS NOT DISTINCT FROM
+-- erwartet: 27, 27, 0 und 0
 WITH version_a AS (
     SELECT a.kategorie, SUM(f.umsatz) AS revenue
     FROM   ARBEIT.MART.FAKT_BESTELLUNG f
@@ -71,8 +74,9 @@ SELECT (SELECT COUNT(*) FROM version_a)                     AS rows_a,
                           WHERE x.kategorie IS NOT DISTINCT FROM y.kategorie
                             AND x.revenue = y.revenue))    AS only_in_b;
 
--- Mit = statt IS NOT DISTINCT FROM meldet die Gegenprobe je 1 Abweichung:
--- die Gruppe ohne Kategorie (276.55 CHF). erwartet: 1 · 1
+-- Mit = statt IS NOT DISTINCT FROM meldet die Gegenprobe je 1 Abweichung,
+-- nämlich die Gruppe ohne Kategorie (276.55 CHF).
+-- erwartet: 1 und 1
 WITH version_a AS (
     SELECT a.kategorie, SUM(f.umsatz) AS revenue
     FROM   ARBEIT.MART.FAKT_BESTELLUNG f
@@ -97,7 +101,7 @@ SELECT (SELECT COUNT(*) FROM version_a x
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Die Hebel
+-- Schritt 3: Die vier Hebel
 -- Kontrollwerte März: Zeilen der Fact Table, Summe, Gruppe ohne Kategorie
 -- erwartet: 4'610 Zeilen, 277'673.41, ohne Kategorie 276.55
 SELECT COUNT(*)      AS fact_rows,
@@ -108,15 +112,16 @@ JOIN   ARBEIT.MART.DIM_ARTIKEL a ON a.artikel_sid = f.artikel_sid
 WHERE  f.datum_sid BETWEEN 20250301 AND 20250331;
 
 -- Der Join mit DIM_KUNDE ändert nichts, weil jede kunde_sid der Fact
--- Table, auch -1, in DIM_KUNDE genau einmal vorkommt. erwartet: 0
+-- Table, auch -1, in DIM_KUNDE genau einmal vorkommt.
+-- erwartet: 0
 SELECT COUNT(*) AS fact_rows_without_customer_row
 FROM   ARBEIT.MART.FAKT_BESTELLUNG f
 WHERE  NOT EXISTS (SELECT 1 FROM ARBEIT.MART.DIM_KUNDE k WHERE k.kunde_sid = f.kunde_sid);
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Query Profile, lokal mit EXPLAIN
--- Lokal statt Query Profile: der Plan von DuckDB (in Snowflake: Query Profile)
+-- Schritt 4: Query Profile, lokal mit EXPLAIN
+-- Lokal gibt es kein Query Profile; EXPLAIN zeigt den Plan von DuckDB.
 EXPLAIN
 SELECT a.kategorie, SUM(f.umsatz) AS revenue
 FROM   ARBEIT.MART.FAKT_BESTELLUNG f

@@ -1,6 +1,7 @@
 -- Lösung: Lagerbestand plausibilisieren
--- Format: Zahl plausibilisieren | Richtzeit: 7 Minuten | Sozialform: einzeln, Abgleich zu zweit
--- Aufgabe: tag07_sql/uebung-3_lagerbestand.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-3_lagerbestand.md
+-- Zuerst allein, dann zu zweit, 7 Minuten
+-- Aufgabe: tag07_sql/uebung-3_lagerbestand.sql
+-- Tipps und Begründung: Lösungen/tag07_sql/uebung-3_lagerbestand.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -10,8 +11,8 @@
 
 
 -- ---------------------------------------------------------------
--- Schritt 1 · Grain
--- erwartet: 1'782'501 Zeilen und ebenso viele Kombinationen; 357 Tage; 4'993 Artikel
+-- Schritt 1: Grain
+-- erwartet: 1'782'501 Zeilen und ebenso viele Kombinationen, 357 Tage, 4'993 Artikel
 SELECT COUNT(*)                 AS row_count,
        (SELECT COUNT(*)
         FROM  (SELECT DISTINCT datum, artikel_id, lager_id
@@ -22,7 +23,7 @@ FROM   LAGER.RAW.BESTAND;
 
 
 -- ---------------------------------------------------------------
--- Schritt 2 · Kachelzahl
+-- Schritt 2: Kachelzahl
 -- erwartet: 24'827'111 über 357 Tage, also 69'543.73 je Tag
 SELECT SUM(bestand)                                   AS tile_value,
        COUNT(DISTINCT datum)                          AS day_count,
@@ -31,7 +32,7 @@ FROM   LAGER.RAW.BESTAND;
 
 
 -- ---------------------------------------------------------------
--- Schritt 3 · Zwei zulässige Kennzahlen
+-- Schritt 3: Zwei zulässige Kennzahlen
 -- erwartet: 79'024 am 31.12.2025, Durchschnitt 69'543.73
 WITH daily_stock AS (
     SELECT datum, SUM(bestand) AS stock
@@ -43,7 +44,7 @@ SELECT (SELECT stock FROM daily_stock WHERE datum = DATE '2025-12-31') AS stock_
 FROM   daily_stock;
 
 -- Bestand je Quartalsende: Stichtagswerte, keine Summen
--- erwartet: 64'080 · 69'261 · 74'839 · 79'024
+-- erwartet: 64'080, 69'261, 74'839 und 79'024
 SELECT datum, SUM(bestand) AS stock
 FROM   LAGER.RAW.BESTAND
 WHERE  datum IN (DATE '2025-03-31', DATE '2025-06-30', DATE '2025-09-30', DATE '2025-12-31')
@@ -52,8 +53,8 @@ ORDER  BY datum;
 
 
 -- ---------------------------------------------------------------
--- Schritt 4 · Tage ohne Daten
--- erwartet: 8 Tage: 3.2., 4.2., 17.3., 6.4., 20.7., 9.9., 24.11., 8.12.2025
+-- Schritt 4: Tage ohne Daten
+-- erwartet: 8 Tage, nämlich 3.2., 4.2., 17.3., 6.4., 20.7., 9.9., 24.11. und 8.12.2025
 WITH calendar AS (
     SELECT DATE '2025-01-01'
            + CAST(ROW_NUMBER() OVER (ORDER BY SEQ4()) - 1 AS INTEGER) AS calendar_date
