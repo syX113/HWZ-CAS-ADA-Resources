@@ -1,5 +1,5 @@
 -- Team C, Sprint 2b: dim_lager, ohne Historisierung
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_dim_lager.md
 --
 -- Objekt            mart.dim_lager

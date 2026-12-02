@@ -1,5 +1,5 @@
 -- Übergabe: Quality Gate für die fünf Governance-Angaben
--- Im Team, 5 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/40_qualitaet/governance_gate.md
 --
 -- Prüft           jede Tabelle und View in CORE und MART

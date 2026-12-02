@@ -1,5 +1,5 @@
 -- Team C, Sprint 1: Lagerverwaltung unverändert laden
--- Im Team, 40 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-c_lager.md
 --
 -- Objekte           raw_lager.bestand, raw_lager.lager

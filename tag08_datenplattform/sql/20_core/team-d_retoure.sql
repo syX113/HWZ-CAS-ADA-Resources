@@ -1,5 +1,5 @@
 -- Team D, Sprint 2a: Retouren typisieren, Bestellbezug und Ladeschnitt kennzeichnen
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure.md
 --
 -- Objekte           core.retoure, core.retourengrund

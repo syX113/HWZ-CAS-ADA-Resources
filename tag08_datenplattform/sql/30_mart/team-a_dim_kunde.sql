@@ -1,5 +1,5 @@
 -- Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --
 -- Objekt            mart.dim_kunde

@@ -1,7 +1,7 @@
 # Reflexion 3: Betrieb in drei Sätzen
 
-Im Team, 10 Minuten, danach 5 Minuten im Plenum. Jedes Team erklärt die
-Meldung eines anderen Teams.
+Im Team, danach Besprechung im Plenum. Jedes Team erklärt die Meldung eines
+anderen Teams.
 
 ## Ausgangslage
 

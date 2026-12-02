@@ -45,7 +45,7 @@ Event Time. Eine Bestellung vom 3. März erhält also die Version, die am
 
 ## Aufgabe 5.1: Fact Table laden
 
-Im Team, 40 Minuten, in der Datei des eigenen Teams.
+Im Team, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
@@ -69,7 +69,7 @@ Ende der Datei fest. Sie brauchen sie in Review 3.
 
 ## Aufgabe 5.2: Zwei Ladeläufe, zwei Ergebnisse
 
-Im Team, 10 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -110,7 +110,7 @@ Sie das in zwei Sätzen.
 
 ## Aufgabe 5.3: Bestand über die Zeit
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -138,7 +138,7 @@ Notieren Sie die Antwort an die Geschäftsleitung mit den beiden Zahlen.
 
 ## Aufgabe 5.4: Review 3, Abweichungen eingrenzen
 
-Im Plenum, 20 Minuten.
+Im Plenum.
 
 ### Ausgangslage
 

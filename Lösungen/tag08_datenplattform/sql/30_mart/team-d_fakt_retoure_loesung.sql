@@ -1,5 +1,5 @@
 -- Lösung: Team D, Sprint 3: fakt_retoure
--- Im Team, 40 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
 --

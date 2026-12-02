@@ -1,5 +1,5 @@
 -- Lösung: Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2 auf segment
--- Im Team, 30 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --

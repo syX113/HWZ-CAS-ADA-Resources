@@ -1,5 +1,5 @@
 -- Lösung: Übergabe: Quality Gate für die fünf Governance-Angaben
--- Im Team, 5 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/40_qualitaet/governance_gate.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/governance_gate.md
 --

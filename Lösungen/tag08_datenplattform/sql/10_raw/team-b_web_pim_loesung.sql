@@ -1,5 +1,5 @@
 -- Lösung: Team B, Sprint 1: PIM laden, Event Stream laden und laufend nachladen
--- Im Team, 40 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/10_raw/team-b_web_pim.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-b_web_pim.md
 --

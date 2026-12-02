@@ -46,7 +46,7 @@ Lieferung abweicht.
 
 ## Aufgabe 3.1: Core Layer aufbauen
 
-Im Team, 30 Minuten, in der Datei des eigenen Teams.
+Im Team, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
@@ -69,7 +69,7 @@ Ende 0 zeigen.
 
 ## Aufgabe 3.2: Bereinigen oder verwerfen
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -100,7 +100,7 @@ Notieren Sie je Fall Ihre Entscheidung und einen Satz Begründung.
 
 ## Aufgabe 3.3: Zwei Zahlen für Sessions
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 

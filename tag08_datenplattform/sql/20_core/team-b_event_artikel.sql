@@ -1,5 +1,5 @@
 -- Team B, Sprint 2a: Events zerlegen und deduplizieren, PIM typisieren
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-b_event_artikel.md
 --
 -- Objekte           core.event, View core.event_sitzung, core.artikel,

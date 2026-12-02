@@ -92,7 +92,7 @@ vertraulich, streng vertraulich. Zwei Regeln der Plattform:
 
 ## Aufgabe 1.1: Bus Matrix
 
-Im Plenum, 5 Minuten. Jedes Team spricht für seine Zeile.
+Im Plenum. Jedes Team spricht für seine Zeile.
 
 ### Ausgangslage
 
@@ -120,7 +120,7 @@ Vorlage.
 
 ## Aufgabe 1.2: Beschlüsse zur eigenen Dimension
 
-Im Team, 10 Minuten, für die eigene Dimension.
+Im Team, für die eigene Dimension.
 
 ### Ausgangslage
 
@@ -158,7 +158,7 @@ der Quelle: aufnehmen oder nicht, Type und eine kurze Begründung.
 
 ## Aufgabe 1.3: Ein Vorgang, zwei Kalendertage
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -184,7 +184,7 @@ Ansicht Monat für Monat vergleichen.
 
 ## Aufgabe 1.4: Gemeinsame Werte
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -213,7 +213,7 @@ Begründen Sie beide Entscheidungen kurz.
 
 ## Aufgabe 1.5: Data Contract der eigenen Dimension
 
-Im Team, 10 Minuten, für die eigene Dimension.
+Im Team, für die eigene Dimension.
 
 ### Ausgangslage
 
@@ -237,7 +237,7 @@ Am Ende liegt der Data Contract als YAML-Datei vor.
 
 ## Aufgabe 1.6: Reihenfolge beim Event Stream
 
-Zu zweit, 5 Minuten, danach erklärt Team B die Lösung im Plenum.
+Zu zweit, danach erklärt Team B die Lösung im Plenum.
 
 ### Ausgangslage
 

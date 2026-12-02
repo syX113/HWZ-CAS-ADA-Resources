@@ -1,5 +1,5 @@
 -- Team D, Sprint 2b: dim_grund, ohne Historisierung
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund.md
 --
 -- Objekt            mart.dim_grund

@@ -1,5 +1,5 @@
 -- Team A, Sprint 1: Shop-Backend und CRM unverändert laden
--- Im Team, 40 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm.md
 --
 -- Objekte           raw_shop.bestellung, raw_shop.bestellposition, raw_crm.kunde

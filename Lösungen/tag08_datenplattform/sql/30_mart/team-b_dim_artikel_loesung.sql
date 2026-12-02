@@ -1,5 +1,5 @@
 -- Lösung: Team B, Sprint 2b: dim_artikel, Slowly Changing Dimension Type 2 auf listenpreis
--- Im Team, 30 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_dim_artikel.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_dim_artikel.md
 --

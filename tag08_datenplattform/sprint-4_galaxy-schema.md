@@ -60,7 +60,7 @@ Datei: [sql/50_analyse/umsatz_je_ansicht.sql](sql/50_analyse/umsatz_je_ansicht.s
 
 ## Aufgabe 6.1: Umsatz je Ansicht
 
-Im Team, 15 Minuten. Alle Teams arbeiten mit derselben Datei.
+Im Team. Alle Teams arbeiten mit derselben Datei.
 
 ### Ausgangslage
 
@@ -84,7 +84,7 @@ Frage 2 und 3 mit je einem Satz.
 
 ## Aufgabe 6.2: Zwei Queries, zwei Summen
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -124,7 +124,7 @@ Beantworten Sie jede Frage mit einem Satz.
 
 ## Aufgabe 6.3: Darf das Ergebnis weitergegeben werden?
 
-Im Team, 10 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -145,7 +145,7 @@ Mail der Leitung in wenigen Sätzen.
 
 ## Aufgabe 6.4: Zusatz, Auswertung mit Python
 
-Im Team, 15 Minuten, als Zusatz bis 16.20 Uhr.
+Im Team, als Zusatz bis 16.20 Uhr.
 
 ### Ausgangslage
 

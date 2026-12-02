@@ -1,5 +1,5 @@
 -- Team C, Sprint 3: fakt_lagerbestand, Periodic Snapshot
--- Im Team, 40 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.md
 --
 -- Objekt            mart.fakt_lagerbestand

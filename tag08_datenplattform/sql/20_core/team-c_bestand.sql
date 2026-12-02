@@ -1,5 +1,5 @@
 -- Team C, Sprint 2a: Tagesbestände typisieren, fehlende Tage kennzeichnen
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-c_bestand.md
 --
 -- Objekte           core.bestand, core.bestand_tag, core.lager

@@ -1,5 +1,5 @@
 -- Lösung: Team A, Sprint 3: fakt_bestellung
--- Im Team, 40 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.md
 --

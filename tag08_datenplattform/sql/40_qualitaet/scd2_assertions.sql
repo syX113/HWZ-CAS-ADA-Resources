@@ -1,5 +1,5 @@
 -- Review 2: vier Assertions je Type-2-Dimension, geprüft von einem anderen Team
--- Im Team, 20 Minuten, jedes Team prüft die Dimension eines anderen Teams
+-- Im Team, jedes Team prüft die Dimension eines anderen Teams
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/40_qualitaet/scd2_assertions.md
 --
 -- Objekte           mart.dim_kunde (Team A), mart.dim_artikel (Team B)

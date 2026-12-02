@@ -47,7 +47,7 @@ Die vollständige Liste steht in der
 
 ## Aufgabe 2.1: Raw Layer laden
 
-Im Team, 40 Minuten, in der Datei des eigenen Teams.
+Im Team, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
@@ -71,7 +71,7 @@ Prüf-Queries fest, die am Ende der Datei stehen.
 
 ## Aufgabe 2.2: Der zweite Lauf
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -131,7 +131,7 @@ Notieren Sie die drei Zeilenzahlen und zu Frage 2 und 3 je einen Satz.
 
 ## Aufgabe 2.3: Abbruch beim Laden der Codeliste
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -159,12 +159,12 @@ Notieren Sie je Vorschlag die Zahl der Zeilen und den Text von G1.
 
 ## Aufgabe 2.4: Review 1, vollständig?
 
-Im Plenum, 15 Minuten.
+Im Plenum.
 
 ### Ausgangslage
 
 Ab Sprint 2a baut der Core Layer auf dem Raw Layer auf. Fehlt dort etwas,
-fehlt es in jeder späteren Zahl. Deshalb zeigt jedes Team in drei Minuten
+fehlt es in jeder späteren Zahl. Deshalb zeigt jedes Team kurz
 seine Zeilenzahl, eine Beispielzeile und einen Befund, den es nicht erwartet
 hat. Die anderen Teams fragen nach.
 

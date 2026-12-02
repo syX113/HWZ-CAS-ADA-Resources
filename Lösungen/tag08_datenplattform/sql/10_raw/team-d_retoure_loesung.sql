@@ -1,5 +1,5 @@
 -- Lösung: Team D, Sprint 1: Retourenportal unverändert laden
--- Im Team, 40 Minuten
+-- Im Team
 -- Aufgabe: tag08_datenplattform/sql/10_raw/team-d_retoure.sql
 -- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-d_retoure.md
 --

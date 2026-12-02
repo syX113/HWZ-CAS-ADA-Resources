@@ -12,7 +12,7 @@ fünf Governance-Angaben je Objekt. Die Reihenfolge aller Dateien steht in
 
 ## Aufgabe 7.1: Das Governance-Gate
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -38,7 +38,7 @@ Notieren Sie das Ergebnis des Gates und zu Frage 2 und 3 je einen Satz.
 
 ## Aufgabe 7.2: Übergabe an Tag 15
 
-Im Team, 5 Minuten, danach Tausch mit einem anderen Team.
+Im Team, danach Tausch mit einem anderen Team.
 
 ### Ausgangslage
 
@@ -61,7 +61,7 @@ Am Ende hat jedes Team ein README und eine Rückmeldung des anderen Teams.
 
 ## Aufgabe 7.3: Rückschau
 
-Im Team, 10 Minuten, danach 5 Minuten im Plenum.
+Im Team, danach Besprechung im Plenum.
 
 ### Ausgangslage
 

@@ -1,5 +1,5 @@
 -- Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
--- Im Team, 30 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
 --
 -- Objekte           core.bestellung, core.bestellposition, core.kunde_abzug

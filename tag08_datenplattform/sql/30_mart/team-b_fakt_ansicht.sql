@@ -1,5 +1,5 @@
 -- Team B, Sprint 3: fakt_ansicht aus dem Event Stream
--- Im Team, 40 Minuten
+-- Im Team
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.md
 --
 -- Objekt            mart.fakt_ansicht

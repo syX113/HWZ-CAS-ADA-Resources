@@ -1,5 +1,5 @@
 -- Sprint 4, alle Teams: Umsatz je Produktansicht, je Monat und Kategorie
--- Im Team, 15 Minuten, alle Teams arbeiten mit derselben Datei
+-- Im Team, alle Teams arbeiten mit derselben Datei
 -- Tipps und Lösung: Lösungen/tag08_datenplattform/sql/50_analyse/umsatz_je_ansicht.md
 --
 -- Frage             Wie viel Umsatz entsteht je Produktansicht, je Monat und

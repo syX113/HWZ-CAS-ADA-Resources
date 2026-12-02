@@ -37,7 +37,7 @@ Deshalb muss ihr Surrogate Key über alle Ladeläufe stabil bleiben.
 
 ## Aufgabe 4.1: Dimension laden
 
-Im Team, 30 Minuten, in der Datei des eigenen Teams.
+Im Team, in der Datei des eigenen Teams.
 
 ### Ausgangslage
 
@@ -60,7 +60,7 @@ dem ersten.
 
 ## Aufgabe 4.2: Type 2 auch auf dem Ort?
 
-Im Team, 5 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -95,7 +95,7 @@ Begründung.
 
 ## Aufgabe 4.3: Neu aufbauen oder nachführen
 
-Im Team, 10 Minuten.
+Im Team.
 
 ### Ausgangslage
 
@@ -139,7 +139,7 @@ entscheiden Sie, welche Fassung Team B übernimmt.
 
 ## Aufgabe 4.4: Review 2, Assertions gegenseitig prüfen
 
-Im Team, 20 Minuten. Jedes Team prüft die Dimension eines anderen Teams.
+Im Team. Jedes Team prüft die Dimension eines anderen Teams.
 
 ### Ausgangslage
 

@@ -1,7 +1,7 @@
 # Reflexion 2: Laden und Historie
 
-Zu zweit, je eine Person aus zwei verschiedenen Teams, 10 Minuten, danach
-5 Minuten im Plenum.
+Zu zweit, je eine Person aus zwei verschiedenen Teams, danach Besprechung im
+Plenum.
 
 ## Ausgangslage
 
