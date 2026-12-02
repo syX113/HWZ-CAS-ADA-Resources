@@ -90,8 +90,8 @@ FROM  (SELECT b.bestelltag, b.kunde_id
 -- Schritt 5 · Wo gehört der Status hin?
 -- Der Status steht in der Bestellung und in jeder Position. Die Query
 -- zählt Positionen, deren Status vom Status ihrer Bestellung abweicht.
--- Welche Anomalie aus der Normalisierung zeigt sich, und wo führen Sie den
--- Status im Modell?
+-- Welche Anomalie aus der Normalisierung (Tag 4) zeigt sich, und wo führen
+-- Sie den Status im Modell?
 SELECT b.status AS order_status,
        p.status AS line_status,
        COUNT(*) AS line_count

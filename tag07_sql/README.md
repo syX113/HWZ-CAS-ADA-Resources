@@ -33,9 +33,11 @@ ein Ergebnis» legt die Tabelle selbst an, falls sie fehlt.
 
 Die drei Kurzübungen prüfen das Verständnis, nicht die Syntax, und enden mit einer
 Besprechung im Plenum; die Leitfragen stehen am Ende der Lösung. Bei «Retourenquote je
-Monat» und «Ein abgeschlossenes Quartal» ist mehr als eine Antwort vertretbar. Im
-Zeitplan des Tages sind die Kurzübungen nicht enthalten: Zusammen brauchen sie 65 Minuten
-einschliesslich Plenum (15, 25 und 25). Die Kursleitung entscheidet, welche sie einsetzt.
+Monat» und «Ein abgeschlossenes Quartal» ist mehr als eine Antwort vertretbar.
+«Retourenquote je Monat» gehört zum Zeitplan von Teil 3 (25 Minuten einschliesslich
+Plenum). Die beiden anderen sind im Zeitplan nicht enthalten: Zusammen brauchen sie 40
+Minuten einschliesslich Plenum (15 und 25). Die Kursleitung entscheidet, ob sie eine davon
+einsetzt.
 
 Das Diagramm zeigt, wo die Tabellen des Tages entstehen. Übung 1 bis 3 lesen auch aus dem
 Raw Layer, weil manche Fehler nur dort sichtbar sind, etwa die Dubletten im CRM. Übung 4
