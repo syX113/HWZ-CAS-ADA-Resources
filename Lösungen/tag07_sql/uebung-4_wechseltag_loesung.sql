@@ -1,11 +1,18 @@
 -- Lösung: Mehr Zeilen als Positionen
+-- Format: Fehlersuche | Richtzeit: 10 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Aufgabe: tag07_sql/uebung-4_wechseltag.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-4_wechseltag.md
+
+-- ---------------------------------------------------------------
+-- Kurzfassung
 -- BETWEEN schliesst beide Grenzen ein. Am Wechseltag gilt gueltig_bis der
 -- alten Version = gueltig_ab der neuen; eine Position an diesem Tag trifft
 -- beide Versionen. Betroffen: 77 Positionen über dim_kunde (15.7. und
 -- 15.11.2025), 135 über dim_artikel (Preiswechsel), zusammen 212 Zeilen und
 -- 13'803.31 CHF zu viel.
 
--- Die Ladeabfrage des Kollegen
+
+-- ---------------------------------------------------------------
+-- Die Lade-Query des Kollegen
 -- erwartet: 71'845 Zeilen, 71'633 Positionen, 4'313'226.69
 WITH colleague_load AS (
     SELECT b.bestelltag,
@@ -29,6 +36,8 @@ SELECT COUNT(*)                                         AS row_count,
        SUM(umsatz)                                      AS revenue
 FROM   colleague_load;
 
+
+-- ---------------------------------------------------------------
 -- Schritt 2 und 3 · Doppelte Positionen je Dimension
 -- erwartet: über dim_kunde 77 Positionen, über dim_artikel 135, über beide 0;
 --           zusätzliche Zeilen 212, zusätzlicher Umsatz 13'803.31

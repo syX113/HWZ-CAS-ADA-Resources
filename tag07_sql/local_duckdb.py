@@ -16,9 +16,9 @@ load liest die Rohdaten (rund eine Minute) und führt danach die beiden
 Vorbereitungsskripte aus. Die Datenbankdateien liegen in ausgabe/tag07_duckdb/
 und werden nicht versioniert. --db-dir wählt einen anderen Ordner.
 
-Die Aufgaben sind in Snowflake-Syntax geschrieben. Wenige Ausdrücke kennt
+Die Aufgaben sind in Snowflake-Syntax geschrieben. Wenige Expressions kennt
 DuckDB nicht; das Skript übersetzt sie vor dem Ausführen (siehe TRANSLATIONS
-und MACROS). Anweisungen, die es nur in Snowflake gibt, etwa USE WAREHOUSE,
+und MACROS). Statements, die es nur in Snowflake gibt, etwa USE WAREHOUSE,
 überspringt es.
 """
 from __future__ import annotations
@@ -39,9 +39,9 @@ from tools import paths  # noqa: E402
 DAY_FOLDER = Path(__file__).resolve().parent
 DEFAULT_DB_DIR = paths.OUTPUT / "tag07_duckdb"
 CATALOGS = ["SHOP", "CRM", "PIM", "LAGER", "RETOURE", "ALTSYSTEM", "WEB", "REFERENZ", "ARBEIT"]
-PREPARATION = ["vorbereitung-1_kernschicht.sql", "vorbereitung-2_dimensionen.sql"]
+PREPARATION = ["vorbereitung-1_core-layer.sql", "vorbereitung-2_dimensionen.sql"]
 
-# Rohtabellen wie in Snowflake (Snowflake Setup/setup.sql): Spalte, Typ, Spalte in der Datei
+# Raw-Tabellen wie in Snowflake (Snowflake Setup/setup.sql): Spalte, Typ, Spalte in der Datei
 CSV = "CSV"
 TABLES = {
     "SHOP.RAW.BESTELLUNG": (paths.SHOP_ORDERS, "bestellung_*.csv", [
@@ -87,9 +87,9 @@ LATIN1 = {"ALTSYSTEM.RAW.ARTIKELCODE", "REFERENZ.RAW.RETOURENGRUND"}
 WITH_SOURCE_FILE = {"SHOP.RAW.BESTELLUNG", "SHOP.RAW.BESTELLPOSITION", "CRM.RAW.KUNDE",
                     "LAGER.RAW.BESTAND"}
 
-# Snowflake-Ausdrücke, die DuckDB anders schreibt (Muster, Ersatz)
+# Snowflake-Konstrukte, die DuckDB anders schreibt (Muster, Ersatz)
 TRANSLATIONS = [
-    # Pfad in eine VARIANT-Spalte mit Typumwandlung: satz:date::DATE
+    # Pfad in eine VARIANT-Spalte mit Cast: satz:date::DATE
     (r"\b([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?):([A-Za-z_]\w*)::\s*([A-Za-z_]+(?:\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)",
      r"CAST(\1->>'\2' AS \3)"),
     (r"\bTABLE\s*\(\s*GENERATOR\s*\(\s*ROWCOUNT\s*=>\s*(\d+)\s*\)\s*\)", r"range(\1)"),
@@ -117,7 +117,7 @@ MACROS = [
     "to_date(x) AS CAST(x AS DATE)",
     "to_varchar(x) AS CAST(x AS VARCHAR)",
 ]
-# Anweisungen, die nur in Snowflake Sinn ergeben und lokal übersprungen werden
+# Statements, die nur in Snowflake Sinn ergeben und lokal übersprungen werden
 SKIP = re.compile(r"^\s*(USE\s+(WAREHOUSE|ROLE|SECONDARY)|ALTER\s+(SESSION|WAREHOUSE|GIT)|"
                   r"GRANT|REVOKE|EXECUTE\s+IMMEDIATE|SHOW\s+GRANTS)\b", re.IGNORECASE)
 
@@ -154,7 +154,7 @@ def _files(folder: Path, pattern: str) -> list[str]:
 
 
 def load(db_dir: Path = DEFAULT_DB_DIR, preparation: bool = True) -> None:
-    """Lädt daten/ in die Rohtabellen und führt die Vorbereitung aus."""
+    """Lädt daten/ in die Raw-Tabellen und führt die Vorbereitung aus."""
     start = time.time()
     db_dir = Path(db_dir)
     for catalog in CATALOGS:
@@ -177,7 +177,7 @@ def load(db_dir: Path = DEFAULT_DB_DIR, preparation: bool = True) -> None:
             f"FROM read_csv(?, delim = ';', header = true, quote = '\"', all_varchar = true, "
             f"filename = true{encoding})", [files])
 
-    # Ereignisstrom: ein JSON-Satz je Zeile; quelldatei steht wie in Snowflake im Satz
+    # Event Stream: ein JSON-Satz je Zeile; quelldatei steht wie in Snowflake im Satz
     con.execute("CREATE TABLE WEB.RAW.EVENT (quelldatei VARCHAR NOT NULL, satz JSON, "
                 "geladen_am TIMESTAMP)")
     event_files = _files(paths.WEB / "erstlieferung", "events_*.jsonl.gz") + \
@@ -222,7 +222,7 @@ def load(db_dir: Path = DEFAULT_DB_DIR, preparation: bool = True) -> None:
 # SQL zerlegen, übersetzen, ausführen
 # --------------------------------------------------------------------------
 def split_statements(text: str) -> list[tuple[int, str]]:
-    """Zerlegt ein Skript in Anweisungen; liefert (Startzeile, Text ohne Kommentare)."""
+    """Zerlegt ein Skript in Statements; liefert (Startzeile, Text ohne Kommentare)."""
     statements, current, line, start_line = [], [], 1, None
     i, n = 0, len(text)
     while i < n:
@@ -274,7 +274,7 @@ def split_statements(text: str) -> list[tuple[int, str]]:
 
 
 def translate(statement: str) -> str | None:
-    """Übersetzt Snowflake-Ausdrücke; None heisst: lokal überspringen."""
+    """Übersetzt Snowflake-Konstrukte; None heisst: lokal überspringen."""
     if SKIP.match(statement):
         return None
     literals: list[str] = []
@@ -321,7 +321,7 @@ def print_table(columns: list[str], rows: list[tuple], limit: int = 50) -> None:
 
 
 def execute(con: duckdb.DuckDBPyConnection, statement: str):
-    """Führt eine Anweisung aus; liefert (Spalten, Zeilen) oder None."""
+    """Führt ein Statement aus; liefert (Spalten, Zeilen) oder None."""
     translated = translate(statement)
     if translated is None:
         return None
@@ -333,7 +333,7 @@ def execute(con: duckdb.DuckDBPyConnection, statement: str):
 
 def run_file(con: duckdb.DuckDBPyConnection, path: Path, echo: bool = True,
              limit: int = 50) -> int:
-    """Führt alle Anweisungen einer Datei aus; liefert die Zahl der Fehler."""
+    """Führt alle Statements einer Datei aus; liefert die Zahl der Fehler."""
     errors = 0
     for number, (line, statement) in enumerate(
             split_statements(Path(path).read_text(encoding="utf-8")), start=1):
@@ -363,7 +363,7 @@ def _is_status(columns: list[str]) -> bool:
 
 
 def shell(con: duckdb.DuckDBPyConnection) -> None:
-    """Einfache Eingabe: Anweisung tippen, mit Semikolon abschliessen."""
+    """Einfache Eingabe: Statement tippen, mit Semikolon abschliessen."""
     print("SQL eingeben und mit ; abschliessen. Ende mit exit;")
     buffer = []
     while True:
@@ -398,9 +398,9 @@ def main() -> None:
     run = sub.add_parser("run", help="SQL-Datei ausführen")
     run.add_argument("file", type=Path)
     run.add_argument("--limit", type=int, default=50, help="angezeigte Zeilen je Ergebnis")
-    query = sub.add_parser("query", help="eine einzelne Abfrage ausführen")
+    query = sub.add_parser("query", help="eine einzelne Query ausführen")
     query.add_argument("sql")
-    sub.add_parser("shell", help="Abfragen von Hand eingeben")
+    sub.add_parser("shell", help="Queries von Hand eingeben")
     args = parser.parse_args()
 
     if args.command == "load":
@@ -411,7 +411,7 @@ def main() -> None:
         errors = run_file(con, args.file, limit=args.limit)
         con.execute("CHECKPOINT ARBEIT")
         if errors:
-            print(f"\n{errors} Anweisung(en) mit Fehler")
+            print(f"\n{errors} Statement(s) mit Fehler")
             sys.exit(1)
     elif args.command == "query":
         result = execute(con, args.sql)

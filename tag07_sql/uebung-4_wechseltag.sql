@@ -1,30 +1,36 @@
--- ===========================================================================
 -- Mehr Zeilen als Positionen
--- Format: Fehlersuche · Richtzeit 10 Minuten
--- Daten: ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION,
---        ARBEIT.MART.DIM_KUNDE, ARBEIT.MART.DIM_ARTIKEL
--- Voraussetzung: vorbereitung-2_dimensionen.sql ist gelaufen.
--- ===========================================================================
---
--- Situation
--- Ein Kollege hat die Fact Table mit einer eigenen Ladeabfrage gebaut. Die
+-- Format: Fehlersuche | Richtzeit: 10 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Tipps und Lösung: Lösungen/tag07_sql/uebung-4_wechseltag.md
+
+-- ---------------------------------------------------------------
+-- Ausgangslage
+-- Ein Kollege hat die Fact Table mit einer eigenen Lade-Query gebaut. Die
 -- nächtliche Kontrolle meldet 71'845 Zeilen und 4'313'226.69 CHF Umsatz. Die
 -- Quelle hat sich nicht verändert: 71'633 Positionen nicht stornierter
--- Bestellungen mit 4'299'423.38 CHF. Seine Abfrage unterscheidet sich von
+-- Bestellungen mit 4'299'423.38 CHF. Seine Query unterscheidet sich von
 -- der Musterlösung in zwei Bedingungen.
---
+
+-- ---------------------------------------------------------------
+-- Daten
+-- ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION, ARBEIT.MART.DIM_KUNDE,
+-- ARBEIT.MART.DIM_ARTIKEL
+-- Voraussetzung: vorbereitung-2_dimensionen.sql ist gelaufen.
+
+-- ---------------------------------------------------------------
 -- Frage
 -- Welche Positionen erscheinen doppelt, und warum gerade diese?
---
--- Abgabe
+
+-- ---------------------------------------------------------------
+-- Ergebnis
 -- Die beiden fehlerhaften Bedingungen, Ihre Vorhersage, welche Positionen
 -- betroffen sind, die Zahl der betroffenen Positionen je Dimension, die
 -- Korrektur.
--- ===========================================================================
 
 
--- Die Ladeabfrage des Kollegen, ohne CREATE TABLE und gekürzt auf die
--- Spalten, die für die Fehlersuche nötig sind
+-- ---------------------------------------------------------------
+-- Die Lade-Query des Kollegen
+-- Ohne CREATE TABLE und gekürzt auf die Spalten, die für die Fehlersuche
+-- nötig sind.
 -- Grain gemeint: eine Zeile je Position einer nicht stornierten Bestellung.
 WITH colleague_load AS (
     SELECT b.bestelltag,
@@ -49,6 +55,7 @@ SELECT COUNT(*)                                         AS row_count,
 FROM   colleague_load;
 
 
+-- ---------------------------------------------------------------
 -- Schritt 1 · Vorhersage
 -- Die Gültigkeitszeiträume enden an dem Tag, an dem die nächste Version
 -- beginnt (gueltig_bis = gueltig_ab der Nachfolgerin). Welche Positionen
@@ -57,6 +64,7 @@ FROM   colleague_load;
 -- Ihre Vorhersage: ...
 
 
+-- ---------------------------------------------------------------
 -- Schritt 2 · Die doppelten Positionen finden
 -- Ergänzen Sie die Bedingung ???: Gesucht sind Positionen, die mehr als
 -- eine Zeile erzeugen. Zählen Sie getrennt, ob der Kunde oder der Artikel
@@ -91,6 +99,7 @@ ORDER  BY bestelltag
 LIMIT  20;
 
 
+-- ---------------------------------------------------------------
 -- Schritt 3 · Zählen und korrigieren
 -- Wie viele Positionen trifft der Fehler über dim_kunde, wie viele über
 -- dim_artikel? Wie gross ist der doppelt gezählte Umsatz? Schreiben Sie die

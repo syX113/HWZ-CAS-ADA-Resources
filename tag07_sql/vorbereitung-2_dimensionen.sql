@@ -1,26 +1,27 @@
--- vorbereitung-2_dimensionen.sql
+-- Vorbereitung 2: Dimensionen anlegen
 -- Legt die drei Dimensionen des Star Schemas in ARBEIT.MART an:
 -- DIM_DATUM, DIM_KUNDE (Type 2) und DIM_ARTIKEL (Type 2).
 -- Die Fact Table bauen Sie selbst (uebung-4_fact-table-laden.sql).
---
--- Voraussetzung: vorbereitung-1_kernschicht.sql ist gelaufen.
+
+-- ---------------------------------------------------------------
+-- Ausführen
+-- Voraussetzung: vorbereitung-1_core-layer.sql ist gelaufen.
 -- Wann: vor Übung 4, spätestens nach dem Kapitel zur Historisierung.
 -- Snowflake: nach ALTER GIT REPOSITORY WERKSTATT.GIT.KURSREPOSITORY FETCH;
 --   EXECUTE IMMEDIATE FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag07_sql/vorbereitung-2_dimensionen.sql;
 -- Lokal: erledigt der Befehl load von local_duckdb.py.
---
 -- Wiederholbar: Jeder Lauf baut die Dimensionen von Grund auf neu.
 
 CREATE SCHEMA IF NOT EXISTS ARBEIT.MART;
 
--- ---------------------------------------------------------------------------
--- DIM_DATUM. Grain: eine Zeile je Kalendertag.
+-- ---------------------------------------------------------------
+-- ARBEIT.MART.DIM_DATUM
+-- Grain: eine Zeile je Kalendertag.
 -- Der Zeitraum folgt aus den Bestellungen, gerundet auf ganze Monate
 -- (2025-01-01 bis 2025-12-31, 365 Zeilen). GENERATOR liefert 1000 leere
 -- Zeilen; ROW_NUMBER nummeriert sie lückenlos, SEQ4 allein wäre es nicht.
 -- datum_sid ist die Zahl JJJJMMTT, etwa 20250315. Feiertage: die landesweiten
 -- Feiertage der Schweiz aus REFERENZ.RAW.FEIERTAG (Nager.Date, 4 Tage).
--- ---------------------------------------------------------------------------
 CREATE OR REPLACE TABLE ARBEIT.MART.DIM_DATUM AS
 WITH bounds AS (
     SELECT CAST(DATE_TRUNC('month', MIN(bestelltag)) AS DATE) AS first_day,
@@ -51,16 +52,16 @@ FROM   days d
 LEFT JOIN holidays h ON h.holiday_date = d.datum
 WHERE  d.datum <= (SELECT last_day FROM bounds);
 
--- ---------------------------------------------------------------------------
--- DIM_KUNDE. Grain: eine Zeile je Kunde und Gültigkeitszeitraum.
+-- ---------------------------------------------------------------
+-- ARBEIT.MART.DIM_KUNDE
+-- Grain: eine Zeile je Kunde und Gültigkeitszeitraum.
 -- Type 2 für segment. Type 1 für ort und land: Sie ändern sich im Kursstand
 -- nie. Bei ort fehlt der Wert in einzelnen Abzügen (212 Kunden); ein
 -- fehlender Wert ist kein Umzug und erzeugt deshalb keine Version.
 -- Der Name fehlt bewusst: Keine Auswertung braucht ihn, und Personendaten
--- bleiben in der Kernschicht.
+-- bleiben im Core Layer.
 -- Erste Version ab erfasst_am, jede neue Version ab dem Tag des Abzugs.
 -- Halboffen: gueltig_ab <= Tag < gueltig_bis.
--- ---------------------------------------------------------------------------
 CREATE OR REPLACE SEQUENCE ARBEIT.MART.SEQ_KUNDE START WITH 1 INCREMENT BY 1;
 
 CREATE OR REPLACE TABLE ARBEIT.MART.DIM_KUNDE (
@@ -74,7 +75,7 @@ CREATE OR REPLACE TABLE ARBEIT.MART.DIM_KUNDE (
     ist_aktuell  BOOLEAN      NOT NULL
 );
 
--- Platzhalter für Bestellungen, deren Kunde im CRM fehlt
+-- Unknown Member für Bestellungen, deren Kunde im CRM fehlt
 INSERT INTO ARBEIT.MART.DIM_KUNDE
 VALUES (-1, 'UNBEKANNT', NULL, NULL, 'UNBEKANNT',
         DATE '1900-01-01', DATE '9999-12-31', TRUE);
@@ -152,11 +153,11 @@ FROM  (SELECT kunde_id, ort
 WHERE  d.kunde_id = s.kunde_id
   AND  d.ort IS DISTINCT FROM s.ort;
 
--- ---------------------------------------------------------------------------
--- DIM_ARTIKEL. Grain: eine Zeile je Artikel und Gültigkeitszeitraum.
+-- ---------------------------------------------------------------
+-- ARBEIT.MART.DIM_ARTIKEL
+-- Grain: eine Zeile je Artikel und Gültigkeitszeitraum.
 -- Type 2 für listenpreis. Das Ende einer Version ist der Beginn der nächsten
 -- (LEAD); die letzte Version bleibt offen bis 9999-12-31.
--- ---------------------------------------------------------------------------
 CREATE OR REPLACE TABLE ARBEIT.MART.DIM_ARTIKEL (
     artikel_sid  NUMBER(38,0) NOT NULL,   -- Surrogate Key
     artikel_id   VARCHAR(16)  NOT NULL,   -- Business Key
@@ -189,7 +190,10 @@ SELECT ROW_NUMBER() OVER (ORDER BY v.artikel_id, v.gueltig_ab) AS artikel_sid,
 FROM   versions v
 JOIN   ARBEIT.CORE.ARTIKEL a ON a.artikel_id = v.artikel_id;
 
--- Kontrolle: Sätze und aktuelle Sätze je Dimension, Platzhalter eingeschlossen
+
+-- ---------------------------------------------------------------
+-- Kontrolle
+-- Sätze und aktuelle Sätze je Dimension, Unknown Member eingeschlossen
 SELECT 'DIM_DATUM' AS table_name, COUNT(*) AS row_count, COUNT(*) AS current_count
 FROM   ARBEIT.MART.DIM_DATUM
 UNION ALL

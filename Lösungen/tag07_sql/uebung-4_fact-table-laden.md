@@ -1,29 +1,33 @@
 # Die Fact Table laden
 
+Aufgabe: [tag07_sql/uebung-4_fact-table-laden.sql](../../tag07_sql/uebung-4_fact-table-laden.sql)
+
 <details>
-<summary>Tipp 1</summary>
+<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
 
 Halboffen heisst: Der erste Tag gehört zum Zeitraum, der letzte nicht. Welche Vergleichsoperatoren drücken das aus? Und was liefert ein LEFT JOIN in `k.kunde_sid`, wenn keine Version passt?
 
 </details>
 
 <details>
-<summary>Tipp 2</summary>
+<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
 Lücken 1 und 2: `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis`, für den Artikel entsprechend. Lücke 3: `COALESCE(..., -1)`. Lücke 4 kennen Sie aus der Aufgabe «Ohne Stornierungen». In der Bilanz zählt ein Ausschluss die stornierten Positionen, der andere die Positionen, zu denen es keine Bestellung gibt (`NOT EXISTS`).
 
 </details>
 
 <details>
-<summary>Lösung</summary>
+<summary><strong>Lösung</strong></summary>
 
-**Schritt 1: Vorhersage**
+Lösungs-SQL: [uebung-4_fact-table-laden_loesung.sql](uebung-4_fact-table-laden_loesung.sql)
+
+### Schritt 1: Vorhersage
 
 - Zeilen: 71'633, eine je Position einer nicht stornierten Bestellung (Grain aus Übung 3).
 - `kunde_sid = -1`: mehr als 1'000. 1'495 Bestellungen haben keinen Stammsatz im CRM, davon 1'296 nicht storniert; jede hat eine oder mehrere Positionen.
 - `artikel_sid = -1`: 0, jede bestellte Artikelnummer hat eine Preisversion am Bestelltag.
 
-**Schritt 2: Ladeabfrage**
+### Schritt 2: Lade-Query
 
 - Lücke 1: `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis`
 - Lücke 2: `b.bestelltag >= a.gueltig_ab AND b.bestelltag < a.gueltig_bis`
@@ -32,7 +36,7 @@ Lücken 1 und 2: `b.bestelltag >= k.gueltig_ab AND b.bestelltag < k.gueltig_bis`
 
 Der Bestelltag gehört damit zu genau einer Version: Am Wechseltag endet die alte Version, die neue beginnt.
 
-**Schritt 3: Kontrollwerte**
+### Schritt 3: Kontrollwerte
 
 | Kontrollwert | Wert |
 |---|---:|
@@ -42,27 +46,25 @@ Der Bestelltag gehört damit zu genau einer Version: Am Wechseltag endet die alt
 | Zeilen mit `kunde_sid = -1` | 1'902 |
 | Zeilen mit `artikel_sid = -1` | 0 |
 
-Von den 1'902 Zeilen mit unbekanntem Kunden stammen 1'865 aus Bestellungen ab dem 15.11.2025; fast alle gehören zu Kunden, die nach dem letzten CRM-Abzug erfasst wurden. Die übrigen 37 liegen vor dem 15.11.2025 und tragen Kundennummern ausserhalb des Nummernkreises K000001 bis K100000. Der Platzhalter hält beide Gruppen sichtbar, statt sie zu verlieren: Ein INNER JOIN auf DIM_KUNDE hätte 116'831.80 CHF ohne Meldung entfernt.
+Von den 1'902 Zeilen mit unbekanntem Kunden stammen 1'865 aus Bestellungen ab dem 15.11.2025; fast alle gehören zu Kunden, die nach dem letzten CRM-Abzug erfasst wurden. Die übrigen 37 liegen vor dem 15.11.2025 und tragen Kundennummern ausserhalb des Nummernkreises K000001 bis K100000. Der Unknown Member hält beide Gruppen sichtbar, statt sie zu verlieren: Ein INNER JOIN auf DIM_KUNDE hätte 116'831.80 CHF ohne Meldung entfernt.
 
-**Schritt 4: Bilanz**
+### Schritt 4: Bilanz
 
 | Posten | Betrag (CHF) |
 |---|---:|
-| Quelle: alle Positionen der Kernschicht | 5'049'041.41 |
+| Quelle: alle Positionen des Core Layers | 5'049'041.41 |
 | ausgeschlossen: Positionen stornierter Bestellungen | 740'262.21 |
 | ausgeschlossen: Positionen ohne Bestellung | 9'355.82 |
 | Ziel: Fact Table | 4'299'423.38 |
 | unerklärte Differenz | 0.00 |
 
-Lücken: `WHERE b.status = 'storniert'` und `WHERE NOT EXISTS (SELECT 1 FROM ARBEIT.CORE.BESTELLUNG b WHERE b.bestell_id = p.bestell_id)`. Eine zweite Gegenprobe vergleicht den Umsatz je Monat aus Fact Table und Kernschicht in beide Richtungen; beide Richtungen ergeben 0 Abweichungen.
+Lücken: `WHERE b.status = 'storniert'` und `WHERE NOT EXISTS (SELECT 1 FROM ARBEIT.CORE.BESTELLUNG b WHERE b.bestell_id = p.bestell_id)`. Eine zweite Gegenprobe vergleicht den Umsatz je Monat aus Fact Table und Core Layer in beide Richtungen; beide Richtungen ergeben 0 Abweichungen.
 
-**Typische Denkfehler**
+### Typische Denkfehler
 
 - `BETWEEN` für den Gültigkeitszeitraum: Am Wechseltag trifft eine Position zwei Versionen (Aufgabe «Mehr Zeilen als Positionen»).
 - `status <> 'storniert'`: Die 31 Positionen der 25 Bestellungen ohne Status fehlen, 1'963.35 CHF.
-- INNER JOIN auf die Dimensionen statt LEFT JOIN mit Platzhalter.
+- INNER JOIN auf die Dimensionen statt LEFT JOIN mit Unknown Member.
 - Eine Bilanz mit einem Rest, der «klein» ist. Jeder Franken Differenz hat eine Ursache, die sich benennen lässt.
-
-Lösungs-SQL: [uebung-4_fact-table-laden_loesung.sql](uebung-4_fact-table-laden_loesung.sql)
 
 </details>

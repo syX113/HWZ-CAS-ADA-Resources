@@ -32,7 +32,7 @@ TASKS = ROOT / "tag07_sql"
 
 
 def results_of(con, path: Path) -> list[tuple[list[str], list[tuple]]]:
-    """Führt eine Datei aus und liefert die Ergebnisse aller Abfragen mit Daten."""
+    """Führt eine Datei aus und liefert die Ergebnisse aller Queries mit Daten."""
     collected = []
     for _, statement in local.split_statements(path.read_text(encoding="utf-8")):
         result = local.execute(con, statement)
@@ -69,7 +69,7 @@ def main() -> None:
     con = local.connect(args.db_dir)
 
     print("\nVorbereitung")
-    core = results_of(con, TASKS / "vorbereitung-1_kernschicht.sql")
+    core = results_of(con, TASKS / "vorbereitung-1_core-layer.sql")
     counts = rows_as_dict(core, 1, "table_name", "row_count")
     for table, expected in [("BESTELLUNG", 58110), ("BESTELLPOSITION", 84310),
                             ("KUNDE_ABZUG", 262764), ("KUNDE", 94043),
@@ -125,8 +125,8 @@ def main() -> None:
     print("\nuebung-1_bestellte-artikel")
     r = results_of(con, SOLUTIONS / "uebung-1_bestellte-artikel_loesung.sql")
     check("Zeilenbilanz", [row[1] for row in r[0][1]], [84169, 84177, 84310, 84318])
-    check("Summe vor Verbund", cell(r, 2, "sum_before_join"), 84186)
-    check("Summe nach Verbund", cell(r, 2, "sum_after_join"), 159446)
+    check("Summe vor Join", cell(r, 2, "sum_before_join"), 84186)
+    check("Summe nach Join", cell(r, 2, "sum_after_join"), 159446)
     check("anzahl_artikel mal Positionen", cell(r, 3, "sum_times_lines"), 159446)
     check("Positionen ohne Bestellung", rows_as_dict(r, 4, "origin", "line_count"),
           {"12.2.2025": 124, "andere Tage": 17})
@@ -146,8 +146,8 @@ def main() -> None:
     r = results_of(con, SOLUTIONS / "uebung-2_generiertes-sql-pruefen_loesung.sql")
     generated = {k: round(float(v), 2) for k, v in rows_as_dict(r, 1, "segment", "avg_order_value").items()}
     check("Assistent", generated, {"geschaeft": 108.53, "grosskunde": 270.27, "neu": 60.3, "privat": 51.09})
-    check("Zeilen nach Verbund", cell(r, 2, "row_count"), 183783)
-    check("Bestellungen nach Verbund", cell(r, 2, "order_count"), 48125)
+    check("Zeilen nach Join", cell(r, 2, "row_count"), 183783)
+    check("Bestellungen nach Join", cell(r, 2, "order_count"), 48125)
     check("ohne Status", cell(r, 4, "without_status"), 25)
     check("ohne Stammsatz", cell(r, 4, "without_master"), 1495)
     check("ohne Stammsatz, nicht storniert", cell(r, 4, "without_master_not_cancelled"), 1296)
@@ -171,6 +171,23 @@ def main() -> None:
     not_in = con.execute("SELECT COUNT(DISTINCT b.kunde_id) FROM SHOP.RAW.BESTELLUNG b "
                          "WHERE b.kunde_id NOT IN (SELECT r.kunde_id FROM RETOURE.RAW.RETOURE r)").fetchone()[0]
     check("Fassung C mit NOT IN", not_in, 0)
+
+    print("\nuebung-2_aussagen-zu-null")
+    r = results_of(con, SOLUTIONS / "uebung-2_aussagen-zu-null_loesung.sql")
+    check("Aussage 1", list(r[0][1][0]), [26, 27])
+    check("Aussage 2", list(r[1][1][0]), [1996, 1996, 60])
+    check("Aussage 2, richtiggestellt", cell(r, 3, "article_count"), 2056)
+    check("Aussage 3", cell(r, 4, "cancelled_revenue"), Decimal("740262.21"))
+    check("Aussage 4", rows_as_dict(r, 5, "condition_place", "row_count"),
+          {"Bedingung im ON": 58110, "Bedingung im WHERE": 11820})
+    check("Aussage 5", list(r[5][1][0]), [51187, 1, 107802, 56615])
+    check("Aussage 6, Kunden", [cell(r, 7, "customer_count"), cell(r, 7, "customers_with_revenue")],
+          [94043, 37798])
+    check("Aussage 6, Durchschnitte", [round(float(cell(r, 7, "avg_revenue")), 2),
+                                       round(float(cell(r, 7, "avg_revenue_all_customers")), 2)], [110.66, 44.48])
+    check("Aussage 6, Umsatz mit Stammsatz", cell(r, 7, "revenue_with_master"), Decimal("4182591.58"))
+    check("ohne Stammsatz, Kunden", cell(r, 8, "customers_without_master"), 1045)
+    check("ohne Stammsatz, Umsatz", cell(r, 8, "revenue_without_master"), Decimal("116831.80"))
 
     print("\nuebung-3_grain-der-fact-table")
     r = results_of(con, SOLUTIONS / "uebung-3_grain-der-fact-table_loesung.sql")
@@ -196,6 +213,36 @@ def main() -> None:
           ["2025-02-03", "2025-02-04", "2025-03-17", "2025-04-06",
            "2025-07-20", "2025-09-09", "2025-11-24", "2025-12-08"])
 
+    print("\nuebung-3_retourenquote")
+    r = results_of(con, SOLUTIONS / "uebung-3_retourenquote_loesung.sql")
+    check("Grain", list(r[0][1][0][:4]), [8581, 8581, 8581, 8580])
+    check("Zeitraum", [str(cell(r, 1, "first_return")), str(cell(r, 1, "last_return"))],
+          ["2025-01-03", "2026-01-10"])
+    check("Ladeschnitt, Retouren", rows_as_dict(r, 2, "period", "return_count"),
+          {"bis 31.12.2025": 8357, "ab 1.1.2026": 224})
+    check("Ladeschnitt, Wert", rows_as_dict(r, 2, "period", "returned"),
+          {"bis 31.12.2025": Decimal("509254.25"), "ab 1.1.2026": Decimal("14402.72")})
+    months = {row[0]: row for row in r[2][1]}
+    check("Quoten Januar, April, Dezember",
+          {m: (round(float(months[m][2]), 2), round(float(months[m][3]), 2)) for m in (1, 4, 12)},
+          {1: (9.58, 11.57), 4: (13.56, 12.21), 12: (11.12, 8.8)})
+    check("Umsatz Januar, April, Dezember", [months[m][1] for m in (1, 4, 12)],
+          [Decimal("238499.51"), Decimal("267887.86"), Decimal("599351.83")])
+    check("übrige Monate, grösster Abstand",
+          round(max(abs(float(months[m][2]) - float(months[m][3])) for m in months if m not in (1, 4, 12)), 2),
+          0.65)
+    check("Monatswechsel", [tuple(row) for row in r[3][1]],
+          [(3, 2025, 4, 121, Decimal("7722.17")), (4, 2025, 5, 85, Decimal("4585.00")),
+           (12, 2026, 1, 222, Decimal("14292.85"))])
+    check("Jahresquoten", [round(float(cell(r, 5, "pct_by_return_date")), 2),
+                           round(float(cell(r, 5, "pct_by_order_date")), 2)], [11.84, 11.71])
+    check("ohne gültige Bestellung", [cell(r, 6, "return_count"), cell(r, 6, "returned")],
+          [51, Decimal("5726.53")])
+    check("Fan-out, Zeilen", rows_as_dict(r, 7, "join_keys", "row_count"),
+          {"nur bestell_id": 15879, "bestell_id und artikel_id": 8318})
+    check("Fan-out, Wert", rows_as_dict(r, 7, "join_keys", "returned"),
+          {"nur bestell_id": Decimal("967185.50"), "bestell_id und artikel_id": Decimal("504734.94")})
+
     print("\nuebung-4_dim-kunde-nachvollziehen")
     r = results_of(con, SOLUTIONS / "uebung-4_dim-kunde-nachvollziehen_loesung.sql")
     check("neue Kunden 15.7.", cell(r, 1, "new_customers"), 6331)
@@ -207,8 +254,8 @@ def main() -> None:
     check("K000325", [row[2] for row in r[4][1]], ["neu", "privat", "geschaeft"])
     check("K000325 erste Version ab", str(cell(r, 5, "gueltig_ab")), "2024-08-31")
     for number in (6, 7, 8, 9):
-        check(f"Zusicherung {number - 5} DIM_KUNDE", cell(r, number, "violations"), 0)
-    check("Zusicherungen DIM_ARTIKEL", list(r[9][1][0]), [0, 0, 0, 0])
+        check(f"Assertion {number - 5} DIM_KUNDE", cell(r, number, "violations"), 0)
+    check("Assertions DIM_ARTIKEL", list(r[9][1][0]), [0, 0, 0, 0])
     check("ort als Type 2", rows_as_dict(r, 11, "change_type", "extra_versions"),
           {"nachher ohne Ort": 115, "vorher ohne Ort": 120})
 
@@ -252,10 +299,33 @@ def main() -> None:
           ("Outerwear & Coats", Decimal("35842.36")))
     check("Gegenprobe IS NOT DISTINCT FROM", list(r[2][1][0]), [27, 27, 0, 0])
     check("Gegenprobe mit =", list(r[3][1][0]), [1, 1])
-    check("Faktenzeilen März", cell(r, 5, "fact_rows"), 4610)
+    check("Zeilen der Fact Table, März", cell(r, 5, "fact_rows"), 4610)
     check("Umsatz März", cell(r, 5, "revenue"), Decimal("277673.41"))
     check("ohne Kategorie", cell(r, 5, "revenue_without_category"), Decimal("276.55"))
     check("kunde_sid ohne Dimensionszeile", cell(r, 6, "fact_rows_without_customer_row"), 0)
+
+    print("\nuebung-5_abgeschlossenes-quartal")
+    r = results_of(con, SOLUTIONS / "uebung-5_abgeschlossenes-quartal_loesung.sql")
+    check("Positionen erstes Quartal", cell(r, 1, "line_count"), 12393)
+    check("Umsatz erstes Quartal", cell(r, 1, "revenue"), Decimal("739204.39"))
+    check("«neu» am 15.7., Kunden", rows_as_dict(r, 2, "segment_on_0715", "customer_count"),
+          {"privat": 1433, "geschaeft": 130, "grosskunde": 1, "neu": 1})
+    check("«neu» am 15.7., Umsatz", rows_as_dict(r, 2, "segment_on_0715", "revenue"),
+          {"privat": Decimal("99992.67"), "geschaeft": Decimal("36884.44"), "grosskunde": Decimal("208.95"),
+           "neu": Decimal("0.00")})
+    check("spät erfasst", list(r[2][1][0][:3]), [24, 36, Decimal("1593.77")])
+    check("spät erfasst, Tage", [str(v) for v in r[2][1][0][3:]],
+          ["2025-03-15", "2025-03-28", "2025-03-19", "2025-03-31"])
+    readings = {row[0]: list(row[1:]) for row in r[3][1]}
+    check("vier Lesarten", readings, {
+        "UNBEKANNT": [Decimal("1910.77"), Decimal("317.00"), Decimal("317.00"), Decimal("317.00")],
+        "geschaeft": [Decimal("132791.05"), Decimal("197812.28"), Decimal("221187.79"), Decimal("132791.05")],
+        "grosskunde": [Decimal("5311.04"), Decimal("6795.32"), Decimal("7196.68"), Decimal("5311.04")],
+        "neu": [Decimal("137086.06"), Decimal("0.00"), Decimal("0.00"), Decimal("137086.06")],
+        "privat": [Decimal("462105.47"), Decimal("534279.79"), Decimal("510502.92"), Decimal("463699.24")]})
+    check("Summe je Lesart", [sum(v[i] for v in readings.values()) for i in range(4)],
+          [Decimal("739204.39")] * 4)
+    check("ohne Abzug", list(r[4][1][0]), [2, 2, Decimal("317.00")])
 
     print("\nAufgabendateien: nur beabsichtigte Fehler")
     expected_errors = {
@@ -265,12 +335,15 @@ def main() -> None:
         "uebung-1_reihenfolge-der-auswertung.sql": 2,
         "uebung-2_generiertes-sql-pruefen.sql": 1,
         "uebung-2_nie-oder-nicht.sql": 0,
+        "uebung-2_aussagen-zu-null.sql": 0,
         "uebung-3_grain-der-fact-table.sql": 0,
         "uebung-3_lagerbestand.sql": 1,
+        "uebung-3_retourenquote.sql": 0,
         "uebung-4_dim-kunde-nachvollziehen.sql": 0,
         "uebung-4_fact-table-laden.sql": 2,
         "uebung-4_wechseltag.sql": 1,
         "uebung-5_zwei-fassungen.sql": 1,
+        "uebung-5_abgeschlossenes-quartal.sql": 0,
     }
     for name, expected in expected_errors.items():
         check(f"Fehler in {name}", count_errors(con, TASKS / name), expected)

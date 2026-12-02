@@ -1,15 +1,22 @@
 -- Lösung: Die Fact Table laden
+-- Format: Lücken ergänzen und Bilanz | Richtzeit: 20 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Aufgabe: tag07_sql/uebung-4_fact-table-laden.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-4_fact-table-laden.md
+
+-- ---------------------------------------------------------------
+-- Kurzfassung
 -- 71'633 Zeilen, 4'299'423.38 CHF, 1'902 Zeilen mit kunde_sid = -1, keine
 -- mit artikel_sid = -1. Bilanz: 5'049'041.41 - 740'262.21 - 9'355.82
 -- = 4'299'423.38, unerklärt 0.00.
 
--- Schritt 2 · Ladeabfrage
+
+-- ---------------------------------------------------------------
+-- Schritt 2 · Lade-Query
 -- Grain: eine Zeile je Position einer nicht stornierten Bestellung.
 CREATE OR REPLACE TABLE ARBEIT.MART.FAKT_BESTELLUNG AS
 SELECT d.datum_sid,
        COALESCE(k.kunde_sid, -1)    AS kunde_sid,       -- Lücke 3
        COALESCE(a.artikel_sid, -1)  AS artikel_sid,
-       b.bestell_id,                                     -- degenerierte Dimension
+       b.bestell_id,                                     -- Degenerate Dimension
        p.position_nr,
        b.kanal,
        p.menge,                                          -- additiv
@@ -27,6 +34,8 @@ LEFT JOIN ARBEIT.MART.DIM_ARTIKEL a
       AND b.bestelltag <  a.gueltig_bis
 WHERE  b.status IS DISTINCT FROM 'storniert';            -- Lücke 4
 
+
+-- ---------------------------------------------------------------
 -- Schritt 3 · Kontrollwerte
 -- erwartet: 71'633 · 4'299'423.38 · 49'446 · 1'902 · 0
 SELECT COUNT(*)                                           AS row_count,
@@ -49,6 +58,8 @@ WHERE  f.kunde_sid = -1
 GROUP  BY period
 ORDER  BY period;
 
+
+-- ---------------------------------------------------------------
 -- Schritt 4 · Bilanz
 -- erwartet: 5'049'041.41 · 740'262.21 · 9'355.82 · 4'299'423.38 · 0.00
 WITH source AS (
@@ -82,7 +93,7 @@ CROSS JOIN excluded_without_order w
 CROSS JOIN target t;
 
 -- Gegenprobe auf zweitem Weg: Umsatz je Monat aus der Fact Table gegen die
--- Kernschicht, in beide Richtungen verglichen. erwartet: 0 und 0
+-- Core Layer, in beide Richtungen verglichen. erwartet: 0 und 0
 WITH fact_month AS (
     SELECT d.monat AS order_month, SUM(f.umsatz) AS revenue
     FROM   ARBEIT.MART.FAKT_BESTELLUNG f

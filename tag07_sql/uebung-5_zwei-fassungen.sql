@@ -1,27 +1,33 @@
--- ===========================================================================
 -- Zwei Fassungen, ein Ergebnis
--- Format: Zwei Lösungen vergleichen · Richtzeit 10 Minuten
--- Daten: ARBEIT.MART.FAKT_BESTELLUNG, ARBEIT.MART.DIM_DATUM,
---        ARBEIT.MART.DIM_KUNDE, ARBEIT.MART.DIM_ARTIKEL
--- ===========================================================================
---
--- Situation
+-- Format: Zwei Lösungen vergleichen | Richtzeit: 10 Minuten | Sozialform: zu zweit
+-- Tipps und Lösung: Lösungen/tag07_sql/uebung-5_zwei-fassungen.md
+
+-- ---------------------------------------------------------------
+-- Ausgangslage
 -- Der Monatsbericht März zeigt den Umsatz je Kategorie. Zwei Kolleginnen
 -- haben je eine Fassung geschrieben. Ab Tag 8 läuft der Bericht jede Nacht
 -- auf der gemeinsamen Instanz; die Fact Table wächst dort mit jedem Monat.
---
+
+-- ---------------------------------------------------------------
+-- Daten
+-- ARBEIT.MART.FAKT_BESTELLUNG, ARBEIT.MART.DIM_DATUM, ARBEIT.MART.DIM_KUNDE,
+-- ARBEIT.MART.DIM_ARTIKEL
+
+-- ---------------------------------------------------------------
 -- Frage
 -- Liefern beide Fassungen dasselbe? Welche Fassung lässt Snowflake weniger
 -- lesen, und an welcher Stelle?
---
--- Abgabe
+
+-- ---------------------------------------------------------------
+-- Ergebnis
 -- Das Ergebnis der Gegenprobe, je Fassung die Hebel, die verletzt sind,
 -- und je Fassung die Angaben aus dem Query Profile (nur in Snowflake).
--- ===========================================================================
 
 
--- Zwischenstand: Falls Sie die Fact Table noch nicht geladen haben, legt
--- diese Anweisung sie an. Eine vorhandene Tabelle bleibt unverändert.
+-- ---------------------------------------------------------------
+-- Zwischenstand
+-- Falls Sie die Fact Table noch nicht geladen haben, legt dieses Statement
+-- sie an. Eine vorhandene Tabelle bleibt unverändert.
 CREATE TABLE IF NOT EXISTS ARBEIT.MART.FAKT_BESTELLUNG AS
 SELECT d.datum_sid,
        COALESCE(k.kunde_sid, -1)   AS kunde_sid,
@@ -38,11 +44,15 @@ LEFT JOIN ARBEIT.MART.DIM_ARTIKEL a
       AND b.bestelltag >= a.gueltig_ab AND b.bestelltag < a.gueltig_bis
 WHERE  b.status IS DISTINCT FROM 'storniert';
 
--- Nur in Snowflake: Ohne diese Zeile beantwortet Snowflake eine wiederholte
--- Abfrage aus dem Ergebnis-Cache, und das Query Profile zeigt keinen Scan.
+
+-- ---------------------------------------------------------------
+-- Nur in Snowflake
+-- Ohne diese Zeile beantwortet Snowflake eine wiederholte Query aus dem
+-- Result Cache, und das Query Profile zeigt keinen Scan.
 ALTER SESSION SET USE_CACHED_RESULT = FALSE;
 
 
+-- ---------------------------------------------------------------
 -- Fassung A
 WITH fact AS (
     SELECT * FROM ARBEIT.MART.FAKT_BESTELLUNG
@@ -57,6 +67,8 @@ WHERE  YEAR(d.datum) = 2025 AND MONTH(d.datum) = 3
 GROUP  BY a.kategorie
 ORDER  BY revenue DESC;
 
+
+-- ---------------------------------------------------------------
 -- Fassung B
 WITH march AS (
     SELECT f.artikel_sid, SUM(f.umsatz) AS revenue
@@ -72,15 +84,17 @@ GROUP  BY a.kategorie
 ORDER  BY revenue DESC;
 
 
+-- ---------------------------------------------------------------
 -- Schritt 1 · Vorhersage
 -- Liefern A und B dieselben Zeilen? Kann der JOIN mit DIM_KUNDE in A Zeilen
--- verlieren oder vervielfachen? Begründen Sie mit dem Platzhalter -1.
+-- verlieren oder vervielfachen? Begründen Sie mit dem Unknown Member -1.
 -- Ihre Vorhersage: ...
 
 
+-- ---------------------------------------------------------------
 -- Schritt 2 · Gegenprobe
 -- Vergleichen Sie beide Ergebnisse in beide Richtungen. Erwartet: 0 und 0.
--- Ergänzen Sie die Verbundbedingung ???. Eine Kategorie fehlt bei 60
+-- Ergänzen Sie die Join-Bedingung ???. Eine Kategorie fehlt bei 60
 -- Artikeln; überlegen Sie, was ein Vergleich mit = bei NULL ergibt.
 WITH version_a AS (
     SELECT a.kategorie, SUM(f.umsatz) AS revenue
@@ -110,17 +124,19 @@ SELECT (SELECT COUNT(*) FROM version_a)                     AS rows_a,
                             AND x.revenue = y.revenue))    AS only_in_b;
 
 
+-- ---------------------------------------------------------------
 -- Schritt 3 · Die Hebel
 -- Prüfen Sie Fassung A gegen die vier Hebel: gelesene Spalten, gelesene
--- Partitionen, Zahl der Zeilen in Verbunden, Zahl der Verbunde.
+-- Partitions, Zahl der Zeilen in Joins, Zahl der Joins.
 -- Welcher Hebel ist verletzt, welcher nur scheinbar?
 -- A: ...
 -- B: ...
 
 
+-- ---------------------------------------------------------------
 -- Schritt 4 · Nur in Snowflake: Query Profile
 -- Führen Sie A und B aus und öffnen Sie je das Query Profile (Query History,
--- Abfrage wählen, Query Profile). Notieren Sie je Fassung: Partitions
+-- Query wählen, Query Profile). Notieren Sie je Fassung: Partitions
 -- scanned und Partitions total, Bytes scanned, Zahl der TableScans.
 -- Was zeigt sich bei rund 72'000 Zeilen, was erst bei einer Fact Table mit
 -- Millionen Zeilen über mehrere Jahre?

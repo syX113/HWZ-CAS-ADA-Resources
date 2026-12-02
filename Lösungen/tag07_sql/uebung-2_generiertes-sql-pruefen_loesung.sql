@@ -1,9 +1,16 @@
 -- Lösung: Generiertes SQL prüfen
+-- Format: Code lesen und Fehlersuche | Richtzeit: 9 Minuten | Sozialform: zu zweit
+-- Aufgabe: tag07_sql/uebung-2_generiertes-sql-pruefen.sql | Tipps und Begründung: Lösungen/tag07_sql/uebung-2_generiertes-sql-pruefen.md
+
+-- ---------------------------------------------------------------
+-- Kurzfassung
 -- Gemittelt wird über Positionen statt über Bestellungen, und jede Position
 -- erscheint so oft, wie ihr Kunde Zeilen in CRM.RAW.KUNDE hat. Der Wert für
 -- «privat» ist 68.70 statt 51.09.
 
--- Die Abfrage des Assistenten
+
+-- ---------------------------------------------------------------
+-- Die Query des Assistenten
 -- erwartet: geschaeft 108.53, grosskunde 270.27, neu 60.30, privat 51.09
 SELECT k.segment,
        ROUND(AVG(p.menge * CAST(REPLACE(p.einzelpreis, ',', '.') AS NUMBER(12,2))), 2) AS avg_order_value
@@ -14,7 +21,9 @@ WHERE  b.status <> 'storniert'
 GROUP  BY k.segment
 ORDER  BY k.segment;
 
--- Schritt 2 · Zeilen nach den Verbunden
+
+-- ---------------------------------------------------------------
+-- Schritt 2 · Zeilen nach den Joins
 -- erwartet: 183'783 Zeilen aus 48'125 Bestellungen; gemeint wären 71'633
 -- Positionen aus 49'446 Bestellungen
 SELECT COUNT(*)                     AS row_count,
@@ -24,6 +33,9 @@ JOIN   SHOP.RAW.BESTELLPOSITION p ON p.bestell_id = b.bestell_id
 JOIN   CRM.RAW.KUNDE k            ON k.kunde_id = b.kunde_id
 WHERE  b.status <> 'storniert';
 
+
+-- ---------------------------------------------------------------
+-- Schritt 3 · Fehler benennen
 -- Kontrollwert zu Fehler 1: Zeilen je Kunde in CRM.RAW.KUNDE
 -- erwartet: 262'878 Zeilen für 94'043 Kunden, also bis zu drei Abzüge und Dubletten
 SELECT COUNT(*) AS row_count, COUNT(DISTINCT kunde_id) AS customer_count
@@ -38,6 +50,8 @@ SELECT SUM(CASE WHEN b.status IS NULL THEN 1 ELSE 0 END) AS without_status,
 FROM   ARBEIT.CORE.BESTELLUNG b
 LEFT JOIN ARBEIT.CORE.KUNDE k ON k.kunde_id = b.kunde_id;
 
+
+-- ---------------------------------------------------------------
 -- Schritt 4 · Korrigierte Fassung
 -- erwartet: geschaeft 5'148 Bestellungen, 211.30 · grosskunde 65, 629.96 ·
 --           neu 6'079, 85.80 · ohne Stammsatz 1'296, 90.15 · privat 36'858, 68.70

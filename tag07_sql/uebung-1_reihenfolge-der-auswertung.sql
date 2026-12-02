@@ -1,27 +1,32 @@
--- ===========================================================================
 -- Die drei stärksten Kategorien je Monat
--- Format: Zeilen ordnen und Vorhersage · Richtzeit 7 Minuten
--- Daten: ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION, ARBEIT.CORE.ARTIKEL
--- ===========================================================================
---
--- Situation
+-- Format: Zeilen ordnen und Vorhersage | Richtzeit: 7 Minuten | Sozialform: einzeln, Abgleich zu zweit
+-- Tipps und Lösung: Lösungen/tag07_sql/uebung-1_reihenfolge-der-auswertung.md
+
+-- ---------------------------------------------------------------
+-- Ausgangslage
 -- Das Category Management will für jeden Monat 2025 die drei Kategorien mit
 -- dem höchsten Umsatz sehen, ohne stornierte Bestellungen. Eine Kollegin hat
--- die Abfrage geschrieben; beim Kopieren sind die Klauseln durcheinander
+-- die Query geschrieben; beim Kopieren sind die Klauseln durcheinander
 -- geraten.
---
+
+-- ---------------------------------------------------------------
+-- Daten
+-- ARBEIT.CORE.BESTELLUNG, ARBEIT.CORE.BESTELLPOSITION, ARBEIT.CORE.ARTIKEL
+
+-- ---------------------------------------------------------------
 -- Frage
 -- In welcher Reihenfolge wertet die Datenbank die Klauseln aus, und welche
 -- der vier Fassungen in Schritt 2 laufen?
---
--- Abgabe
+
+-- ---------------------------------------------------------------
+-- Ergebnis
 -- Die Reihenfolge als Buchstabenfolge, je Fassung «läuft» oder «Fehler» mit
 -- einem Satz Begründung, die Zeilenzahl des Ergebnisses.
--- ===========================================================================
 
 
+-- ---------------------------------------------------------------
 -- Schritt 1 · Zeilen ordnen
--- Die sieben Bausteine der Abfrage, ungeordnet:
+-- Die sieben Bausteine der Query, ungeordnet:
 --   A  ORDER BY month_nr, revenue_rank
 --   B  QUALIFY revenue_rank <= 3
 --   C  GROUP BY MONTH(b.bestelltag), a.kategorie
@@ -39,6 +44,7 @@
 -- Wie viele Zeilen erwarten Sie im Ergebnis? ...
 
 
+-- ---------------------------------------------------------------
 -- Schritt 2 · Vier Fassungen, vorher entscheiden
 -- Notieren Sie je Fassung «läuft» oder «Fehler», bevor Sie ausführen.
 -- Führen Sie danach jede Fassung einzeln aus und lesen Sie die Meldung.
@@ -85,6 +91,7 @@ WHERE  b.status IS DISTINCT FROM 'storniert'
 GROUP  BY MONTH(b.bestelltag), a.kategorie;
 
 
--- Schritt 3 · Die Abfrage aus Schritt 1 in richtiger Schreibweise
--- Setzen Sie die Bausteine A bis F zusammen und führen Sie die Abfrage aus.
+-- ---------------------------------------------------------------
+-- Schritt 3 · Die Query aus Schritt 1 in richtiger Schreibweise
+-- Setzen Sie die Bausteine A bis F zusammen und führen Sie die Query aus.
 -- Stimmt die Zeilenzahl mit Ihrer Erwartung überein?

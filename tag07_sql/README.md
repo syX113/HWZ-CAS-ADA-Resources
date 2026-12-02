@@ -1,20 +1,77 @@
-# Tag 7 · SQL Basics für Analysten
+# Tag 7: SQL Basics für Analysten
 
-Übungen als SQL-Dateien in Snowflake-Syntax. Jede Datei beginnt mit Situation, Frage und Abgabe; danach folgen die Schritte mit vorgegebenen Abfragen. `???` markiert eine Lücke, `...` eine Stelle für Ihre Notiz. Lösungen mit gestuften Tipps liegen in [`Lösungen/tag07_sql/`](../Lösungen/tag07_sql/).
+Übungen zum Kurstag als SQL-Dateien in Snowflake-Syntax. Aus den Raw-Tabellen des
+Kursstands 2025 entsteht im Lauf des Tages ein geprüftes, historisiertes Star Schema in
+der Datenbank `ARBEIT`: der bereinigte Core Layer in `ARBEIT.CORE`, Dimensionen und Fact
+Table in `ARBEIT.MART`. In den Dateien markiert `???` eine Lücke und `...` eine Stelle
+für Ihre Notiz.
 
-Die Daten sind der Kursstand des Geschäftsjahres 2025 in den Rohtabellen `SHOP.RAW`, `CRM.RAW`, `PIM.RAW`, `LAGER.RAW` und `RETOURE.RAW`. Eigene Tabellen entstehen in der Datenbank `ARBEIT`: die bereinigte Kernschicht in `ARBEIT.CORE`, das Star Schema in `ARBEIT.MART`.
+## Ablauf
 
-## Start in Snowflake
+| Nr. | Aufgabe | Format | Richtzeit | nach Teil |
+|---:|---|---|---|---|
+| 1 | Übung 1: [Wie viele Kunden haben wir?](uebung-1_wie-viele-kunden.sql) | Grain bestimmen | 8 min | 1 Queries formulieren |
+| 2 | Übung 1: [Ohne Stornierungen](uebung-1_ohne-stornierungen.sql) | Vorhersage | 7 min | 1 Queries formulieren |
+| 3 | Übung 1: [Bestellte Artikel](uebung-1_bestellte-artikel.sql) | Zeilenbilanz und Fehlersuche | 8 min | 1 Queries formulieren |
+| 4 | Übung 1: [Die drei stärksten Kategorien je Monat](uebung-1_reihenfolge-der-auswertung.sql) | Zeilen ordnen und Vorhersage | 7 min | 1 Queries formulieren |
+| 5 | Kurzübung: [Sechs Aussagen zu NULL](uebung-2_aussagen-zu-null.sql) | Aussagen prüfen | 10 min, dazu 5 min Plenum | 2 Queries absichern |
+| 6 | Übung 2: [Generiertes SQL prüfen](uebung-2_generiertes-sql-pruefen.sql) | Code lesen und Fehlersuche | 9 min | 2 Queries absichern |
+| 7 | Übung 2: [Nie oder nicht](uebung-2_nie-oder-nicht.sql) | Zwei Lösungen vergleichen | 6 min | 2 Queries absichern |
+| 8 | Übung 3: [Grain der Fact Table](uebung-3_grain-der-fact-table.sql) | Modellentwurf mit Entscheidung | 8 min | 3 Modellieren |
+| 9 | Übung 3: [Lagerbestand plausibilisieren](uebung-3_lagerbestand.sql) | Zahl plausibilisieren | 7 min | 3 Modellieren |
+| 10 | Kurzübung: [Retourenquote je Monat](uebung-3_retourenquote.sql) | Grain für zwei Fachfragen begründen | 15 min, dazu 10 min Plenum | 3 Modellieren |
+| 11 | Übung 4: [Die Kundendimension nachvollziehen](uebung-4_dim-kunde-nachvollziehen.sql) | Code lesen, Vorhersage, Prüfung | 13 min | 4 Historisieren, Kosten & Übergabe |
+| 12 | Übung 4: [Die Fact Table laden](uebung-4_fact-table-laden.sql) | Lücken ergänzen und Bilanz | 20 min | 4 Historisieren, Kosten & Übergabe |
+| 13 | Übung 4: [Mehr Zeilen als Positionen](uebung-4_wechseltag.sql) | Fehlersuche | 10 min | 4 Historisieren, Kosten & Übergabe |
+| 14 | Übung 5: [Zwei Fassungen, ein Ergebnis](uebung-5_zwei-fassungen.sql) | Zwei Lösungen vergleichen | 10 min | 4 Historisieren, Kosten & Übergabe |
+| 15 | Kurzübung: [Ein abgeschlossenes Quartal](uebung-5_abgeschlossenes-quartal.sql) | Erklärung in drei Sätzen, Abwägung mit Kipppunkt | 15 min, dazu 10 min Plenum | 4 Historisieren, Kosten & Übergabe |
 
-Voraussetzung: Einmal vor dem Kurstag `Snowflake Setup/setup.sql` im eigenen Konto ausführen, Anleitung in [`Snowflake Setup/README.md`](../Snowflake%20Setup/README.md). Das Skript legt das Warehouse CAS_WH, die Rohdatenbanken, die leere Datenbank `ARBEIT` und die Verbindung `WERKSTATT.GIT.KURSREPOSITORY` an.
+Übung 1 dauert 30 Minuten, Übung 2 und Übung 3 je 15 Minuten. Übung 4 dauert 43 Minuten,
+danach folgen 12 Minuten Besprechung; Übung 5 dauert 10 Minuten. Jede Aufgabe ist einzeln
+lösbar. «Die Fact Table laden» erzeugt `ARBEIT.MART.FAKT_BESTELLUNG`; «Zwei Fassungen,
+ein Ergebnis» legt die Tabelle selbst an, falls sie fehlt.
 
-1. Im Snowsight mit dem eigenen Konto anmelden. Rolle ACCOUNTADMIN und Warehouse CAS_WH wählen, falls sie nicht voreingestellt sind.
-2. Einen Workspace aus dem Kursrepository anlegen: «Projects», «Workspaces», «From Git repository». Repository URL `https://github.com/syX113/hzw-ada-data-setup`, API Integration `GITHUB_INTEGRATION`, Option «Public repository». Der Workspace braucht dafür kein Git-Repository-Objekt. Die Dateien dieses Ordners liegen dort unter `tag07_sql/`.
-3. Die Kernschicht anlegen, einmal zu Beginn des Tages. `FETCH` holt den neuesten Stand in das Git-Repository-Objekt, aus dem `EXECUTE IMMEDIATE FROM` die Datei liest:
+Die drei Kurzübungen prüfen das Verständnis, nicht die Syntax, und enden mit einer
+Besprechung im Plenum; die Leitfragen stehen am Ende der Lösung. Bei «Retourenquote je
+Monat» und «Ein abgeschlossenes Quartal» ist mehr als eine Antwort vertretbar. Im
+Zeitplan des Tages sind die Kurzübungen nicht enthalten: Zusammen brauchen sie 65 Minuten
+einschliesslich Plenum (15, 25 und 25). Die Kursleitung entscheidet, welche sie einsetzt.
+
+Das Diagramm zeigt, wo die Tabellen des Tages entstehen. Übung 1 bis 3 lesen auch aus dem
+Raw Layer, weil manche Fehler nur dort sichtbar sind, etwa die Dubletten im CRM. Übung 4
+und 5 arbeiten im Mart, also in `ARBEIT.MART`.
+
+```mermaid
+flowchart LR
+    R["Raw Layer<br/>SHOP, CRM, PIM, LAGER, RETOURE"] -->|"Vorbereitung 1"| C["Core Layer<br/>ARBEIT.CORE"]
+    C -->|"Vorbereitung 2"| D["Mart: Dimensionen<br/>DIM_DATUM, DIM_KUNDE, DIM_ARTIKEL"]
+    C -->|"Übung 4"| F["Mart: Fact Table<br/>FAKT_BESTELLUNG"]
+    D --> F
+```
+
+## Vorbereitung
+
+> [!IMPORTANT]
+> Vor dem Kurstag einmal `Snowflake Setup/setup.sql` im eigenen Konto ausführen, Anleitung
+> in [Snowflake Setup/README.md](../Snowflake%20Setup/README.md). Das Skript legt das
+> Warehouse `CAS_WH`, die Raw-Datenbanken, die leere Datenbank `ARBEIT` und die Verbindung
+> `WERKSTATT.GIT.KURSREPOSITORY` an.
+
+### In Snowflake
+
+1. In Snowsight mit dem eigenen Konto anmelden. Rolle `ACCOUNTADMIN` und Warehouse
+   `CAS_WH` wählen, falls sie nicht voreingestellt sind.
+2. Einen Workspace aus dem Kursrepository anlegen: «Projects», «Workspaces», «From Git
+   repository». Repository URL `https://github.com/syX113/hzw-ada-data-setup`, API
+   Integration `GITHUB_INTEGRATION`, Option «Public repository». Der Workspace braucht
+   dafür kein Git-Repository-Objekt. Die Dateien dieses Ordners liegen dort unter
+   `tag07_sql/`.
+3. Zu Beginn des Tages den Core Layer anlegen. `FETCH` holt den neuesten Stand in das
+   Git-Repository-Objekt, aus dem `EXECUTE IMMEDIATE FROM` die Datei liest:
 
    ```sql
    ALTER GIT REPOSITORY WERKSTATT.GIT.KURSREPOSITORY FETCH;
-   EXECUTE IMMEDIATE FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag07_sql/vorbereitung-1_kernschicht.sql;
+   EXECUTE IMMEDIATE FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag07_sql/vorbereitung-1_core-layer.sql;
    ```
 
 4. Vor Übung 4 die Dimensionen anlegen:
@@ -23,14 +80,44 @@ Voraussetzung: Einmal vor dem Kurstag `Snowflake Setup/setup.sql` im eigenen Kon
    EXECUTE IMMEDIATE FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag07_sql/vorbereitung-2_dimensionen.sql;
    ```
 
-   Beide Skripte lassen sich wiederholen; jeder Lauf baut die Tabellen neu. Die letzte Abfrage jedes Skripts zählt die Zeilen, die erwarteten Werte stehen im Kommentar darunter.
-5. In den Aufgabendateien jede Anweisung einzeln ausführen: Cursor in die Anweisung setzen, dann Ctrl+Enter (Mac: Cmd+Return). Dateien mit `???` brechen an der Lücke ab, bis sie gefüllt ist.
+5. In den Aufgabendateien jedes Statement einzeln ausführen: Cursor in das Statement
+   setzen, dann Ctrl+Enter (Mac: Cmd+Return). Dateien mit `???` brechen an der Lücke ab,
+   bis sie gefüllt ist.
 
-Eigene Änderungen bleiben im Workspace. Das Kursrepository selbst ändert sich dadurch nicht.
+Eigene Änderungen bleiben im Workspace. Das Kursrepository selbst ändert sich dadurch
+nicht.
 
-## Lokal ohne Snowflake
+### Vorbereitungsskripte
 
-`local_duckdb.py` lädt die Dateien aus `daten/` in DuckDB, unter denselben Namen wie in Snowflake (`SHOP.RAW.BESTELLUNG` und so weiter), und führt danach die beiden Vorbereitungsskripte aus. Voraussetzung ist die Python-Umgebung aus Tag 5 (`uv sync`).
+[vorbereitung-1_core-layer.sql](vorbereitung-1_core-layer.sql) legt den Core Layer an und
+bereinigt dabei Dezimalkomma, Dubletten und den Ort «nan».
+[vorbereitung-2_dimensionen.sql](vorbereitung-2_dimensionen.sql) legt `DIM_DATUM` mit den
+Feiertagen an, `DIM_KUNDE` mit Type 2 auf `segment` und `DIM_ARTIKEL` mit Type 2 auf
+`listenpreis`. Beide Skripte lassen sich wiederholen; jeder Lauf baut die Tabellen neu. Die
+letzte Query jedes Skripts zählt die Zeilen:
+
+| Tabelle | Zeilen | angelegt von |
+|---|---:|---|
+| `ARBEIT.CORE.BESTELLUNG` | 58'110 | Vorbereitung 1 |
+| `ARBEIT.CORE.BESTELLPOSITION` | 84'310 | Vorbereitung 1 |
+| `ARBEIT.CORE.KUNDE_ABZUG` | 262'764 | Vorbereitung 1 |
+| `ARBEIT.CORE.KUNDE` | 94'043 | Vorbereitung 1 |
+| `ARBEIT.CORE.ARTIKEL` | 29'120 | Vorbereitung 1 |
+| `ARBEIT.CORE.PREISHISTORIE` | 49'429 | Vorbereitung 1 |
+| `ARBEIT.MART.DIM_DATUM` | 365 | Vorbereitung 2 |
+| `ARBEIT.MART.DIM_KUNDE` | 116'683 | Vorbereitung 2 |
+| `ARBEIT.MART.DIM_ARTIKEL` | 49'430 | Vorbereitung 2 |
+| `ARBEIT.MART.FAKT_BESTELLUNG` | 71'633 | Übung 4 |
+
+`DIM_KUNDE` und `DIM_ARTIKEL` zählen den Unknown Member -1 mit; aktuell sind davon 94'044
+und 29'121 Zeilen.
+
+### Lokal ohne Snowflake
+
+`local_duckdb.py` lädt die Dateien aus `daten/` in DuckDB, unter denselben Namen wie in
+Snowflake (`SHOP.RAW.BESTELLUNG` und so weiter), und führt danach die beiden
+Vorbereitungsskripte aus. Voraussetzung ist das Virtual Environment aus Tag 5, siehe
+[Einrichten für die Tage 5 und 6](../README.md#einrichten-für-die-tage-5-und-6).
 
 ```bash
 uv run python tag07_sql/local_duckdb.py load
@@ -39,56 +126,167 @@ uv run python tag07_sql/local_duckdb.py query "SELECT COUNT(*) FROM SHOP.RAW.BES
 uv run python tag07_sql/local_duckdb.py shell
 ```
 
-`run` führt alle Anweisungen einer Datei aus, zeigt jedes Ergebnis und meldet Fehler, ohne abzubrechen. Die Datenbankdateien liegen in `ausgabe/tag07_duckdb/` und werden nicht versioniert. Das Skript übersetzt die wenigen Snowflake-Ausdrücke, die DuckDB nicht kennt, und überspringt Anweisungen, die es nur in Snowflake gibt.
-
-## Aufgaben
-
-| Block | Aufgabe | Format | Richtzeit | Daten | Datei |
-|---|---|---|---|---|---|
-| Übung 1, vor dem Mittag | Wie viele Kunden haben wir? | Grain bestimmen | 8 min | CRM.RAW.KUNDE | [uebung-1_wie-viele-kunden.sql](uebung-1_wie-viele-kunden.sql) |
-| Übung 1 | Ohne Stornierungen | Vorhersage | 7 min | SHOP.RAW, ARBEIT.CORE | [uebung-1_ohne-stornierungen.sql](uebung-1_ohne-stornierungen.sql) |
-| Übung 1 | Bestellte Artikel | Zeilenbilanz, Fehlersuche | 8 min | SHOP.RAW | [uebung-1_bestellte-artikel.sql](uebung-1_bestellte-artikel.sql) |
-| Übung 1 | Die drei stärksten Kategorien je Monat | Zeilen ordnen, Vorhersage | 7 min | ARBEIT.CORE | [uebung-1_reihenfolge-der-auswertung.sql](uebung-1_reihenfolge-der-auswertung.sql) |
-| Übung 2, Ende Vormittag | Generiertes SQL prüfen | Code lesen, Fehlersuche | 9 min | SHOP.RAW, CRM.RAW, ARBEIT.CORE | [uebung-2_generiertes-sql-pruefen.sql](uebung-2_generiertes-sql-pruefen.sql) |
-| Übung 2 | Nie oder nicht | Zwei Lösungen vergleichen | 6 min | SHOP.RAW, RETOURE.RAW | [uebung-2_nie-oder-nicht.sql](uebung-2_nie-oder-nicht.sql) |
-| Übung 3, Modellieren | Grain der Fact Table | Modellentwurf mit Entscheidung | 8 min | ARBEIT.CORE | [uebung-3_grain-der-fact-table.sql](uebung-3_grain-der-fact-table.sql) |
-| Übung 3 | Lagerbestand plausibilisieren | Zahl plausibilisieren | 7 min | LAGER.RAW | [uebung-3_lagerbestand.sql](uebung-3_lagerbestand.sql) |
-| Übung 4, Historisieren | Die Kundendimension nachvollziehen | Code lesen, Vorhersage, Prüfung | 13 min | ARBEIT.CORE, ARBEIT.MART | [uebung-4_dim-kunde-nachvollziehen.sql](uebung-4_dim-kunde-nachvollziehen.sql) |
-| Übung 4 | Die Fact Table laden | Lücken ergänzen, Bilanz | 20 min | ARBEIT.CORE, ARBEIT.MART | [uebung-4_fact-table-laden.sql](uebung-4_fact-table-laden.sql) |
-| Übung 4 | Mehr Zeilen als Positionen | Fehlersuche | 10 min | ARBEIT.CORE, ARBEIT.MART | [uebung-4_wechseltag.sql](uebung-4_wechseltag.sql) |
-| Übung 5, Kosten | Zwei Fassungen, ein Ergebnis | Zwei Lösungen vergleichen | 10 min | ARBEIT.MART | [uebung-5_zwei-fassungen.sql](uebung-5_zwei-fassungen.sql) |
-
-Übung 1 folgt auf das Kapitel «Abfragen formulieren» (30 Minuten), Übung 2 auf «Abfragen absichern» (15 Minuten). Übung 3 gehört zum Kapitel «Modellieren» (15 Minuten). Übung 4 schliesst das Kapitel zur Historisierung ab (43 Minuten Bearbeitung, 12 Minuten Besprechung), Übung 5 das Thema Kosten (10 Minuten).
-
-Jede Aufgabe ist einzeln lösbar. «Die Fact Table laden» erzeugt `ARBEIT.MART.FAKT_BESTELLUNG`; «Zwei Fassungen, ein Ergebnis» legt die Tabelle selbst an, falls sie fehlt.
-
-## Vorbereitungsskripte
-
-| Datei | Inhalt | Kontrollwerte |
-|---|---|---|
-| [vorbereitung-1_kernschicht.sql](vorbereitung-1_kernschicht.sql) | ARBEIT.CORE: BESTELLUNG, BESTELLPOSITION, KUNDE_ABZUG, KUNDE, ARTIKEL, PREISHISTORIE; Dezimalkomma, Dubletten und 'nan' als Ort bereinigt | 58'110 · 84'310 · 262'764 · 94'043 · 29'120 · 49'429 Zeilen |
-| [vorbereitung-2_dimensionen.sql](vorbereitung-2_dimensionen.sql) | ARBEIT.MART: DIM_DATUM mit Feiertagen, DIM_KUNDE (Type 2 auf segment), DIM_ARTIKEL (Type 2 auf listenpreis), je mit Platzhalter -1 | DIM_DATUM 365 · DIM_KUNDE 116'683 Sätze, 94'044 aktuell · DIM_ARTIKEL 49'430 Sätze, 29'121 aktuell |
-
-## Snowflake und DuckDB
+`run` führt alle Statements einer Datei aus, zeigt jedes Ergebnis und meldet Fehler, ohne
+abzubrechen. Die Datenbankdateien liegen in `ausgabe/tag07_duckdb/` und werden nicht
+versioniert. Das Skript übersetzt die wenigen Snowflake-Konstrukte, die DuckDB nicht
+kennt, und überspringt Statements, die es nur in Snowflake gibt. Einige Unterschiede
+bleiben:
 
 | Thema | Snowflake | DuckDB lokal |
 |---|---|---|
-| Query Profile, Ergebnis-Cache, Warehouse | vorhanden | fehlt; `EXPLAIN` vor einer Abfrage zeigt den Plan |
+| Query Profile, Result Cache, Warehouse | vorhanden | fehlt; `EXPLAIN` vor einer Query zeigt den Plan |
 | `GENERATOR`, `SEQ4`, `NEXTVAL`, Pfade wie `satz:date::DATE` | Snowflake-Syntax | übersetzt `local_duckdb.py` vor dem Ausführen |
-| `COUNT_IF` | 0 für eine Gruppe ohne Treffer | NULL, wenn alle Bedingungen der Gruppe NULL sind; die Aufgaben zählen deshalb mit `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` |
-| Durchschnitt von Beträgen | `AVG` liefert eine Dezimalzahl, `ROUND(..., 2)` zeigt 60.30 | `AVG` liefert eine Gleitkommazahl, angezeigt als 60.3 |
-| Surrogate Keys aus einer Sequenz | Lücken möglich | andere Werte und Lücken; Kontrollwerte zählen Sätze, nicht Schlüsselwerte |
+| `COUNT_IF` für eine Gruppe ohne Treffer | 0 | NULL, wenn alle Bedingungen der Gruppe NULL sind |
+| `AVG` von Beträgen | Dezimalzahl, `ROUND(..., 2)` zeigt 60.30 | Float, angezeigt als 60.3 |
+| Surrogate Keys aus einer Sequence | Lücken möglich | andere Werte und Lücken |
 | Fehlermeldungen | eigener Wortlaut | anderer Wortlaut, gleiche Ursache |
 
-Ein Alias aus der Spaltenliste in WHERE (Aufgabe «Die drei stärksten Kategorien je Monat», Fassung 1) funktioniert in beiden Systemen, in PostgreSQL und SQL Server nicht.
+Die Aufgaben zählen deshalb mit `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` statt mit
+`COUNT_IF`, und die Kontrollwerte zählen Zeilen, nicht Key-Werte. Ein Alias aus der
+Spaltenliste in WHERE (Aufgabe «Die drei stärksten Kategorien je Monat», Fassung 1)
+funktioniert in beiden Systemen, in PostgreSQL und SQL Server nicht.
+
+## Datenmodell
+
+Die beiden Diagramme zeigen die Tabellen des Tages mit den Spalten, über die sie
+verbunden werden; an jeder Linie steht die Join-Spalte. Die Kardinalitäten zeigen den
+Datenbestand, nicht den Idealfall: 141 Positionen haben keine passende Bestellung,
+8 Bestellungen keine Position, und 1'495 Bestellungen gehören zu Kunden, die im CRM
+fehlen. Ein INNER JOIN lässt solche Zeilen ohne Meldung weg.
+
+### Core Layer und Retouren
+
+```mermaid
+erDiagram
+    KUNDE |o--o{ BESTELLUNG : "kunde_id"
+    BESTELLUNG |o--o{ BESTELLPOSITION : "bestell_id"
+    ARTIKEL ||--o{ BESTELLPOSITION : "artikel_id"
+    ARTIKEL ||--|{ PREISHISTORIE : "artikel_id"
+    KUNDE ||--|{ KUNDE_ABZUG : "kunde_id"
+    BESTELLUNG |o--o{ RETOURE : "bestell_id"
+    BESTELLUNG {
+        varchar bestell_id PK
+        varchar kunde_id FK
+        date bestelltag
+        varchar status
+        varchar kanal
+    }
+    BESTELLPOSITION {
+        varchar bestell_id PK, FK
+        number position_nr PK
+        varchar artikel_id FK
+        number menge
+        number umsatz
+    }
+    KUNDE {
+        varchar kunde_id PK
+        varchar segment
+        varchar ort
+        date erfasst_am
+    }
+    KUNDE_ABZUG {
+        date abzug_am PK
+        varchar kunde_id PK, FK
+        varchar segment
+    }
+    ARTIKEL {
+        varchar artikel_id PK
+        varchar kategorie
+        number listenpreis
+    }
+    PREISHISTORIE {
+        varchar artikel_id PK, FK
+        date gueltig_ab PK
+        number listenpreis
+    }
+    RETOURE {
+        varchar retoure_id PK
+        varchar bestell_id FK
+        varchar kunde_id
+        date retourdatum
+        number retourwert
+    }
+```
+
+`BESTELLPOSITION` hat einen Composite Key aus `bestell_id` und `position_nr`.
+`KUNDE_ABZUG` hat eine Zeile je Abzug und Kunde, aus den drei CRM-Abzügen vom 15.3.,
+15.7. und 15.11.2025; `KUNDE` hält den neuesten Stand je Kunde. `RETOURE` liegt nur im
+Raw Layer als `RETOURE.RAW.RETOURE` und kennt keine `position_nr`.
+
+### Star Schema
+
+```mermaid
+erDiagram
+    DIM_DATUM ||--o{ FAKT_BESTELLUNG : "datum_sid"
+    DIM_KUNDE ||--o{ FAKT_BESTELLUNG : "kunde_sid"
+    DIM_ARTIKEL ||--o{ FAKT_BESTELLUNG : "artikel_sid"
+    FAKT_BESTELLUNG {
+        number datum_sid FK
+        number kunde_sid FK
+        number artikel_sid FK
+        varchar bestell_id PK "Degenerate Dimension"
+        number position_nr PK
+        varchar kanal
+        number menge
+        number umsatz
+    }
+    DIM_DATUM {
+        number datum_sid PK "20250301 für den 1.3.2025"
+        date datum
+        number jahr
+        number monat
+        boolean ist_feiertag_ch
+    }
+    DIM_KUNDE {
+        number kunde_sid PK "Surrogate Key, -1 Unknown Member"
+        varchar kunde_id "Business Key"
+        varchar segment
+        date gueltig_ab
+        date gueltig_bis
+        boolean ist_aktuell
+    }
+    DIM_ARTIKEL {
+        number artikel_sid PK "Surrogate Key, -1 Unknown Member"
+        varchar artikel_id "Business Key"
+        varchar kategorie
+        number listenpreis
+        date gueltig_ab
+        date gueltig_bis
+        boolean ist_aktuell
+    }
+```
+
+Jede Zeile der Fact Table hat genau eine Zeile je Dimension; Bestellungen, deren Kunde im
+CRM fehlt, zeigen auf den Unknown Member -1. In `DIM_KUNDE` und `DIM_ARTIKEL` endet eine
+Version an dem Tag, an dem die nächste beginnt: `gueltig_bis` ist das `gueltig_ab` der
+Nachfolgerin.
 
 ## Störungen
 
 | Meldung | Ursache und Behebung |
 |---|---|
-| `ALTER GIT REPOSITORY` oder `EXECUTE IMMEDIATE FROM` findet `WERKSTATT.GIT.KURSREPOSITORY` nicht | `Snowflake Setup/setup.sql` ist im eigenen Konto noch nicht gelaufen. Einmal ausführen, Anleitung in `Snowflake Setup/README.md`. |
-| `Object 'ARBEIT.CORE.BESTELLUNG' does not exist or not authorized` | Vorbereitung 1 fehlt. Schritt 3 unter «Start in Snowflake» ausführen. |
-| `Object 'ARBEIT.MART.DIM_KUNDE' does not exist or not authorized` | Vorbereitung 2 fehlt. Schritt 4 ausführen. |
+| `ALTER GIT REPOSITORY` oder `EXECUTE IMMEDIATE FROM` findet `WERKSTATT.GIT.KURSREPOSITORY` nicht | `Snowflake Setup/setup.sql` ist im eigenen Konto noch nicht gelaufen. |
+| `Object 'ARBEIT.CORE.BESTELLUNG' does not exist or not authorized` | Vorbereitung 1 fehlt, Schritt 3 unter [In Snowflake](#in-snowflake). |
+| `Object 'ARBEIT.MART.DIM_KUNDE' does not exist or not authorized` | Vorbereitung 2 fehlt, Schritt 4 unter [In Snowflake](#in-snowflake). |
 | Fehler bei `???` | Eine Lücke ist noch offen. |
-| Query Profile ohne TableScan | Das Ergebnis kam aus dem Cache. `ALTER SESSION SET USE_CACHED_RESULT = FALSE;` ausführen und die Abfrage wiederholen. |
+| Query Profile ohne TableScan | Das Ergebnis kam aus dem Result Cache. `ALTER SESSION SET USE_CACHED_RESULT = FALSE;` ausführen und die Query wiederholen. |
 | `uv: command not found` | Terminal neu öffnen oder uv installieren, danach `uv sync` im Hauptordner. |
+
+## Arbeiten mit den Lösungen
+
+> [!TIP]
+> Tipps und Lösungen mit gleichem Dateinamen liegen in
+> [Lösungen/tag07_sql/](../Lösungen/tag07_sql/), dazu je das Lösungs-SQL, etwa
+> `uebung-1_wie-viele-kunden_loesung.sql`. Wie die Hilfen aufgebaut sind, steht unter
+> [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
+
+`check_solutions.py` führt alle Lösungen lokal in DuckDB aus, vergleicht die Ergebnisse
+mit den Werten in den Lösungen und prüft, dass in den Aufgabendateien nur die
+beabsichtigten Stellen scheitern:
+
+```bash
+uv run python Lösungen/tag07_sql/check_solutions.py --reload
+```
+
+`--reload` lädt die DuckDB-Kopie vorher neu, ohne die Option prüft das Skript die
+vorhandene.
