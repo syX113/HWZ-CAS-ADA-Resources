@@ -1,4 +1,4 @@
-"""Leitet den Handauszug für Übung 1 aus dem Kursstand 2025 ab.
+"""Leitet den kleinen Auszug für Übung 1 aus dem Datenbestand 2025 ab.
 
 Gelesen werden die Tagesdateien unter daten/shop/. Behalten werden alle
 Bestellungen von zwölf ausgewählten Kunden und deren Positionen. Die Zeilen

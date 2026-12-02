@@ -1,4 +1,4 @@
-# Fehlersuche: Preisänderungen 2025
+# Fehlersuche in der Preishistorie
 
 Aufgabe: [tag05_python/uebung-2_fehlersuche-preishistorie.ipynb](../../tag05_python/uebung-2_fehlersuche-preishistorie.ipynb)
 
@@ -12,45 +12,40 @@ Zählen Sie die Zeilen vor und nach jeder Zeile der Funktion. Die Zeile, nach de
 <details>
 <summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
 
-Ein Verbinden hält die Zeilenzahl der linken Tabelle nur, wenn die rechte Tabelle je Key höchstens eine Zeile hat. `validate="m:1"` prüft genau das und bricht sonst ab. Für die Wahl zwischen `prices_a` und `prices_b`: Welchen Preisstand will das Pricing-Team, und welchen Satz behält `drop_duplicates` ohne vorheriges Sortieren?
+Ein Verbinden hält die Zeilenzahl der linken Tabelle nur, wenn die rechte Tabelle je Key höchstens eine Zeile hat. `validate="m:1"` prüft genau das und bricht sonst ab. Für die Wahl zwischen `prices_a` und `prices_b` hilft die Frage, welchen Preisstand das Pricing-Team will. Nach dem Sortieren nach `gueltig_ab` steht je Artikel der älteste Satz zuerst und der jüngste zuletzt.
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Vorhersage
+Lösungs-Notebook: [uebung-2_fehlersuche-preishistorie_loesung.ipynb](uebung-2_fehlersuche-preishistorie_loesung.ipynb)
 
-`report` muss 71'633 Zeilen haben, gleich viele wie `valid`, und der bezahlte Umsatz muss 4'299'423.38 bleiben. Eine Spalte anfügen darf weder Zeilen erzeugen noch Beträge verändern.
+### Ergebnis
 
-### Zeile
+`report` müsste 71'633 Zeilen haben, gleich viele wie `valid`, und der bezahlte Umsatz müsste 4'299'423.38 bleiben. Eine Spalte anzufügen darf weder Zeilen erzeugen noch Beträge verändern.
 
-`report = valid.merge(prices, on="artikel_id", how="left")`. Vorher 71'633 Zeilen, nachher 121'521. Alle folgenden Zeilen rechnen mit der vergrösserten Tabelle.
+Die Abweichung entsteht in der Zeile `report = valid.merge(prices, on="artikel_id", how="left")`. Vorher hat die Tabelle 71'633 Zeilen, nachher 121'521. Alle folgenden Zeilen rechnen mit der vergrösserten Tabelle.
 
-### Ursache
+Die richtige Behebung ist `prices_a`. Mit `validate="m:1"` bricht die ursprüngliche Fassung mit `MergeError` ab: «Merge keys are not unique in right dataset».
 
-Die Preishistorie hat je Artikel bis zu drei Sätze, nur mit Beginn (`gueltig_ab`) und ohne Ende. Das Verbinden über `artikel_id` hängt an jede Position alle Sätze ihres Artikels; eine Position mit A08255 erscheint dreimal. Rechnung: 32'291 Positionen mit einem Satz, 28'796 mit zwei, 10'546 mit drei ergeben 32'291 + 2 × 28'796 + 3 × 10'546 = 121'521.
+Die Antwort auf das Ticket: «Zu den Listenpreisen vom Jahresende hätten die Positionen 2025 4'347'937.61 CHF gekostet, 48'514.23 CHF oder 1.1 % mehr als bezahlt (4'299'423.38 CHF).»
 
-### Behebung
+### Begründung
 
-`prices_b`: Sie behält je Artikel den Satz mit dem spätesten `gueltig_ab`, also den Listenpreis vom Jahresende, nach dem gefragt ist. `prices_a` verhindert den Fan-out ebenso, behält aber den ersten Satz je Artikel in der Reihenfolge der Datei; welcher das ist, bestimmt die Datei, nicht die Frage. Hier ist es der Preisstand vom 1.1.2025, also der falsche Zeitbezug. Mit `validate="m:1"` bricht die ursprüngliche Fassung mit `MergeError` ab: «Merge keys are not unique in right dataset». Ein lauter Abbruch ist besser als eine stille, falsche Zahl.
+Die Preishistorie hat je Artikel bis zu drei Sätze, nur mit Beginn (`gueltig_ab`) und ohne Ende. Das Verbinden über `artikel_id` hängt an jede Position alle Sätze ihres Artikels, eine Position mit A08255 erscheint dreimal. Nachgerechnet: 32'291 Positionen mit einem Satz, 28'796 mit zwei und 10'546 mit drei ergeben 32'291 + 2 × 28'796 + 3 × 10'546 = 121'521.
 
-### Antwort an das Pricing-Team
+`prices_a` behält je Artikel den Satz mit dem spätesten `gueltig_ab`, also den Listenpreis vom Jahresende, nach dem gefragt ist. `prices_b` verhindert den Fan-out ebenso, behält aber nach dem Sortieren den frühesten Satz, also den Preisstand vom 1.1.2025. Das ist der falsche Zeitbezug. Ein lauter Abbruch mit `validate="m:1"` ist besser als eine stille, falsche Zahl.
 
-«Zu den Listenpreisen vom Jahresende hätten die Positionen 2025 4'347'937.61 CHF gekostet, 48'514.23 CHF oder 1.1 % mehr als bezahlt (4'299'423.38 CHF).»
+Mit `prices_b` ist der Umsatz zu Listenpreisen genau gleich dem bezahlten. Die Einzelpreise der Positionen entsprechen durchwegs dem Preisstand vom 1.1.2025, die Preisänderungen des Jahres sind in den Bestellungen nicht zu sehen. Das ist eine Frage an die Fachabteilung, kein Rechenfehler.
 
-### Nebenbefund
-
-Mit `prices_a` ist der Umsatz zu Listenpreisen genau gleich dem bezahlten. Die Einzelpreise der Positionen entsprechen durchwegs dem Preisstand vom 1.1.2025; die Preisänderungen des Jahres sind in den Bestellungen nicht zu sehen. Das ist eine Frage an die Fachabteilung, kein Rechenfehler.
+Den Preis, der zum Bestellzeitpunkt galt, liefert erst eine stichtagsgenaue Zuordnung mit `gueltig_ab <= bestelldatum < gueltig_bis`. Sie folgt an Tag 6 und Tag 7.
 
 ### Typische Denkfehler
 
-- Den bezahlten Umsatz einfach aus `valid` nehmen: Die erste Zahl stimmt dann, der Umsatz zu Listenpreisen bleibt aufgebläht.
-- Die Summe durch die mittlere Zahl der Preissätze teilen. Das korrigiert den Betrag nur ungefähr und verschleiert die Ursache.
-- `report.drop_duplicates()` nach dem Verbinden: Die Kopien unterscheiden sich in `gueltig_ab` und `listenpreis`, es fällt nichts weg.
-
-Ausblick: Den Preis, der zum Bestellzeitpunkt galt, liefert eine stichtagsgenaue Zuordnung mit `gueltig_ab <= bestelldatum < gueltig_bis`. Sie folgt an Tag 6 und Tag 7.
-
-Lösungs-Notebook: [uebung-2_fehlersuche-preishistorie_loesung.ipynb](uebung-2_fehlersuche-preishistorie_loesung.ipynb)
+- Wer den bezahlten Umsatz einfach aus `valid` nimmt, hat die erste Zahl richtig. Der Umsatz zu Listenpreisen bleibt aber aufgebläht.
+- Die Summe durch die mittlere Zahl der Preissätze zu teilen, korrigiert den Betrag nur ungefähr und verdeckt die Ursache.
+- `report.drop_duplicates()` nach dem Verbinden hilft nicht. Die Kopien unterscheiden sich in `gueltig_ab` und `listenpreis`, es fällt nichts weg.
+- `prices.drop_duplicates("artikel_id")` ohne Sortieren behält den ersten Satz in der Reihenfolge der Datei. Welcher das ist, bestimmt die Datei, nicht die Frage. Hier wäre es zufällig der Preisstand vom 1.1.2025.
 
 </details>

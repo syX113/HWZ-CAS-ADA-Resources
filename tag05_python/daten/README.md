@@ -1,6 +1,6 @@
-# Handauszug für Übung 1
+# Kleiner Auszug für Übung 1
 
-Alle Bestellungen von zwölf Kunden des Kursstands 2025 und deren Positionen. Spalten, Schreibweise und Reihenfolge der Zeilen entsprechen den Tagesdateien unter `daten/shop/`.
+Alle Bestellungen von zwölf Kunden aus dem Datenbestand 2025 und deren Positionen. Übung 1 arbeitet damit ohne pandas, und jede Zahl lässt sich von Hand nachrechnen. Spalten, Schreibweise und Reihenfolge der Zeilen entsprechen den Tagesdateien unter `daten/shop/`.
 
 | Datei | Zeilen | Inhalt |
 |---|---:|---|
@@ -9,7 +9,7 @@ Alle Bestellungen von zwölf Kunden des Kursstands 2025 und deren Positionen. Sp
 
 ## Ableitung
 
-`make_extract.py` liest alle Tagesdateien unter `daten/shop/bestellung/` und `daten/shop/bestellposition/`, behält die Bestellungen der zwölf Kunden und deren Positionen und übernimmt die Zeilen unverändert. Die leere Tagesdatei vom 12.02.2025 wird übersprungen. Aufruf aus dem Hauptordner des Repositorys:
+`make_extract.py` liest alle Tagesdateien unter `daten/shop/bestellung/` und `daten/shop/bestellposition/`, behält die Bestellungen der zwölf Kunden und deren Positionen und übernimmt die Zeilen unverändert. Die leere Tagesdatei vom 12.2.2025 wird übersprungen. Aufruf aus dem Hauptordner des Repositorys:
 
 ```bash
 uv run python tag05_python/daten/make_extract.py
@@ -34,7 +34,7 @@ uv run python tag05_python/daten/make_extract.py
 
 ## Eigenschaften des Auszugs
 
-- 7 stornierte Bestellungen und 1 Bestellung ohne Status; 26 nicht stornierte Bestellungen von 10 Kunden.
-- Die Menge ist in allen Positionen 1, wie in 84'304 der 84'310 Positionen des Kursstands.
+- 7 stornierte Bestellungen und 1 Bestellung ohne Status, insgesamt 26 nicht stornierte Bestellungen von 10 Kunden.
+- Die Menge ist in allen Positionen 1, wie in 84'304 der 84'310 Positionen des Datenbestands.
 - Artikel A21434 kommt zweimal vor, einmal in einer stornierten und einmal in einer retournierten Bestellung.
 - Umsatz ohne stornierte Bestellungen, Dezimalkomma korrigiert: 3'501.28.
