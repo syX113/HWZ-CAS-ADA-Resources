@@ -46,7 +46,7 @@ Tag 15 höchstens 30 Tage liegen.
    zusätzlich Multi-Factor Authentication (MFA), etwa mit einer App auf dem
    Telefon.
 3. Die Plattform des Projekttags einrichten:
-   [`tag08_datenplattform/sql/00_setup/`](../tag08_datenplattform/sql/00_setup/).
+   [`tag08_datenplattform/sql/00_setup/`](../tag08_datenplattform/sql/00_setup/00_setup_plattform.sql).
 
 > [!WARNING]
 > Die Datei mit dem eingetragenen Startpasswort nicht speichern und nicht ins
@@ -62,7 +62,7 @@ Tag 15 höchstens 30 Tage liegen.
 | `SHOP`, `CRM`, `PIM`, `LAGER`, `RETOURE`, `ALTSYSTEM`, `WEB`, `REFERENZ` | je Quellsystem eine Datenbank mit Schema `RAW`; 15 Tabellen, 3.6 Mio. Zeilen |
 | `ARBEIT` | leer, für eigene Tabellen ab Tag 7 |
 
-Die Daten kommen aus dem Ordner [`daten/`](../daten/): Snowflake kopiert die
+Die Daten kommen aus dem Ordner [`daten/`](../daten/LIESMICH.md): Snowflake kopiert die
 Lieferdateien aus dem Repository in die Internal Stage
 `REFERENZ.RAW.ANLIEFERUNG` und lädt sie von dort mit `COPY INTO`. Tabellen aus
 mehreren Lieferdateien haben die Spalte `quelldatei`.

@@ -278,8 +278,9 @@ Nachfolgerin.
 
 > [!TIP]
 > Tipps und Lösungen mit gleichem Dateinamen liegen in
-> [Lösungen/tag07_sql/](../Lösungen/tag07_sql/), dazu je das Lösungs-SQL, etwa
-> `uebung-1_wie-viele-kunden_loesung.sql`. Wie die Hilfen aufgebaut sind, steht unter
+> `Lösungen/tag07_sql/`, dazu je das Lösungs-SQL, etwa
+> `uebung-1_wie-viele-kunden_loesung.sql`; jede Aufgabe verlinkt ihre Lösung.
+> Wie die Hilfen aufgebaut sind, steht unter
 > [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
 
 `check_solutions.py` führt alle Lösungen lokal in DuckDB aus, vergleicht die Ergebnisse

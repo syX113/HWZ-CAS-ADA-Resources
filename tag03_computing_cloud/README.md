@@ -35,7 +35,7 @@ A3-Blatt. Für Schätzungen genügen Kopfrechnen oder ein Taschenrechner.
 
 > [!TIP]
 > Tipps und Lösungen mit gleichem Dateinamen liegen in
-> [Lösungen/tag03_computing_cloud/](../Lösungen/tag03_computing_cloud/). Wie die
+> `Lösungen/tag03_computing_cloud/`; jede Aufgabe verlinkt ihre Lösung. Wie die
 > Hilfen aufgebaut sind, steht unter
 > [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
 

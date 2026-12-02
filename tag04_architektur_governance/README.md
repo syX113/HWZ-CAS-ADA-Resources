@@ -35,7 +35,7 @@ Sie eröffnet Teil 4 und wendet Master Data aus Teil 2 an.
 
 > [!TIP]
 > Tipps und Lösungen mit gleichem Dateinamen liegen in
-> [Lösungen/tag04_architektur_governance/](../Lösungen/tag04_architektur_governance/).
+> `Lösungen/tag04_architektur_governance/`; jede Aufgabe verlinkt ihre Lösung.
 > Wie die Hilfen aufgebaut sind, steht unter
 > [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
 

@@ -20,7 +20,7 @@ eine vollständige Lösungsdatei `*_loesung.sql` in Snowflake-Syntax.
 | [reflexion-3_betrieb-in-drei-saetzen.md](reflexion-3_betrieb-in-drei-saetzen.md) | Reflexion 3: vier Störungen im Betrieb, Musterantworten mit Kriterien |
 | [uebergabe-und-rueckschau.md](uebergabe-und-rueckschau.md) | Aufgaben 7.1 bis 7.3 |
 | `sql/<layer>/<datei>.md` | Tipps und Lösung je SQL-Gerüst, daneben `<datei>_loesung.sql` |
-| [vertraege/](vertraege/) | Data Contracts der vier Team-Dimensionen (Aufgabe 1.5) |
+| `vertraege/` | Data Contracts der vier Team-Dimensionen (Aufgabe 1.5): [dim_kunde](vertraege/dim_kunde.yml), [dim_artikel](vertraege/dim_artikel.yml), [dim_lager](vertraege/dim_lager.yml), [dim_grund](vertraege/dim_grund.yml) |
 | [pruefung_duckdb.py](pruefung_duckdb.py) | rechnet jede genannte Zahl mit DuckDB über `daten/` nach |
 
 Die Reihenfolge aller Lösungsdateien steht in

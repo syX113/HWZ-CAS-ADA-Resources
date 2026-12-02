@@ -18,16 +18,16 @@ flowchart LR
 
 | Ordner | Inhalt | Format |
 |---|---|---|
-| [`tag03_computing_cloud/`](tag03_computing_cloud/) | Tag 3, Computing & Cloud Fundamentals | Markdown, Skizzenvorlagen |
-| [`tag04_architektur_governance/`](tag04_architektur_governance/) | Tag 4, Data Architecture & Governance | Markdown |
-| [`tag05_python/`](tag05_python/) | Tag 5, Python Basics für Analysten | Jupyter-Notebooks |
-| [`tag06_data_engineering/`](tag06_data_engineering/) | Tag 6, Data Engineering mit Python | Jupyter-Notebooks |
-| [`tag07_sql/`](tag07_sql/) | Tag 7, SQL Basics für Analysten | SQL (Snowflake) |
-| [`tag08_datenplattform/`](tag08_datenplattform/) | Tag 8, Building a Data Platform | SQL (Snowflake), Vorlagen |
-| [`Lösungen/`](Lösungen/) | Tipps und Lösungen zu allen Aufgaben, [Kontrollwerte](Lösungen/KONTROLLWERTE.md) | Markdown, Notebooks, SQL |
-| [`daten/`](daten/) | Datenbestand Geschäftsjahr 2025 in Originalform, beschrieben in [`daten/LIESMICH.md`](daten/LIESMICH.md) | CSV, JSON Lines |
-| [`tools/`](tools/) | Lesefunktionen und Selbstkontrolle für die Notebooks | Python |
-| [`Snowflake Setup/`](Snowflake%20Setup/) | Snowflake-Konto für Tag 7 und 8 einrichten, ein Skript | SQL |
+| [`tag03_computing_cloud/`](tag03_computing_cloud/README.md) | Tag 3, Computing & Cloud Fundamentals | Markdown, Skizzenvorlagen |
+| [`tag04_architektur_governance/`](tag04_architektur_governance/README.md) | Tag 4, Data Architecture & Governance | Markdown |
+| [`tag05_python/`](tag05_python/README.md) | Tag 5, Python Basics für Analysten | Jupyter-Notebooks |
+| [`tag06_data_engineering/`](tag06_data_engineering/README.md) | Tag 6, Data Engineering mit Python | Jupyter-Notebooks |
+| [`tag07_sql/`](tag07_sql/README.md) | Tag 7, SQL Basics für Analysten | SQL (Snowflake) |
+| [`tag08_datenplattform/`](tag08_datenplattform/README.md) | Tag 8, Building a Data Platform | SQL (Snowflake), Vorlagen |
+| [`Lösungen/`](#arbeiten-mit-lösungen) | Tipps und Lösungen zu allen Aufgaben, [Kontrollwerte](Lösungen/KONTROLLWERTE.md) | Markdown, Notebooks, SQL |
+| [`daten/`](daten/LIESMICH.md) | Datenbestand Geschäftsjahr 2025 in Originalform, beschrieben in `daten/LIESMICH.md` | CSV, JSON Lines |
+| `tools/` | [Lesefunktionen](tools/data.py) und [Selbstkontrolle](tools/checks.py) für die Notebooks | Python |
+| [`Snowflake Setup/`](Snowflake%20Setup/README.md) | Snowflake-Konto für Tag 7 und 8 einrichten, ein Skript | SQL |
 
 Jeder Tagesordner hat ein eigenes `README.md` mit den Aufgaben, der Richtzeit
 und dem Einstieg.

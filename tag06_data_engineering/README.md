@@ -46,6 +46,6 @@ Notebook ab; er wird nicht versioniert und darf jederzeit gelöscht werden.
 
 > [!TIP]
 > Tipps und Lösungen mit gleichem Dateinamen liegen in
-> [Lösungen/tag06_data_engineering/](../Lösungen/tag06_data_engineering/), dazu je ein
-> ausgeführtes Lösungs-Notebook. Wie die Hilfen aufgebaut sind, steht unter
+> `Lösungen/tag06_data_engineering/`, dazu je ein ausgeführtes Lösungs-Notebook;
+> jede Aufgabe verlinkt ihre Lösung. Wie die Hilfen aufgebaut sind, steht unter
 > [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).

@@ -30,8 +30,8 @@ Reicht die Zeit in Übung 2 nicht, folgt «Tests für einen KI-Vorschlag» im pr
 Teil des Kapitels Testing.
 
 > [!TIP]
-> Tipps und Lösungen liegen unter [`Lösungen/tag05_python/`](../Lösungen/tag05_python/),
-> je Aufgabe eine Datei mit demselben Namen; wie die Hilfen gestuft sind, steht im
+> Tipps und Lösungen liegen unter `Lösungen/tag05_python/`, je Aufgabe eine Datei
+> mit demselben Namen, verlinkt in der Aufgabe; wie die Hilfen gestuft sind, steht im
 > [Haupt-README](../README.md#arbeiten-mit-lösungen).
 
 ## Vorbereitung
