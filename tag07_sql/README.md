@@ -64,7 +64,7 @@ flowchart LR
 1. In Snowsight mit dem eigenen Konto anmelden. Rolle `ACCOUNTADMIN` und Warehouse
    `CAS_WH` wählen, falls sie nicht voreingestellt sind.
 2. Einen Workspace aus dem Kursrepository anlegen: «Projects», «Workspaces», «From Git
-   repository». Repository URL `https://github.com/syX113/hzw-ada-data-setup`, API
+   repository». Repository URL `https://github.com/syX113/HWZ-CAS-ADA-Resources`, API
    Integration `GITHUB_INTEGRATION`, Option «Public repository». Der Workspace braucht
    dafür kein Git-Repository-Objekt. Die Dateien dieses Ordners liegen dort unter
    `tag07_sql/`.

@@ -144,7 +144,7 @@ flowchart LR
    ausführen. Erwartet sind vier Zeilen mit `ok`.
 4. **Dateien öffnen.** Im Snowsight einen Workspace aus dem Kursrepository
    anlegen: «Projects», «Workspaces», «From Git repository», Repository URL
-   `https://github.com/syX113/hzw-ada-data-setup`, API Integration
+   `https://github.com/syX113/HWZ-CAS-ADA-Resources`, API Integration
    `GITHUB_INTEGRATION`, «Public repository». Die Dateien dieses Ordners liegen
    dort unter `tag08_datenplattform/`; öffnen Sie die Datei des eigenen Teams.
    Die Datei ist das Ergebnis, nicht das Worksheet: Was nur in einem

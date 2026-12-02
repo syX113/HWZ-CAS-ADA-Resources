@@ -53,8 +53,8 @@ Voraussetzungen: [Git](https://git-scm.com/downloads),
 und Jupyter.
 
 ```bash
-git clone https://github.com/syX113/hzw-ada-data-setup.git
-cd hzw-ada-data-setup
+git clone https://github.com/syX113/HWZ-CAS-ADA-Resources.git
+cd HWZ-CAS-ADA-Resources
 uv sync                 # legt das Virtual Environment .venv an und installiert pandas, DuckDB und weitere Packages
 ```
 

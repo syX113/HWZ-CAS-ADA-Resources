@@ -64,13 +64,13 @@ CREATE SCHEMA IF NOT EXISTS WERKSTATT.GIT;
 
 CREATE API INTEGRATION IF NOT EXISTS GITHUB_INTEGRATION
   API_PROVIDER = git_https_api
-  API_ALLOWED_PREFIXES = ('https://github.com/syX113/hzw-ada-data-setup')
+  API_ALLOWED_PREFIXES = ('https://github.com/syX113/HWZ-CAS-ADA-Resources')
   ENABLED = TRUE
   COMMENT = 'Lesezugriff auf das öffentliche Kursrepository';
 
 CREATE GIT REPOSITORY IF NOT EXISTS WERKSTATT.GIT.KURSREPOSITORY
   API_INTEGRATION = GITHUB_INTEGRATION
-  ORIGIN = 'https://github.com/syX113/hzw-ada-data-setup.git'
+  ORIGIN = 'https://github.com/syX113/HWZ-CAS-ADA-Resources.git'
   COMMENT = 'Kursrepository: Übungen, Lösungen, Datenbestand 2025';
 
 -- neuesten Stand holen, auch bei einem zweiten Lauf
