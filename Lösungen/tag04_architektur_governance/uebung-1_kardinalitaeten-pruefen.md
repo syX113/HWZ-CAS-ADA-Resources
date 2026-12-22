@@ -3,16 +3,16 @@
 Aufgabe: [tag04_architektur_governance/uebung-1_kardinalitaeten-pruefen.md](../../tag04_architektur_governance/uebung-1_kardinalitaeten-pruefen.md)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Trennen Sie zwei Fragen: Was soll fachlich gelten? Was liefern die Daten heute? Eine Kardinalität beschreibt das Erste. Bei R3 lohnt der Blick auf den Monatsverlauf und auf die Daten der CRM-Abzüge.
+Trennen Sie zwei Fragen: Was soll fachlich gelten, und was liefern die Daten heute? Die Kardinalität beschreibt das Erste. Bei R3 hilft der Blick auf den Monatsverlauf und auf die Daten der drei CRM-Abzüge.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-- R2: Ein Artikel fehlt entweder an allen Tagen oder an keinem. Was spricht damit für «Bestand 0», was für «nicht am Lager geführt»?
+- R2: Ein Artikel fehlt entweder an allen Tagen oder an keinem. Spricht das eher für «Bestand 0» oder für «nicht am Lager geführt»?
 - R4: Wie oft steht eine Position nach dem Join im Testbericht, wenn ihr Artikel drei Preisstände hat?
 
 </details>
@@ -20,16 +20,14 @@ Trennen Sie zwei Fragen: Was soll fachlich gelten? Was liefern die Daten heute? 
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+R1, R3 und R4 gelten fachlich. R2 gilt nicht, dort ist das Modell falsch.
 
-R1 und R3 gelten fachlich, die Daten verstossen dagegen. R2 gilt nicht, das Modell wird korrigiert. R4 gilt; der Join braucht zusätzlich das Bestelldatum.
-
-| Regel | Beziehung | Kardinalität | Daten 2025 | Ansatz |
-|---|---|---|---|---|
-| R1 | KATEGORIE zu ARTIKEL | (0,n) zu (1,1) | 60 Artikel ohne Kategorie | Daten im PIM |
-| R2 | ARTIKEL zu BESTAND | (0,n) zu (1,1) | 4'993 von 29'120 Artikeln mit Bestand | Modell korrigieren |
-| R3 | KUNDE zu BESTELLUNG | (0,n) zu (1,1) | 1'465 durch Liefertakt, 30 Erfassungsfehler | Lieferung, Quelle |
-| R4 | ARTIKEL zu PREISSTAND | (1,n) zu (1,1) | Join ohne Gültigkeitszeitraum | Join über das Datum |
+| Regel | Kardinalität | Daten 2025 | Wo ansetzen? |
+|---|---|---|---|
+| R1 | KATEGORIE (0,n) zu ARTIKEL (1,1) | 60 Artikel ohne Kategorie | bei den Daten im PIM |
+| R2 | ARTIKEL (0,n) zu BESTAND (1,1) | 4'993 von 29'120 Artikeln mit Bestand | beim Modell |
+| R3 | KUNDE (0,n) zu BESTELLUNG (1,1) | 1'465 Fälle durch den Liefertakt, 30 Erfassungsfehler | bei der Lieferung und an der Quelle |
+| R4 | ARTIKEL (1,n) zu PREISSTAND (1,1) | in Ordnung | beim Join im Testbericht |
 
 ```mermaid
 erDiagram
@@ -42,41 +40,36 @@ erDiagram
     LAGER ||..o{ BESTAND : "führt"
 ```
 
-Durchgezogene Linie: Der Key des abhängigen Entitätstyps enthält den des anderen. Gestrichelte Linie: einfacher Verweis.
+Bei einer durchgezogenen Linie enthält der Key des abhängigen Entitätstyps den des anderen, bei einer gestrichelten nicht.
 
-### Begründung
+### R1: Kategorie eines Artikels
 
-#### R1: Artikel zu Kategorie
+Die 60 Artikel sind unvollständig erfasst. Der Data Steward für die Artikeldaten ergänzt ihre Kategorien im PIM. Bis dahin ordnet die Pipeline sie einer Platzhalterkategorie «ohne Kategorie» zu, sonst fehlen in der Summe über alle Kategorien 8'376.48 Franken.
 
-Die Regel gilt für den Bericht: KATEGORIE (0,n) zu ARTIKEL (1,1). Die 60 Artikel sind unvollständig erfasst. Der Data Steward für die Artikeldaten ergänzt die Kategorien im PIM. Bis dahin ordnet die Pipeline sie einer Platzhalterkategorie «ohne Kategorie» zu, damit die 8'376.48 Franken in der Summe über alle Kategorien nicht fehlen.
+Während der Erfassung im PIM kann ein Artikel kurz ohne Kategorie sein. Dort ist die Mindestkardinalität 0, im Bericht 1.
 
-Im PIM selbst kann ein Artikel während der Erfassung kurz ohne Kategorie sein. Dieselbe Beziehung hat dann je Ort eine andere Mindestkardinalität: 0 bei der Erfassung, 1 im Bericht.
+### R2: Bestand eines Artikels
 
-#### R2: Artikel zu Bestand
+Nur 4'993 von 29'120 Artikeln (17.1 %) haben Bestandszeilen. Diese erscheinen an allen 357 Tagen, die übrigen an keinem, und keine Zeile zeigt Bestand 0. Vermutlich werden die übrigen Artikel gar nicht am Lager geführt. Bestätigen kann das die Logistik, etwa mit der Sortimentsliste.
 
-Die Regel gilt nicht. Richtig ist ARTIKEL (0,n) zu BESTAND (1,1). Nur 4'993 von 29'120 Artikeln (17.1 %) haben Bestandszeilen. Das Muster spricht für «nicht am Lager geführt» und gegen «Bestand 0»: Jeder dieser Artikel erscheint an allen 357 Tagen, die übrigen an keinem, und keine Zeile zeigt Bestand 0. Bestätigen muss es die Logistik, etwa mit der Sortimentsliste.
+An den 8 Tagen ohne Daten ist der Bestand aller Artikel unbekannt. Diese Tage werden als Lieferlücke gemeldet. Mit 0 gefüllt, sähe es im Bericht aus, als wären alle Lager leer gewesen.
 
-Die 8 fehlenden Tage sind ein anderer Fall. Dort ist der Bestand unbekannt, nicht 0. Diese Tage werden als Lieferlücke gemeldet und nicht mit 0 gefüllt.
+### R3: Kunde einer Bestellung
 
-#### R3: Bestellung zu Kunde
+1'465 Bestellungen von 1'134 Kunden liegen alle zwischen dem 17.11. und dem 31.12.2025, und ihre Nummern gehören zum Nummernkreis des CRM. Diese Kunden wurden nach dem letzten Abzug vom 15.11. angelegt. Ursache ist der Liefertakt mit drei Vollabzügen im Jahr, und der wird mit dem CRM-Team neu vereinbart. Bis dahin verweist jede dieser Bestellungen auf einen Platzhaltersatz mit ihrer Kundennummer, den der nächste Abzug überschreibt.
 
-Die Regel gilt fachlich: KUNDE (0,n) zu BESTELLUNG (1,1). Die Daten verstossen aus zwei Gründen dagegen.
+Die anderen 30 Bestellungen tragen Nummern ab K9, die das CRM nicht vergibt. 24 davon fallen in die Zeit bis zum 15.11. Das sind Erfassungsfehler. Sie kommen in ein Fehlerverzeichnis und werden an der Quelle korrigiert.
 
-- 1'465 Bestellungen von 1'134 Kunden liegen alle zwischen dem 17.11. und dem 31.12.2025. Ihre Nummern liegen im Nummernkreis des CRM. Es sind Kunden, die nach dem letzten Abzug vom 15.11. angelegt wurden. Die Ursache ist der Liefertakt mit drei Vollabzügen im Jahr, also setzen Sie bei der Lieferung an und vereinbaren den Takt mit dem CRM-Team. Bis dahin verweist jede solche Bestellung auf einen Platzhaltersatz mit ihrer Kundennummer, den der nächste Abzug überschreibt.
-- 30 Bestellungen mit Nummern ab K9 liegen ausserhalb des Nummernkreises, 24 davon bis zum 15.11. Das sind Erfassungsfehler. Sie kommen in ein Fehlerverzeichnis und werden an der Quelle korrigiert.
+Die Kardinalität wegen der fehlenden Kunden auf (0,1) zu lockern, hilft nicht. Eine Bestellung ohne Kunde wäre dann erlaubt, und keine Prüfung würde die beiden Fehler noch melden.
 
-#### R4: Artikel zu Preisstand
+### R4: Testbericht und Preisstände
 
-Die Regel gilt: ARTIKEL (1,n) zu PREISSTAND (1,1). Der Join über `artikel_id` allein verbindet aber jede Position mit allen Preisständen ihres Artikels. Eine Position eines Artikels mit drei Preisständen steht danach dreimal im Testbericht und zählt dreimal zum Umsatz. Darum hat das Ergebnis 121'521 statt 71'633 Zeilen. Die Query läuft trotzdem ohne Fehlermeldung durch.
+Der Join über `artikel_id` allein verbindet jede Position mit allen Preisständen ihres Artikels. Hat der Artikel drei Preisstände, steht die Position dreimal im Testbericht und zählt dreimal zum Umsatz. So werden aus 71'633 Zeilen 121'521, ohne dass eine Fehlermeldung erscheint. Stornierungen erklären die Differenz nicht, sie sind in den 71'633 gültigen Positionen nicht enthalten.
 
-Eine Antwort an das Controlling könnte so lauten: «Ein Artikel kann im Jahr bis zu drei Preise haben. Unser Testbericht hat jede Bestellposition mit jedem Preis ihres Artikels verbunden statt nur mit dem Preis, der am Bestelltag galt. Dadurch sind viele Positionen doppelt oder dreifach gezählt. Wir korrigieren die Abfrage; Ihr Kontrollwert von 4'299'423.38 Franken stimmt.»
+Eine Antwort an das Controlling könnte so lauten:
 
-Richtig ist ein Join über `artikel_id` und das Bestelldatum: Es muss zwischen `gueltig_ab` dieses Stands und `gueltig_ab` des nächsten Stands desselben Artikels liegen. Mit diesem Join trifft jede der 71'633 Positionen genau einen Preisstand, und die Summe ist wieder 4'299'423.38 Franken. Der Key eines Preisstands ist (artikel_id, gueltig_ab).
+> Ein Artikel kann im Jahr bis zu drei Preise haben. Unser Testbericht hat jede Bestellposition mit jedem Preis ihres Artikels verbunden statt nur mit dem Preis, der am Bestelltag galt. Dadurch sind viele Positionen doppelt oder dreifach gezählt. Wir korrigieren die Abfrage; Ihr Kontrollwert von 4'299'423.38 Franken stimmt.
 
-### Typische Denkfehler
-
-- Die Kardinalität auf (0,1) lockern, weil Daten fehlen. Dann gilt eine Bestellung ohne Kunde als erlaubt, und beide Fehler aus R3 fallen aus jeder Prüfung heraus.
-- Die 8 fehlenden Lagertage mit Bestand 0 füllen. Dort ist der Bestand unbekannt, nicht 0.
-- Die Differenz im Testbericht mit stornierten Bestellungen erklären. Die Stornierungen machen 740'262.21 Franken aus und sind in den 71'633 gültigen Positionen gar nicht enthalten.
+Der Join braucht neben `artikel_id` auch das Bestelldatum. Es muss am oder nach dem `gueltig_ab` des Preisstands liegen und vor dem `gueltig_ab` des nächsten Preisstands desselben Artikels. Damit trifft jede der 71'633 Positionen genau einen Preisstand, und die Summe ist wieder 4'299'423.38 Franken. Der Key eines Preisstands ist (artikel_id, gueltig_ab).
 
 </details>

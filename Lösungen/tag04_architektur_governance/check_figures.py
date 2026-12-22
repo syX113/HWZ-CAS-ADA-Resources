@@ -3,7 +3,7 @@
 Dazu gehören die Zahlen der Kurzaufgaben, die nur auf den Folien stehen.
 
 Aufruf im Repository-Ordner:
-    .venv/bin/python "Lösungen/tag04_architektur_governance/check_figures.py"
+    uv run python "Lösungen/tag04_architektur_governance/check_figures.py"
 Laufzeit unter einer Minute; Web-Events und Altsystem sind die grössten Dateien.
 """
 from __future__ import annotations

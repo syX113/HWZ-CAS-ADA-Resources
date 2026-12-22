@@ -46,7 +46,7 @@ Environment aus [Einrichten für die Tage 5 und 6](../README.md#einrichten-für-
 und läuft im Repository-Ordner weniger als eine Minute:
 
 ```bash
-.venv/bin/python "Lösungen/tag04_architektur_governance/check_figures.py"
+uv run python "Lösungen/tag04_architektur_governance/check_figures.py"
 ```
 
 Für jede Zahl erscheint `OK` oder `Abweichung`, am Ende eine Zusammenfassung.

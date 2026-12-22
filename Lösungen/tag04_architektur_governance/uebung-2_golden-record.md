@@ -3,23 +3,23 @@
 Aufgabe: [tag04_architektur_governance/uebung-2_golden-record.md](../../tag04_architektur_governance/uebung-2_golden-record.md)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Unterscheiden Sie zwei Arten von Fällen. In Fall 1 und 2 steht dieselbe Kundennummer mehrfach da; die Frage ist, welcher Wert überlebt. In Fall 3 stehen zwei Nummern da; die Frage ist, ob es dieselbe Person ist.
+In Fall 1 und 2 steht dieselbe Kundennummer mehrfach da; gefragt ist, welcher Wert überlebt. In Fall 3 stehen zwei Nummern da; gefragt ist, ob es dieselbe Person ist.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-Survivorship-Regeln bestimmen den überlebenden Wert: Source Priority (die führende Quelle gewinnt), Most Recent (der jüngste Wert), Most Complete (ein gefüllter Wert vor einem leeren), Most Frequent (die Mehrheit über die Quellen). Sie dürfen je Attribut verschieden sein. Für Fall 3: Wie viel sagt eine gleiche E-Mail-Adresse, wenn ein Viertel der Kunden die Adresse mit anderen teilt?
+Survivorship-Regeln bestimmen den überlebenden Wert: Source Priority (die führende Quelle gewinnt), Most Recent (der jüngste Wert), Most Complete (ein gefüllter Wert vor einem leeren), Most Frequent (die Mehrheit über die Quellen). Sie dürfen je Attribut verschieden sein.
+
+Zu Fall 3: Wie viel sagt eine gleiche E-Mail-Adresse, wenn ein Viertel der Kunden die Adresse mit anderen teilt?
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
-
-### Ergebnis
 
 | Fall | Entscheidung | Regel |
 |---|---|---|
@@ -27,33 +27,24 @@ Survivorship-Regeln bestimmen den überlebenden Wert: Source Priority (die führ
 | 2 K009622 | Ort «Itingá do Pará» | jüngster gefüllter Wert, nach Rückfrage beim CRM-Team |
 | 3 K054655, K099718 | nicht zusammenführen | im Zweifel trennen |
 
-### Begründung
+### Fall 1
 
-#### Fall 1: ein Golden Record
+Alle sechs Zeilen beschreiben einen Kunden. Je Abzug stehen zwei Zeilen da, die sich nur in der Schreibweise des Namens unterscheiden. Solche Dubletten liefert das CRM in jedem Abzug, 37, 38 und 39. Sind Gross- und Kleinschreibung vereinheitlicht, sind die Zeilen gleich. Als Name gilt die Schreibweise mit Gross- und Kleinbuchstaben.
 
-Die sechs Zeilen sind ein Kunde. Je Abzug stehen zwei Zeilen, die sich nur in der Schreibweise des Namens unterscheiden; das sind die bekannten Dubletten der Quelle (37, 38 und 39 je Abzug). Nach dem Standardisieren der Gross- und Kleinschreibung sind sie gleich.
+Beim Segment gilt der jüngste Wert, also «privat». Wer die Historie führt, erhält zwei Versionen: «neu» ab dem Abzug vom 15.3. und «privat» ab dem Abzug vom 15.11. Wann genau der Wechsel stattfand, zeigen Vollabzüge nicht; er liegt irgendwann zwischen dem 15.7. und dem 15.11.
 
-- Name: «Lawrence Gonzalez». Regel: Schreibweise mit Gross- und Kleinbuchstaben vor reinen Grossbuchstaben.
-- Segment: aktuell «privat» (Most Recent). Mit Historie entstehen zwei Versionen: «neu» ab dem Abzug vom 15.3., «privat» ab dem Abzug vom 15.11. Der tatsächliche Wechsel liegt irgendwann zwischen 15.7. und 15.11. Vollabzüge zeigen nur, dass sich etwas geändert hat, nicht wann.
+### Fall 2
 
-#### Fall 2: Ort «Itingá do Pará»
+Postleitzahl und Region sind am 15.11. unverändert. Ein Umzug ist deshalb unwahrscheinlich, eine Lücke in der Lieferung wahrscheinlich. Für den Ort gilt darum der jüngste gefüllte Wert, also Most Complete und unter den gefüllten Werten Most Recent. Mit der Regel «jüngster Wert» stünde im Golden Record ein leerer Ort. Für das Segment gilt weiterhin der jüngste Wert.
 
-Für den Ort gilt der jüngste gefüllte Wert, also Most Complete und unter den gefüllten Werten Most Recent. Die Regel «jüngster Wert» würde den leeren Ort vom 15.11. übernehmen. Postleitzahl und Region sind am 15.11. unverändert; ein Umzug ist damit unwahrscheinlich, eine Lücke in der Lieferung wahrscheinlich. Für das Segment gilt weiter der jüngste Wert. Die Regeln unterscheiden sich je Attribut.
+Bevor die Regel für alle 77 Fälle gilt, braucht es eine Antwort des CRM-Teams: Heisst ein leeres Feld im Vollabzug «nicht geliefert» oder «bewusst gelöscht», etwa auf Wunsch des Kunden? Wurde gelöscht, darf der alte Wert im Golden Record nicht weiterleben.
 
-Frage an das CRM-Team: Bedeutet ein leeres Feld im Vollabzug «nicht geliefert» oder «bewusst gelöscht», etwa auf Wunsch des Kunden? Bei einer Löschung darf der alte Wert im Golden Record nicht weiterleben. Erst mit der Antwort gilt die Regel für alle 77 Fälle.
+### Fall 3
 
-#### Fall 3: nicht zusammenführen
+Gleich sind Name, E-Mail, Alter und Geschlecht. Verschieden sind Land und Ort, und erfasst wurden die beiden im Abstand von zweieinhalb Jahren. Die Übereinstimmungen sagen in diesem Bestand wenig aus: 25.5 % der Kunden teilen ihre E-Mail-Adresse, und 797 Kunden stimmen mit einem anderen in allen vier Merkmalen überein.
 
-Gleich sind Name, E-Mail, Alter und Geschlecht. Verschieden sind Land, Ort und Erfassungsdatum, zweieinhalb Jahre auseinander. Die Übereinstimmungen wiegen hier wenig: 25.5 % der Kunden teilen ihre E-Mail-Adresse, und 797 Kunden stimmen mit einem anderen in allen vier Merkmalen überein. Eine Übereinstimmung zählt umso weniger, je häufiger sie auch bei verschiedenen Personen vorkommt.
+Im Zweifel bleiben die beiden getrennt. Falsch zusammengeführt, würden Bestellungen, Einwilligungen und Personendaten zweier Menschen vermischt, und das lässt sich später kaum mehr trennen. Bleibt eine echte Dublette unentdeckt, steht nur ein Satz zu viel im Bestand.
 
-Im Zweifel wird nicht zusammengeführt. Ein falsches Zusammenführen vermischt Bestellungen, Einwilligungen und Personendaten zweier Menschen und ist schwer rückgängig zu machen. Eine verpasste Dublette lässt nur einen doppelten Satz stehen.
-
-Über den Einzelfall entscheidet der Data Steward für die Kundendaten. Die Matching-Regel, also welche Merkmale mit welchen Schwellen verglichen werden, genehmigt der Data Owner für die Kundendaten. Festgehalten wird das Paar mit «geprüft, keine Dublette» in der Liste der Dublettenkandidaten, damit es beim nächsten Lauf nicht erneut auftaucht.
-
-### Typische Denkfehler
-
-- Über die E-Mail-Adresse abgleichen. Sie identifiziert in diesem Bestand keine Person.
-- Den leeren Ort als neuesten Stand übernehmen, ohne zu klären, was leer bedeutet.
-- Fall 1 als zwei Kunden zählen, weil der Name verschieden geschrieben ist.
+Den Einzelfall entscheidet der Data Steward für die Kundendaten. Die Matching-Regel, also welche Merkmale mit welchen Schwellen verglichen werden, genehmigt der Data Owner für die Kundendaten. Das Paar kommt mit dem Vermerk «geprüft, keine Dublette» in die Liste der Dublettenkandidaten, damit es beim nächsten Lauf nicht wieder auftaucht.
 
 </details>

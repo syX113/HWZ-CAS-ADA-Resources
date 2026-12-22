@@ -3,30 +3,28 @@
 Aufgabe: [tag04_architektur_governance/uebung-1_reparaturservice-modellieren.md](../../tag04_architektur_governance/uebung-1_reparaturservice-modellieren.md)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Beginnen Sie bei den drei Fragen. F1 verlangt, dass ein einzelnes Stück wiedererkannt wird. F2 verlangt Zeitpunkte, nicht nur den aktuellen Zustand. F3 verlangt ein Datum, ab dem die 24 Monate laufen.
+Beginnen Sie bei den drei Fragen. Für F1 muss man ein einzelnes Stück wiedererkennen. F2 braucht Zeitpunkte, der aktuelle Zustand genügt dafür nicht. Bei F3 ist zu klären, ab welchem Datum die 24 Monate laufen.
 
-Prüfen Sie jedes Substantiv im Text: Müssen mehrere davon unterschieden werden, und wird über sie etwas festgehalten? Dann ist es ein Entitätstyp.
+Ein Substantiv im Text wird zum Entitätstyp, wenn mehrere davon unterschieden werden müssen und über sie etwas festgehalten wird.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-- Satz 4 enthält eine n:m-Beziehung mit dem Attribut Menge (Arbeitsschritt und Material) und eine zweite zwischen Material und Material. Satz 5 enthält eine weitere n:m-Beziehung. Jede wird ein eigener Entitätstyp.
-- «Material besteht aus Material» ist die rekursive Beziehung. Rollen: Set und Bestandteil.
-- Schritt Nr. 3 gibt es in vielen Aufträgen. Er ist nur zusammen mit seinem Auftrag eindeutig. Dasselbe gilt für einen Zustandswechsel.
-- Zählhilfe: 8 Entitätstypen stehen direkt im Text, 3 entstehen aus n:m-Beziehungen, 2 kommen aus dem Verkaufsmodell. Zusammen 13.
+- Satz 4 enthält zwei n:m-Beziehungen: Arbeitsschritt und Material mit dem Attribut Menge sowie Material und Material. Satz 5 enthält eine weitere. Jede wird ein eigener Entitätstyp.
+- «Material besteht aus Material» ist die rekursive Beziehung, mit den Rollen Set und Bestandteil.
+- Den Schritt Nr. 3 gibt es in vielen Aufträgen, eindeutig ist er nur zusammen mit seinem Auftrag. Für einen Zustandswechsel gilt dasselbe.
+- Zum Nachzählen: 8 Entitätstypen stehen direkt im Text, 3 entstehen aus n:m-Beziehungen, 2 kommen aus dem Verkaufsmodell, zusammen 13.
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
-
-#### Begriffe
+### Begriffe
 
 | Begriff | Definition |
 |---|---|
@@ -39,19 +37,19 @@ Prüfen Sie jedes Substantiv im Text: Müssen mehrere davon unterschieden werden
 | Material | Verbrauchsgut für Arbeitsschritte, einzeln oder als Set |
 | Zustandswechsel | Übergang eines Auftrags in einen neuen Zustand zu einem Zeitpunkt |
 
-Mehrdeutige Begriffe:
+Mehrdeutig sind fünf Begriffe. Kleidungsstück und Zeit sollten Sie gefunden haben, weil F1 und F2 davon abhängen.
 
-| Begriff | Zwei Auslegungen | Welche Frage welche Auslegung braucht |
+| Begriff | Zwei Auslegungen | Was die Fragen brauchen |
 |---|---|---|
 | Kleidungsstück | Artikel, etwa Jeans Modell X in Grösse 32, oder das einzelne, eingebrachte Stück | F1 braucht das einzelne Stück. |
 | Zeit | Durchlaufzeit des Auftrags oder Arbeitszeit je Schritt | F2 braucht die Durchlaufzeit. |
 | Lieferdatum | Ablieferung an die Kundin oder Bestell- oder Versanddatum | F3 braucht die Ablieferung. |
-| Material | einzelnes Stück aus dem Lager oder Materialart, etwa Reissverschluss 20 cm | Für F1 bis F3 genügt die Materialart; das einzelne Stück braucht nur, wer wissen will, welches Stück verbaut wurde. |
-| Garantie | vertragliche Zusage des Händlers oder gesetzliche Gewährleistung | F3 meint die Zusage aus Satz 6 mit 24 Monaten; die Gewährleistung gilt daneben. |
+| Material | einzelnes Stück aus dem Lager oder Materialart, etwa Reissverschluss 20 cm | Die Materialart genügt für F1 bis F3. Das einzelne Stück braucht nur, wer wissen will, welches Stück verbaut wurde. |
+| Garantie | vertragliche Zusage des Händlers oder gesetzliche Gewährleistung | F3 meint die Zusage aus Satz 6 mit 24 Monaten. Die Gewährleistung nach Art. 210 OR, zwei Jahre ab Ablieferung, gilt daneben. |
 
-Erwartet sind mindestens Kleidungsstück und Zeit. Die gesetzliche Gewährleistung beträgt nach Art. 210 OR zwei Jahre ab Ablieferung. Die gewählte Auslegung gehört ins Business Glossary, sonst modelliert jede Gruppe etwas anderes.
+Die gewählte Auslegung gehört ins Business Glossary, sonst modelliert jede Gruppe etwas anderes.
 
-#### Modell
+### Modell
 
 ```mermaid
 erDiagram
@@ -71,9 +69,7 @@ erDiagram
     MATERIAL ||--o{ SET_BESTANDTEIL : "Rolle Bestandteil"
 ```
 
-Durchgezogene Linie: identifizierende Beziehung. Der Key des abhängigen Entitätstyps enthält den Key des anderen. Gestrichelte Linie: einfacher Verweis.
-
-#### Entitätstypen und Keys
+Eine durchgezogene Linie ist eine identifizierende Beziehung: Der Key des abhängigen Entitätstyps enthält den des anderen. Eine gestrichelte Linie ist ein einfacher Verweis.
 
 | Entitätstyp | Herkunft | Key | Hinweis |
 |---|---|---|---|
@@ -91,7 +87,9 @@ Durchgezogene Linie: identifizierende Beziehung. Der Key des abhängigen Entitä
 | QUALIFIKATIONSNACHWEIS | n:m aus Satz 5 | Personalnummer + Qualifikationscode | |
 | SET_BESTANDTEIL | n:m aus Satz 4, rekursiv | Materialnummer Set + Materialnummer Bestandteil | Attribut Menge |
 
-#### Beziehungen in (min,max)
+Schwach sind ARBEITSSCHRITT und ZUSTANDSWECHSEL, denn Schrittnummer und Zeitpunkt sind nur innerhalb eines Auftrags eindeutig. Wer jeden Entitätstyp dazuzählt, dessen Key einen fremden enthält, kommt auf 5.
+
+Die Beziehungen in (min,max):
 
 | Beziehung | Lesart | Satz |
 |---|---|---|
@@ -105,42 +103,20 @@ Durchgezogene Linie: identifizierende Beziehung. Der Key des abhängigen Entitä
 | QUALIFIKATION (0,n) zu ARBEITSSCHRITT (1,1) | genau eine Qualifikation je Schritt | 5 |
 | SCHNEIDERIN und QUALIFIKATION je (0,n) zu QUALIFIKATIONSNACHWEIS (1,1) | n:m aufgelöst | 5 |
 | ARBEITSSCHRITT und MATERIAL je (0,n) zu MATERIALVERBRAUCH (1,1) | n:m aufgelöst, Menge je Verwendung | 4 |
-| MATERIAL als Set und als Bestandteil je (0,n) zu SET_BESTANDTEIL (1,1) | rekursiv, n:m aufgelöst | 4 |
+| MATERIAL als Set und als Bestandteil je (0,n) zu SET_BESTANDTEIL (1,1) | rekursiv, n:m aufgelöst; ein Material kann in mehreren Sets stecken | 4 |
 
-#### Kontrollwerte
+### Wege für F1 bis F3
 
-| Grösse | Wert | Zählregel |
-|---|---:|---|
-| Neue Entitätstypen aus dem Text | 8 | Kleidungsstück, Auftrag, Atelier, Arbeitsschritt, Schneiderin, Qualifikation, Material, Zustandswechsel |
-| Aus n:m-Auflösung | 3 | Materialverbrauch, Qualifikationsnachweis, Set-Bestandteil |
-| Aus dem Verkaufsmodell | 2 | Kunde, Bestellung |
-| Entitätstypen im Diagramm | 13 | 8 + 3 + 2 |
-| Schwache Entitätstypen | 2 | Partial Key plus Key des Eigentümers |
-| Rekursive Beziehung | 1 | Material besteht aus Material |
-| Im Text ausdrücklich optional | 3 | Auftrag zu Bestellung, Arbeitsschritt zu Material, Material zu Set |
+F1 zählt die Aufträge je Stücknummer, vom KLEIDUNGSSTÜCK zum AUFTRAG. Steht das Kleidungsstück nur als Text im Auftrag, ist dasselbe Stück beim nächsten Mal nicht wiederzuerkennen.
 
-Zählt man jeden Entitätstyp, dessen Key einen fremden enthält, sind es 5 statt 2 schwache Entitätstypen.
+F2 geht vom AUFTRAG zum ZUSTANDSWECHSEL und misst je Auftrag die Zeit vom Wechsel nach «wartet auf Material» bis zum nächsten Wechsel. Ein Attribut Zustand am Auftrag zeigt nur, was gerade gilt.
 
-#### Wege durch das Modell
+F3 vergleicht das Anmeldedatum, also den Zeitpunkt des Wechsels nach «angemeldet», mit dem Lieferdatum des Stücks. Bei Garantie belegt die Bestellung den Kauf. Der Verweis auf die Bestellung ist optional, weil Aufträge auch auf Rechnung laufen und der Service fremd gekaufte Kleidung annimmt.
 
-- F1: KLEIDUNGSSTÜCK zu AUFTRAG, Aufträge je Stücknummer zählen. Das geht nur, wenn das Stück ein eigener Entitätstyp mit eigener Nummer ist.
-- F2: AUFTRAG zu ZUSTANDSWECHSEL. Je Auftrag die Zeit vom Wechsel nach «wartet auf Material» bis zum nächsten Wechsel. Ein Attribut «Zustand» am Auftrag zeigt nur den aktuellen Zustand.
-- F3: Anmeldedatum (Zeitpunkt des Wechsels nach «angemeldet») gegen das Lieferdatum des Stücks, verstanden als Ablieferung. Bei Garantie belegt die Bestellung den Kauf.
+### Andere Lösungen, die ebenfalls gehen
 
-### Begründung
-
-Die wichtigsten Entscheidungen im Modell folgen aus den drei Fragen. F1 macht das Kleidungsstück zum Exemplar mit eigener Nummer, F2 verlangt Zustandswechsel mit Zeitpunkt statt eines Zustands am Auftrag, F3 verlangt das Lieferdatum als Ablieferung. Die Bestellung ist optional, weil Aufträge auch auf Rechnung laufen und der Service fremd gekaufte Kleidung annimmt.
-
-Nicht jede Abweichung von der Musterlösung ist ein Fehler. Vertretbar sind:
-
-- Anmeldung als eigener Entitätstyp, 1:1 zum Auftrag, wenn es Anmeldungen ohne Auftrag gibt, etwa abgelehnte.
-- AUFTRAG (0,n) zu ARBEITSSCHRITT; direkt nach der Anmeldung hat ein Auftrag noch keinen Schritt.
-- Verweis auf die Bestellung statt auf die Bestellposition; die Position wäre genauer, weil sie den gekauften Artikel nennt.
-
-### Typische Denkfehler
-
-- Zustand als Attribut des Auftrags. F2 ist dann nicht beantwortbar, Satz 7 verlangt die Zeitpunkte.
-- Kleidungsstück als Attribut des Auftrags. Falsch bei der Auslegung «Exemplar», die F1 verlangt; vertretbar nur bei «Artikel». Die Wahl gehört ins Business Glossary.
-- Set als 1:n statt n:m. Satz 4 sagt, ein Material kann in mehreren Sets stecken.
+- Die Anmeldung ist ein eigener Entitätstyp, 1:1 zum Auftrag. Das ist sinnvoll, wenn es Anmeldungen ohne Auftrag gibt, etwa abgelehnte.
+- AUFTRAG (0,n) zu ARBEITSSCHRITT, weil ein Auftrag direkt nach der Anmeldung noch keinen Schritt hat.
+- Der Auftrag verweist auf die Bestellposition statt auf die Bestellung. Das ist genauer, weil die Position den gekauften Artikel nennt.
 
 </details>
