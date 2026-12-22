@@ -35,16 +35,16 @@ flowchart LR
 | Nr. | Aufgabe | Worum es geht | Zeit | nach Teil |
 |---:|---|---|---|---:|
 | 1 | [Vorbereitung: Einrichtung prüfen](vorbereitung.ipynb) | Prüfen, ob Python, Packages und Daten bereitstehen | 10 Minuten | 1 |
-| 2 | [Kurzübung 1: Jahreswerte aus Monatswerten](kurzuebung-1_jahreswerte-aus-monatswerten.ipynb) | Entscheiden, welche Monatswerte sich zum Jahreswert summieren lassen | 12 Minuten, danach 6 im Plenum | 1 |
+| 2 | [Kurzübung 1: Jahreswerte aus Monatswerten](kurzuebung-1_jahreswerte-aus-monatswerten.ipynb) | Entscheiden, welche Monatswerte sich zum Jahreswert summieren lassen | 12 Minuten, danach 6 Minuten im Plenum | 1 |
 | 3 | [Übung 1: Frage präzisieren](uebung-1_frage-praezisieren.ipynb) | Klären, was drei Fragen der Leiterin CRM offen lassen | 8 Minuten | 2 |
 | 4 | [Übung 1: Umsatz je Kunde](uebung-1_umsatz-je-kunde.ipynb) | Den Umsatz je Kunde programmieren und über drei Datenmängel entscheiden | 8 Minuten | 2 |
 | 5 | [Übung 1: Drei Fassungen, drei Zahlen](uebung-1_drei-fassungen.ipynb) | Drei falsche Umsätze ihrem Fehler im Code zuordnen | 6 Minuten | 2 |
-| 6 | [Kurzübung 2: Anleitung zum Einlesen prüfen](kurzuebung-2_anleitung-zum-einlesen.ipynb) | Eine Anleitung aus dem Wiki prüfen und richtigstellen | 12 Minuten, danach 6 im Plenum | 3 |
+| 6 | [Kurzübung 2: Anleitung zum Einlesen prüfen](kurzuebung-2_anleitung-zum-einlesen.ipynb) | Eine Anleitung aus dem Wiki prüfen und richtigstellen | 12 Minuten, danach 6 Minuten im Plenum | 3 |
 | 7 | [Übung 2: Vier Zahlen für den Umsatz 2025](uebung-2_vier-zahlen-fuer-den-umsatz.ipynb) | Herausfinden, welche von vier Umsatzzahlen in den Bericht gehört | 9 Minuten | 4 |
 | 8 | [Übung 2: Fehlersuche in der Preishistorie](uebung-2_fehlersuche-preishistorie.ipynb) | Mit dem Debugger die Zeile finden, die Positionen vervielfacht | 8 Minuten | 4 |
 | 9 | [Übung 2: Bestellungen je Tag und Feiertage](uebung-2_bestellungen-je-tag.ipynb) | Feiertage über eine API holen, eine Abbildung erstellen und eine Frage beantworten | 9 Minuten | 4 |
 | 10 | [Übung 2: Tests für einen KI-Vorschlag](uebung-2_tests-fuer-den-ki-vorschlag.ipynb) | Eine Funktion mit Tests prüfen und korrigieren | 8 Minuten | 4 |
-| 11 | [Kurzübung 3: Anhalten oder warnen](kurzuebung-3_anhalten-oder-warnen.ipynb) | Festlegen, wann eine Pipeline bei einer fehlerhaften Lieferung anhält | 15 Minuten, danach 8 im Plenum | 4 |
+| 11 | [Kurzübung 3: Anhalten oder warnen](kurzuebung-3_anhalten-oder-warnen.ipynb) | Festlegen, wann eine Pipeline bei einer fehlerhaften Lieferung anhält | 15 Minuten, danach 8 Minuten im Plenum | 4 |
 
 Die drei Notebooks von Übung 1 bearbeiten Sie zu zweit, danach folgen 8 Minuten Besprechung.
 In Übung 2 arbeiten Sie zuerst allein und vergleichen dann zu zweit, danach folgen 11 Minuten
@@ -102,5 +102,5 @@ den Ordner.
 | `ModuleNotFoundError: No module named 'pandas'` oder `'tools'` | Falscher Kernel oder falscher Ordner. Den ganzen Ordner des Repositorys öffnen und oben rechts den Kernel mit `.venv` wählen. Fehlt er, im Terminal `uv sync` ausführen und das Fenster neu laden. |
 | Kernel mit `.venv` erscheint nicht | «Select Kernel», «Python Environments», «Enter interpreter path» und `.venv/bin/python` angeben (Windows: `.venv\Scripts\python.exe`). |
 | `NameError: name 'TODO' is not defined` | Eine Lücke ist noch offen. |
-| «API nicht erreichbar» in der Aufgabe zu den Feiertagen | Kein Netz, oder die API ist gestört. Das Notebook arbeitet mit der gesicherten Datei weiter. |
+| «API nicht erreichbar» in der Aufgabe zu den Feiertagen | Kein Netz, oder die API ist gestört oder abgeschaltet (Version v3 läuft laut Anbieter bis 31.1.2027). Das Notebook arbeitet mit der gesicherten Datei weiter. |
 | `uv: command not found` | uv fehlt, oder das Terminal kennt den Pfad noch nicht. Terminal neu öffnen, sonst uv installieren. |

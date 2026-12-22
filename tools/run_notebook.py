@@ -14,7 +14,7 @@ from nbclient import NotebookClient
 def run(path: Path, inplace: bool = False) -> None:
     notebook = nbformat.read(path, as_version=4)
     nbformat.validator.normalize(notebook)
-    client = NotebookClient(notebook, timeout=600, kernel_name="python3",
+    client = NotebookClient(notebook, timeout=600, kernel_name="python3", record_timing=False,
                             resources={"metadata": {"path": str(path.parent)}})
     client.execute()
     if inplace:

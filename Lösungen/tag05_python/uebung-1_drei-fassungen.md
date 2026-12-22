@@ -3,16 +3,16 @@
 Aufgabe: [tag05_python/uebung-1_drei-fassungen.ipynb](../../tag05_python/uebung-1_drei-fassungen.ipynb)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Gehen Sie jede Fassung für K017600 im Kopf durch, Bestellung für Bestellung. Notieren Sie nach jeder Bestellung, was in `revenue["K017600"]` steht.
+Gehen Sie jede Fassung für K017600 von Hand durch, Bestellung für Bestellung. Notieren Sie nach jeder Bestellung, was in `revenue["K017600"]` steht.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-Achten Sie auf drei Stellen: den String, mit dem der Status verglichen wird (Gross- und Kleinschreibung), das, was der innerste Loop addiert (den Betrag einer Position oder den Wert der ganzen Bestellung), und die Stelle, an der `revenue[customer]` auf 0 gesetzt wird.
+Vergleichen Sie drei Stellen: den String, mit dem der Status verglichen wird (auch die Gross- und Kleinschreibung), den Betrag, den der innerste Loop addiert, und die Zeile, in der `revenue[customer]` auf 0 gesetzt wird.
 
 </details>
 
@@ -21,32 +21,22 @@ Achten Sie auf drei Stellen: den String, mit dem der Status verglichen wird (Gro
 
 Lösungs-Notebook: [uebung-1_drei-fassungen_loesung.ipynb](uebung-1_drei-fassungen_loesung.ipynb)
 
-### Ergebnis
+Keine der drei Zahlen stimmt. Von Hand ergeben sich 92.99 + 29.99 + 169.97 = 292.95. Die stornierte Bestellung B0022072 zählt nicht, die retournierte B0022073 zählt mit.
 
-Von Hand: 92.99 + 29.99 + 169.97 = 292.95. Die stornierte Bestellung B0022072 zählt nicht, die retournierte B0022073 zählt mit.
-
-| Fassung | Zahl | fehlerhafte Zeile | Denkfehler |
+| Fassung | Zahl | fehlerhafte Zeile | Was geschieht |
 |---|---:|---|---|
-| A | 169.97 | `revenue[customer] = 0` | Akkumulator an der falschen Stelle |
-| B | 895.85 | `revenue[customer] += order_value` | Analyseeinheit, Fan-out |
-| C | 362.94 | `if order["status"] == "Storniert":` | Grundgesamtheit |
+| A | 169.97 | `revenue[customer] = 0` | Jede Bestellung setzt den Umsatz des Kunden auf 0 zurück. Übrig bleibt die letzte, B0022074. |
+| B | 895.85 | `revenue[customer] += order_value` | Der Bestellwert wird bei jeder Position addiert: 2 × 92.99 + 29.99 + 4 × 169.97. |
+| C | 362.94 | `if order["status"] == "Storniert":` | Im Datenbestand steht «storniert» klein. Die Bedingung trifft nie zu, und die stornierte Bestellung zählt mit: 292.95 + 69.99. |
 
-Korrekturen: In A wird der Umsatz nur beim ersten Auftreten des Kunden auf 0 gesetzt (`if customer not in revenue:`). In B addiert der innere Loop den Betrag der Position. In C wird «storniert» klein geschrieben. Jede korrigierte Fassung liefert 292.95 für K017600 und 3'501.28 für alle Kunden des Auszugs.
+Korrigiert wird je eine Stelle:
 
-### Begründung
+- In A wird der Umsatz nur beim ersten Auftreten des Kunden auf 0 gesetzt (`if customer not in revenue:`).
+- In B addiert der innere Loop den Betrag der Position statt des Bestellwerts.
+- In C wird «storniert» klein geschrieben.
 
-In Fassung A setzt jede Bestellung den Umsatz des Kunden zurück. Übrig bleibt die letzte Bestellung, B0022074 mit 169.97.
+Danach liefert jede Fassung 292.95 für K017600 und 3'501.28 für alle Kunden des Auszugs.
 
-In Fassung B wird der Wert der Bestellung je Position addiert, also mehrfach: 2 × 92.99 + 29.99 + 4 × 169.97 = 895.85. Das ist ein Fan-out. Er kommt am Nachmittag beim Verbinden von Tabellen wieder.
-
-In Fassung C prüft die Bedingung auf «Storniert» mit grossem S. Im Datenbestand steht «storniert» klein, die Bedingung trifft nie zu, und die stornierte Bestellung zählt mit: 292.95 + 69.99 = 362.94.
-
-Keiner der drei Fehler erzeugt eine Fehlermeldung. Aufgedeckt werden sie nur durch einen Wert, der vor der Rechnung feststeht.
-
-### Typische Denkfehler
-
-- Code, der ohne Fehlermeldung läuft, gilt als richtig.
-- Viele wählen die mittlere von drei Zahlen, weil sie am plausibelsten wirkt.
-- Andere wählen die grösste Zahl, weil darin «am meisten Daten» stecken.
+Der Fehler in Fassung B heisst Fan-out und kommt am Nachmittag beim Verbinden von Tabellen wieder. Keine der drei Fassungen gibt eine Fehlermeldung aus. Aufgefallen sind die Fehler nur, weil die Leiterin CRM drei Listen nebeneinander hatte. Bei einer einzigen Liste braucht es dafür einen Wert, den man vorher von Hand gerechnet hat.
 
 </details>

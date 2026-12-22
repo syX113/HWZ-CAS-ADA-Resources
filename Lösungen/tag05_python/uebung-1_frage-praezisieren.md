@@ -3,16 +3,18 @@
 Aufgabe: [tag05_python/uebung-1_frage-praezisieren.ipynb](../../tag05_python/uebung-1_frage-praezisieren.ipynb)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Lesen Sie jede Frage so, als müssten Sie sie ohne Rückfrage beantworten. Jede Stelle, an der Sie selbst etwas entscheiden müssten, ist eine offene Bestimmung.
+Lesen Sie jede Frage so, als müssten Sie sie ohne Rückfrage beantworten. Jede Stelle, an der Sie selbst etwas entscheiden müssten, ist offen.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-Fragen Sie bei jeder Bestimmung nach. Was ist eine Zeile im Ergebnis? Zählen stornierte und retournierte Bestellungen? Wird gezählt (Bestellungen, Positionen, Stück) oder summiert (Menge mal Einzelpreis)? Für welchen Zeitraum, und nach welchem Datum? Für die Änderung in Schritt 3 genügt eine Bedingung am Anfang des Loops:
+Was ist eine Zeile im Ergebnis? Zählen stornierte und retournierte Bestellungen? Wird gezählt (Bestellungen, Positionen, Stück) oder summiert (Menge mal Einzelpreis)? Für welchen Zeitraum, und nach welchem Datum?
+
+Für die Änderung in Schritt 3 genügt eine Bedingung am Anfang des Loops:
 
 ```python
 if order["status"] == "storniert":
@@ -26,9 +28,7 @@ if order["status"] == "storniert":
 
 Lösungs-Notebook: [uebung-1_frage-praezisieren_loesung.ipynb](uebung-1_frage-praezisieren_loesung.ipynb)
 
-### Ergebnis
-
-#### Schritt 1: Was die Fragen festlegen
+### Was die drei Fragen festlegen (Schritt 1)
 
 | Bestimmung | Frage 1 | Frage 2 | Frage 3 |
 |---|---|---|---|
@@ -37,40 +37,32 @@ Lösungs-Notebook: [uebung-1_frage-praezisieren_loesung.ipynb](uebung-1_frage-pr
 | Merkmal und Kennzahl | Anzahl Bestellungen | offen: Positionen, Stück oder Bestellungen | offen: Betrag je Position oder Bestellwert, vor oder nach Retouren |
 | Zeitbezug | offen: 2025 nach Bestelldatum? | offen | offen |
 
-#### Schritt 2: Ablauf für Frage 1
+Am meisten lässt Frage 3 offen. Eine Zeile im Ergebnis ist zwar ein Kunde, aber es ist unklar, worauf sich der Betrag bezieht. Wer den Bestellwert bei jeder Position addiert, zählt ihn mehrfach. An Tag 7 kommt diese Frage als Grain wieder.
+
+### Ablauf für Frage 1 (Schritt 2)
 
 1. Eine leere Strichliste anlegen, je Kunde ein Zähler.
 2. Die Bestellungen Zeile für Zeile durchgehen.
-3. Bestellungen, die nicht zählen sollen, überspringen.
-4. Beim Kunden der Bestellung einen Strich machen. Fehlt der Kunde auf der Liste, ihn mit 0 aufnehmen.
+3. Bestellungen überspringen, die nicht zählen sollen, etwa stornierte.
+4. Beim Kunden der Bestellung einen Strich machen. Steht der Kunde noch nicht auf der Liste, ihn mit 0 aufnehmen.
 5. Am Ende je Kunde die Striche zählen.
 
-#### Schritt 3: Was die Zählfunktion entscheidet
+Der dritte Punkt legt die Grundgesamtheit fest, noch bevor Code entsteht.
 
-Die vorgegebene Funktion meldet 4 Bestellungen für K017600, 12 Kunden und 33 Bestellungen. Mit der Bedingung «ohne stornierte» hat K017600 noch 3 Bestellungen, und die Liste schrumpft auf 10 Kunden und 26 Bestellungen. K000244 und K013705 fallen ganz heraus, weil alle ihre Bestellungen storniert sind.
+### Zählfunktion (Schritt 3)
 
-#### Schritt 4: Der häufigste Artikel
+Die vorgegebene Funktion zählt alle Bestellungen: 4 für K017600, insgesamt 12 Kunden und 33 Bestellungen. Für ein Treueprogramm liegt «ohne stornierte» näher. Mit der Bedingung hat K017600 noch 3 Bestellungen, und die Liste schrumpft auf 10 Kunden und 26 Bestellungen. K000244 und K013705 fallen heraus, weil alle ihre Bestellungen storniert sind. Ob sie mit 0 aufgeführt werden sollen, ist eine weitere offene Stelle.
 
-Häufigster Artikel ist A21434 mit 2 Positionen. Eine gehört zu einer stornierten Bestellung (B0000297), die andere zu einer retournierten (B0017660). Ohne stornierte Bestellungen kommt jeder Artikel genau einmal vor, einen häufigsten gibt es dann nicht. Ohne stornierte und retournierte fällt A21434 ganz weg.
+### Häufigster Artikel (Schritt 4)
 
-#### Schritt 5: Frage 3 präzisiert
+A21434 kommt in 2 Positionen vor. Eine gehört zu einer stornierten Bestellung (B0000297), die andere zu einer retournierten (B0017660). Ohne stornierte Bestellungen kommt jeder Artikel genau einmal vor, ohne retournierte fällt A21434 ganz weg.
+
+Auf dem Auszug lässt sich Frage 2 deshalb nicht sinnvoll beantworten. Auf dem ganzen Jahr geht es, sobald feststeht, welche Bestellungen zählen und ob Positionen, Stück oder Bestellungen gemeint sind. Im Auszug ergeben Positionen und Stück dieselbe Zahl, weil die Menge überall 1 ist.
+
+### Frage 3, präzisiert (Schritt 5)
 
 «Wie hoch ist je Kunde die Summe aus Menge mal Einzelpreis aller Positionen, deren Bestellung zwischen dem 1.1. und dem 31.12.2025 eingegangen und nicht storniert ist? Retournierte Bestellungen zählen mit, Kunden mit ausschliesslich stornierten Bestellungen erscheinen mit 0.»
 
-Andere Festlegungen sind vertretbar, etwa ohne retournierte Bestellungen. Wichtig ist, dass alle vier Bestimmungen genannt sind.
-
-### Begründung
-
-Frage 3 ist am stärksten mehrdeutig. Die Analyseeinheit des Ergebnisses ist klar, die des Betrags nicht: Wer einen Bestellwert je Position zählt, zählt ihn mehrfach. Diese Mehrdeutigkeit festzustellen und zu benennen ist Aufgabe der Analyse, entscheiden muss die Auftraggeberin. An Tag 7 kommt dieselbe Frage als Grain wieder.
-
-Die vorgegebene Zählfunktion hat die Auslegung «alle Bestellungen» gewählt, ohne dass jemand gefragt wurde. Für ein Treueprogramm liegt «ohne stornierte» näher. Schritt 3 im Ablauf ist genau diese Festlegung zur Grundgesamtheit. Sie steht im Ablauf, bevor Code entsteht.
-
-Auf dem Auszug lässt sich Frage 2 nicht sinnvoll beantworten, auf dem ganzen Jahr schon. Auch dort hängt die Antwort aber von der Grundgesamtheit ab. Die Menge ist im Auszug überall 1, deshalb fallen Stückzahl und Anzahl Positionen hier zusammen. Im ganzen Datenbestand ist das nicht so.
-
-### Typische Denkfehler
-
-- Die Frage wird sofort in Code übersetzt, und die Auslegung bleibt dem Code überlassen.
-- Eine Mehrdeutigkeit wird stillschweigend aufgelöst, statt die Auslegungen mit ihren Folgen vorzulegen.
-- «Am häufigsten» wird ohne Kennzahl beantwortet. Positionen, Stück und Bestellungen sind aber verschiedene Zählungen.
+Andere Festlegungen sind vertretbar, etwa ohne retournierte Bestellungen, solange alle vier Bestimmungen genannt sind. Entscheiden muss die Leiterin CRM. Das Datenteam legt ihr die Auslegungen vor und zeigt, welche Zahlen sie ergeben.
 
 </details>
