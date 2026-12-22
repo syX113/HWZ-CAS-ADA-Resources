@@ -30,7 +30,7 @@ die Datei stellt die Plattform in Snowflake aus diesem Ordner wieder her.
 ## Prüfung mit DuckDB
 
 ```bash
-.venv/bin/python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"
+uv run python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"
 ```
 
 Das Skript baut RAW, CORE und MART lokal nach, in derselben Logik und mit

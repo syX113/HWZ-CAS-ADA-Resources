@@ -34,16 +34,13 @@ Zeit dafür und dem Einstieg.
 
 ## Arbeiten mit Lösungen
 
-Zu jeder Aufgabe gibt es unter `Lösungen/` eine Datei mit demselben Namen. Die
-Hilfen sind gestuft und aufklappbar:
+Zu jeder Aufgabe gibt es unter `Lösungen/` eine Datei mit demselben Namen.
+Darin lassen sich der Reihe nach zwei Tipps und die Lösung aufklappen; der
+zweite Tipp verrät mehr als der erste. Am besten öffnen Sie nur so viel, wie Sie
+zum Weiterkommen brauchen.
 
-1. **Tipp 1**: ein Denkanstoss
-2. **Tipp 2**: ein konkreter Hinweis
-3. **Lösung**: mit Begründung und typischen Denkfehlern
-
-> [!TIP]
-> Nur so weit aufklappen wie nötig. Wer erst nach dem eigenen Versuch
-> nachsieht, lernt am meisten.
+Bei Notebooks und SQL-Aufgaben liegt die vollständige Lösung daneben, als
+`<aufgabe>_loesung.ipynb` oder `<aufgabe>_loesung.sql`.
 
 ## Einrichten für die Tage 5 und 6
 

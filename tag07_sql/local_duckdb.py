@@ -7,10 +7,10 @@ SQL-Dateien des Tages aus und zeigt jedes Ergebnis an.
 
 Aufruf aus dem Hauptordner des Repositorys:
 
-    .venv/bin/python tag07_sql/local_duckdb.py load
-    .venv/bin/python tag07_sql/local_duckdb.py run tag07_sql/<datei>.sql
-    .venv/bin/python tag07_sql/local_duckdb.py query "SELECT count(*) FROM SHOP.RAW.BESTELLUNG"
-    .venv/bin/python tag07_sql/local_duckdb.py shell
+    uv run python tag07_sql/local_duckdb.py load
+    uv run python tag07_sql/local_duckdb.py run tag07_sql/<datei>.sql
+    uv run python tag07_sql/local_duckdb.py query "SELECT count(*) FROM SHOP.RAW.BESTELLUNG"
+    uv run python tag07_sql/local_duckdb.py shell
 
 load liest die Rohdaten (rund eine Minute) und führt danach die beiden
 Vorbereitungsskripte aus. Die Datenbankdateien liegen in ausgabe/tag07_duckdb/

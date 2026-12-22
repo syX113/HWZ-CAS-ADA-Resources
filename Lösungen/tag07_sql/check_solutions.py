@@ -8,8 +8,8 @@ die absichtlich nicht laufen).
 
 Aufruf aus dem Hauptordner des Repositorys:
 
-    .venv/bin/python Lösungen/tag07_sql/check_solutions.py            # vorhandene Datenbank
-    .venv/bin/python Lösungen/tag07_sql/check_solutions.py --reload   # vorher neu laden
+    uv run python Lösungen/tag07_sql/check_solutions.py            # vorhandene Datenbank
+    uv run python Lösungen/tag07_sql/check_solutions.py --reload   # vorher neu laden
 """
 from __future__ import annotations
 

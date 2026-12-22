@@ -7,7 +7,7 @@ Lösungen von Tag 8 genannt wird, mit ihrem Kontrollwert.
 
 Aufruf aus dem Hauptordner des Repositorys:
 
-    .venv/bin/python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"
+    uv run python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"
 
 Laufzeit unter einer Minute, die Datenbank liegt im Arbeitsspeicher. Wo DuckDB
 anders schreibt als Snowflake, steht ein Kommentar «Snowflake: ...»; die

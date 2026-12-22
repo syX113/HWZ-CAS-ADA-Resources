@@ -155,5 +155,5 @@ Die Datenbank `CAS_ADA` mit Landing Zone, Schemas, Rollen und den Dimensionen
 sich die ganze Lösung lokal mit DuckDB nachrechnen:
 
 ```bash
-.venv/bin/python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"
+uv run python "Lösungen/tag08_datenplattform/pruefung_duckdb.py"
 ```
