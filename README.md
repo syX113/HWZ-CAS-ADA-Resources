@@ -29,8 +29,8 @@ flowchart LR
 | `tools/` | [Lesefunktionen](tools/data.py) und [Selbstkontrolle](tools/checks.py) für die Notebooks | Python |
 | [`Snowflake Setup/`](Snowflake%20Setup/README.md) | Snowflake-Konto für Tag 7 und 8 einrichten, ein Skript | SQL |
 
-Jeder Tagesordner hat ein eigenes `README.md` mit den Aufgaben des Tages, der
-Zeit dafür und dem Einstieg.
+Jeder Tagesordner hat ein eigenes `README.md` mit den Aufgaben des Tages und dem
+Einstieg.
 
 ## Arbeiten mit Lösungen
 
@@ -83,7 +83,7 @@ dafür verteilt die Kursleitung.
 
 Shop, CRM, PIM, Lager, Retouren und Web-Tracking sind synthetisch erzeugt, das
 Altsystem stammt aus einem öffentlichen Datensatz mit echten Transaktionen.
-Echte Personendaten enthält der Bestand nicht. Er enthält absichtlich
-Unregelmässigkeiten (leere Tagesdatei, Dubletten, fehlende Stammsätze,
-Zeitzonen), die Teil des Lehrstoffs sind. Aufbau, Konventionen und Herkunft:
+Echte Personendaten enthält der Bestand nicht. Eine leere Tagesdatei, Dubletten,
+fehlende Stammsätze und zwei Zeitzonen kommen absichtlich darin vor und werden
+in den Übungen behandelt. Aufbau, Konventionen und Herkunft:
 [`daten/LIESMICH.md`](daten/LIESMICH.md).

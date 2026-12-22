@@ -120,8 +120,8 @@ CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.CSV_UTF8
   ENCODING = 'UTF8'
   COMPRESSION = AUTO;
 
--- Zwei Dateien haben das Encoding Latin-1. Das File Format löst das, nicht
--- eine Umwandlung der Datei.
+-- Zwei Dateien sind in Latin-1 gespeichert. Das Encoding steht im File Format,
+-- die Dateien bleiben unverändert.
 CREATE OR REPLACE FILE FORMAT REFERENZ.RAW.CSV_LATIN1
   TYPE = CSV
   FIELD_DELIMITER = ';'
@@ -337,8 +337,9 @@ ALTER STAGE REFERENZ.RAW.ANLIEFERUNG REFRESH;
 -- -----------------------------------------------------------------------------
 -- 6  Rohtabellen laden
 -- -----------------------------------------------------------------------------
--- ON_ERROR = ABORT_STATEMENT: Ein Fehler bricht ab, statt still Zeilen zu
--- verwerfen. quelldatei ist der Dateiname ohne Ordner und ohne .gz.
+-- ON_ERROR = ABORT_STATEMENT: Beim ersten Fehler bricht das Laden ab, damit
+-- keine Zeilen unbemerkt fehlen. quelldatei ist der Dateiname ohne Ordner und
+-- ohne .gz.
 
 COPY INTO SHOP.RAW.BESTELLUNG
     (quelldatei, bestell_id, kunde_id, bestelldatum, status, kanal, anzahl_artikel)

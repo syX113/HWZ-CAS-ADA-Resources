@@ -1,9 +1,9 @@
 # Snowflake Setup
 
-Richtet ein Snowflake-Konto für die Tage 7 und 8 ein: Warehouse, acht
-Quelldatenbanken mit dem Datenbestand 2025 und eine Verbindung zu diesem
-Repository. Ein SQL-Skript, im Browser ausgeführt. Kein Python, keine GitHub
-Action, keine Passwörter im Repository.
+`setup.sql` richtet ein Snowflake-Konto für die Tage 7 und 8 ein: ein Warehouse,
+acht Quelldatenbanken mit dem Datenbestand 2025 und eine Verbindung zu diesem
+Repository. Das Skript läuft im Browser in Snowsight; installieren müssen Sie
+nichts, und ein GitHub-Konto brauchen Sie dafür nicht.
 
 | Datei | Wer | Wann |
 |---|---|---|

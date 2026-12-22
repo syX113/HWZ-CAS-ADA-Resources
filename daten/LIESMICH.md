@@ -1,12 +1,11 @@
 # Datenbestand CAS Applied Data Analytics
 
-Geschäftsjahr 2025, 1. Januar bis 31. Dezember, für alle Kurstage.
-
-Alle Übungen der Tage 3 bis 8 arbeiten mit diesem Bestand. Er liegt hier in
-der Form, in der die Quellsysteme ihn anliefern: Tagesdateien, Monatsdateien,
-Vollabzüge, Micro-Batches. Für die Tage 7 und 8 lädt
-[`Snowflake Setup/setup.sql`](../Snowflake%20Setup/setup.sql) genau diese
-Dateien in Snowflake.
+Alle Übungen der Tage 3 bis 8 arbeiten mit diesem Bestand, dem Geschäftsjahr
+2025 eines Onlinehändlers. Er liegt hier in der Form, in der die Quellsysteme
+ihn anliefern: Tagesdateien, Monatsdateien, Vollabzüge und Micro-Batches. Für
+die Tage 7 und 8 lädt
+[`Snowflake Setup/setup.sql`](../Snowflake%20Setup/setup.sql) dieselben Dateien
+in Snowflake.
 
 ## Der Fall
 
@@ -22,8 +21,9 @@ eigene Stornologik.
 | Bereich | Stand |
 |---|---|
 | Bewegungsdaten | 1. Januar bis 31. Dezember 2025, 365 Tage |
-| Ladeschnitt | 1. Januar 2026, 00.00 Uhr |
-| Stammdaten und Referenzdaten | vollständig |
+| Ladeschnitt | 1. Januar 2026, 00.00 Uhr; danach folgen noch 224 Retouren und 250 Events |
+| Kundenstamm | drei Vollabzüge: 15. März, 15. Juli und 15. November 2025 |
+| Artikel, Preise und Referenzdaten | ganzes Jahr 2025 |
 
 ## Aufbau
 
@@ -31,11 +31,11 @@ eigene Stornologik.
 daten/
   shop/bestellung/          365 Tagesdateien bestellung_2025-MM-TT.csv, eine davon 0 Byte
   shop/bestellposition/     365 Tagesdateien bestellposition_2025-MM-TT.csv
-  crm/                      3 Vollabzüge (15. März, 15. Juli, 15. November), gepackt
+  crm/                      3 Vollabzüge kunde_2025-MM-TT.csv.gz
   pim/                      artikel.csv, preishistorie.csv
-  lager/                    12 Monatsdateien bestand_2025-MM.csv.gz, Tagesbestand
+  lager/                    12 Monatsdateien bestand_2025-MM.csv.gz mit Tagesbeständen
   retoure/                  retoure.csv
-  altsystem/                rechnungszeile.csv.gz (UK, GBP, englische Spalten), artikelcode.csv
+  altsystem/                rechnungszeile.csv.gz (GBP, englische Spaltennamen), artikelcode.csv
   web/erstlieferung/        73 Micro-Batches events_NNNN.jsonl.gz
   web/nachlieferung_1..3    Nachlieferungen mit Dubletten und Late Events
   referenz/                 lager, kanal, retourengrund, Feiertage CH und GB, Wechselkurse GBP
@@ -59,9 +59,10 @@ erkennt die Endung.
 
 ## Zusammenhänge
 
-Die Keys verbinden die Quellen so. Die Beziehungen sind fachlich gemeint:
-Im Bestand gibt es Verweise ohne Gegenstück, siehe unten. Das Altsystem hat
-keine Verbindung zu den übrigen Quellen.
+Das Diagramm zeigt, über welche Keys die Quellen zusammenhängen. Einzelne
+Verweise haben im Bestand kein Gegenstück, siehe
+[Besonderheiten](#besonderheiten-im-datenbestand). Das Altsystem ist mit den
+übrigen Quellen nicht verbunden.
 
 ```mermaid
 erDiagram
@@ -89,17 +90,18 @@ erDiagram
 | Punkt | Festlegung |
 |---|---|
 | Trennzeichen CSV | Semikolon `;` |
-| Encoding | UTF-8, **ausser** `referenz/retourengrund.csv` und `altsystem/artikelcode.csv`: **Latin-1** |
-| Dezimalzeichen | Punkt, **ausser** in zwölf absichtlich fehlerhaften Positionszeilen |
-| Timestamps der Bewegungsdaten | lokale Zeit, `YYYY-MM-DD hh:mm:ss` |
-| Timestamps im Event Stream | **UTC**, ISO 8601 mit `Z` |
-| Keys | mit Präfix: `B0012345`, `K000457`, `A13842`, `L07`, `R000123` |
-| Fehlender Wert | leeres Feld, nicht `NULL`, `NA` oder `-1` |
+| Encoding | UTF-8; `referenz/retourengrund.csv` und `altsystem/artikelcode.csv` sind in Latin-1 gespeichert |
+| Dezimalzeichen | Punkt; zwölf Positionszeilen enthalten absichtlich ein Komma |
+| Timestamps in Shop und Altsystem | `YYYY-MM-DD hh:mm:ss`, lokale Zeit ohne Angabe der Zeitzone; im Shop Schweizer Zeit |
+| Timestamps im Event Stream | ISO 8601 mit `Z`, also UTC |
+| Datum ohne Uhrzeit | `YYYY-MM-DD`, etwa in Retouren, Preisen und Beständen |
+| Keys | mit Präfix: `B0012345`, `K000457`, `A13842`, `L07`, `R000123`; Altsystem mit eigenen Nummern |
+| Fehlender Wert | leeres Feld; CRM (Ort) und PIM (Marke, Bezeichnung) liefern teilweise den Text `nan` |
 
 > [!IMPORTANT]
-> Die Unterscheidung zwischen lokaler Zeit und UTC ist keine Formalie. Ein
-> Event um 23.40 Uhr UTC gehört zum Folgetag, wenn man es mit dem
-> Bestelldatum in Schweizer Zeit verbindet.
+> Nur der Event Stream führt UTC. Ein Event um 23.40 Uhr UTC gehört in Schweizer
+> Zeit bereits zum nächsten Tag. Wer Events mit Bestellungen verbindet, rechnet
+> die Zeit zuerst um.
 
 ## Erste Schritte
 
@@ -113,7 +115,7 @@ lines = read_order_lines()
 print(len(orders), len(lines))    # 58110 84310
 ```
 
-Von Hand, wenn das Einlesen selbst Thema ist:
+Ohne die Lesefunktionen, nur mit pandas:
 
 ```python
 import glob
@@ -132,30 +134,34 @@ def read_daily_files(pattern: str) -> pd.DataFrame:
 orders = read_daily_files("daten/shop/bestellung/*.csv")
 ```
 
-## Was in diesem Bestand nicht glatt ist
+## Besonderheiten im Datenbestand
 
-Die Abweichungen sind Lehrstoff. Sie werden nicht bereinigt.
+Mit diesen Fehlern und Lücken arbeiten die Übungen, deshalb bleiben sie in den
+Dateien stehen.
 
-| Beobachtung | Umfang |
+| Besonderheit | Umfang |
 |---|---:|
-| Tagesdatei mit 0 Byte, nicht einmal eine Kopfzeile | `bestellung_2025-02-12.csv` |
+| Tagesdatei mit 0 Byte, auch ohne Kopfzeile | `bestellung_2025-02-12.csv` |
 | Positionen mit Komma als Dezimalzeichen | 12 |
 | Positionen mit Menge null | 6 |
 | Positionen ohne gültige Bestellung | 141 |
 | Bestellungen ohne Status | 25 |
 | Bestellungen mit Kundennummer ohne Stammsatz | 1'495 |
 | Dubletten innerhalb eines CRM-Vollabzugs, Name in Grossbuchstaben | 37, 38, 39 |
+| Kundenzeilen ohne Ort (leeres Feld oder Text `nan`) | 2'730 |
+| Länder im CRM, zwei davon doppelt (`Spain` und `España`, `Germany` und `Deutschland`) | 16 Schreibweisen für 14 Länder |
 | Artikel ohne Kategorie | 60 |
 | Preishistorie ohne Gültigkeitsende | alle Sätze |
 | Lagertage ohne Daten | 8 von 365 |
 | Retouren ohne gültigen Bestellbezug | 53 |
 | Event-Dubletten über die Lieferungen | 1'500 |
-| Events nach dem Ladeschnitt | 250 |
+| Events nach dem Ladeschnitt, in UTC gerechnet | 250 |
 | Events zu Artikeln ohne Stammsatz | 640 |
 | Rechnungszeilen des Altsystems ohne Kundennummer | 127'216 |
 
-Ein Vollabzug enthält alle bis dahin angelegten Kunden. Dieselbe Kundennummer
-in zwei Vollabzügen ist deshalb keine Dublette, sondern der Normalfall.
+Ein Vollabzug enthält alle bis dahin angelegten Kunden. Die meisten
+Kundennummern kommen daher in mehreren Vollabzügen vor; als Dublette zählt eine
+Kundennummer erst, wenn sie im selben Abzug zweimal steht.
 
 ## Herkunft
 

@@ -1,8 +1,8 @@
 """Vergleich mit Kontrollwerten.
 
-check() vergleicht ein eigenes Ergebnis mit dem erwarteten Wert und meldet
-das Ergebnis lesbar. Ein Notebook bricht dabei nicht ab; ein Skript kann mit
-finish() einen Rückgabewert setzen.
+check() vergleicht ein eigenes Ergebnis mit dem erwarteten Wert und gibt «OK»
+oder die Abweichung aus. Ein Notebook läuft danach weiter; ein Skript setzt mit
+finish() den Rückgabewert.
 """
 from __future__ import annotations
 

@@ -72,7 +72,7 @@ DECLARE
   s VARCHAR;
 BEGIN
   FOR i IN 0 TO ARRAY_SIZE(teams) - 1 DO
-    t := teams[i];
+    t := teams[i]::VARCHAR;
     EXECUTE IMMEDIATE 'GRANT USAGE, OPERATE ON WAREHOUSE wh_' || t || ' TO ROLE ' || t;
     EXECUTE IMMEDIATE 'GRANT USAGE ON DATABASE cas_ada TO ROLE ' || t;
     EXECUTE IMMEDIATE 'GRANT USAGE ON ALL SCHEMAS IN DATABASE cas_ada TO ROLE ' || t;
@@ -81,7 +81,7 @@ BEGIN
     EXECUTE IMMEDIATE 'GRANT SELECT ON ALL VIEWS IN DATABASE cas_ada TO ROLE ' || t;
     EXECUTE IMMEDIATE 'GRANT SELECT ON FUTURE VIEWS IN DATABASE cas_ada TO ROLE ' || t;
     FOR j IN 0 TO ARRAY_SIZE(shared) - 1 DO
-      s := shared[j];
+      s := shared[j]::VARCHAR;
       EXECUTE IMMEDIATE 'GRANT CREATE TABLE, CREATE VIEW, CREATE SEQUENCE ON SCHEMA cas_ada.'
                         || s || ' TO ROLE ' || t;
     END FOR;

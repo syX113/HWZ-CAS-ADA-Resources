@@ -5,7 +5,7 @@ Aufgabe: [tag05_python/kurzuebung-2_anleitung-zum-einlesen.ipynb](../../tag05_py
 <details>
 <summary><strong>Tipp 1</strong></summary>
 
-Lesen Sie jeden Satz so, als stünde «immer» davor, und suchen Sie im Datenbestand eine Datei, an der er scheitern könnte. Worin sich die Dateien unterscheiden, steht in `daten/LIESMICH.md` unter «Vereinbarungen über alle Dateien» und «Was in diesem Bestand nicht glatt ist».
+Lesen Sie jeden Satz so, als stünde «immer» davor, und suchen Sie im Datenbestand eine Datei, an der er scheitern könnte. Worin sich die Dateien unterscheiden, steht in `daten/LIESMICH.md` unter «Vereinbarungen über alle Dateien» und «Besonderheiten im Datenbestand».
 
 </details>
 
