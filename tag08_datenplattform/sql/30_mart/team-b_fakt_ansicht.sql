@@ -19,7 +19,10 @@ USE DATABASE cas_ada;
 -- ---------------------------------------------------------------
 -- 1  Non-breaking Change an dim_artikel (Data Contract 1.0 wird 1.1): neue Spalte.
 --    Warum ist das 1.1 und nicht 2.0? (Vorlage Data Contract, Versionierung)
-ALTER TABLE mart.dim_artikel ADD COLUMN IF NOT EXISTS ist_inferred BOOLEAN DEFAULT FALSE;
+--    Snowflake erlaubt DEFAULT nicht zusammen mit IF NOT EXISTS; die
+--    bestehenden Sätze erhalten ihren Wert deshalb mit einem UPDATE.
+ALTER TABLE mart.dim_artikel ADD COLUMN IF NOT EXISTS ist_inferred BOOLEAN;
+UPDATE mart.dim_artikel SET ist_inferred = FALSE WHERE ist_inferred IS NULL;
 
 -- ---------------------------------------------------------------
 -- 2  Inferred Members vor dem Ladelauf: Je artikel_id aus dem Event Stream, die das

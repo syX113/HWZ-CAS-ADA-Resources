@@ -14,8 +14,8 @@ Auftrag, Teams und Zielmodell stehen in
 ## Ablauf
 
 Der Tag folgt den Layers der Plattform. Um 10.30, 12.30 und 14.30 Uhr legt
-das Plattform-Team unangekündigt je eine Nachlieferung des Event Streams in
-die Landing Zone.
+das Plattform-Team je eine Nachlieferung des Event Streams in die Landing
+Zone.
 
 ```mermaid
 flowchart TB
@@ -68,25 +68,24 @@ flowchart TB
 | | [Reflexion 3: Betrieb in drei Sätzen](reflexion-3_betrieb-in-drei-saetzen.md) | Vier Störungsmeldungen aus dem Betrieb erklären | 4 vor der Übergabe |
 | 7.1 | [Das Governance-Gate](uebergabe-und-rueckschau.md#aufgabe-71-das-governance-gate) | Prüfen, ob jedes Objekt die fünf Angaben trägt | 4 Übergabe und Rückschau |
 | 7.2 | [Übergabe an Tag 15](uebergabe-und-rueckschau.md#aufgabe-72-übergabe-an-tag-15) | Das Übergabe-README des Teams schreiben | 4 Übergabe und Rückschau |
-| 7.3 | [Rückschau](uebergabe-und-rueckschau.md#aufgabe-73-rückschau) | Festhalten, was der Tag für den Betrieb lehrt | 4 Übergabe und Rückschau |
+| 7.3 | [Rückschau](uebergabe-und-rueckschau.md#aufgabe-73-rückschau) | Vier Fragen zum späteren Betrieb der Plattform besprechen | 4 Übergabe und Rückschau |
 
 Teil 1: Auftrag und Abstimmung, Teil 2: Laden und Bereinigen, Teil 3:
 Dimensionen, Stream und Batch, Teil 4: Facts, Galaxy Schema und Übergabe.
-Die Aufgaben 2.1, 3.1, 4.1 und 5.1 löst jedes Team in seiner
-eigenen Datei (`team-a` bis `team-d`), die übrigen Aufgaben bearbeiten alle
-Teams. Im Sprint arbeiten die drei Rollen parallel: Während eine Person das
-Gerüst ausführt, lösen die beiden anderen die Kurzaufgaben. Fehlt zu Beginn
-eines Sprints ein Objekt, das ein anderes Team liefert, stellt die
-Kursleitung es mit der Lösungsdatei dieses Teams her; kein Team wartet auf
-ein anderes. Die drei Reflexionen sind kurze Unterbrüche zwischen den Sprints.
-Sie prüfen, ob das Bild der Plattform stimmt, und werden im Plenum besprochen.
-Welche stattfinden und wann, legt die Kursleitung fest.
+
+Die Aufgaben 2.1, 3.1, 4.1 und 5.1 löst jedes Team in seiner eigenen Datei
+(`team-a` bis `team-d`), die übrigen Aufgaben bearbeiten alle Teams. Im Sprint
+teilen Sie sich auf: Eine Person führt das Gerüst aus, die beiden anderen lösen
+die Kurzaufgaben. Fehlt zu Beginn eines Sprints ein Objekt eines anderen Teams,
+stellt die Kursleitung es mit der Lösungsdatei dieses Teams her. Die drei
+Reflexionen liegen zwischen den Sprints und werden im Plenum besprochen.
 
 > [!TIP]
 > Tipps und Lösungen liegen unter
 > [`Lösungen/tag08_datenplattform/`](../Lösungen/tag08_datenplattform/README.md),
-> je Aufgabe eine Datei mit demselben Namen; wie die Hilfen gestuft sind, steht
-> im [Haupt-README](../README.md#arbeiten-mit-lösungen).
+> je Aufgabe eine Datei mit demselben Namen; zu den SQL-Dateien der Teams
+> gehören ein Lösungs-SQL und eine Erklärung im Unterordner `sql/`. Wie die
+> Hilfen gestuft sind, steht im [Haupt-README](../README.md#arbeiten-mit-lösungen).
 
 ## Plattform
 
@@ -145,9 +144,9 @@ flowchart LR
    anlegen: «Projects», «Workspaces», «From Git repository», Repository URL
    `https://github.com/syX113/HWZ-CAS-ADA-Resources`, API Integration
    `GITHUB_INTEGRATION`, «Public repository». Die Dateien dieses Ordners liegen
-   dort unter `tag08_datenplattform/`; öffnen Sie die Datei des eigenen Teams.
-   Die Datei ist das Ergebnis, nicht das Worksheet: Was nur in einem
-   Worksheet steht, kann am Ende niemand wiederherstellen.
+   dort unter `tag08_datenplattform/`; öffnen Sie die Datei des eigenen Teams
+   und speichern Sie Ihre Änderungen in dieser Datei. Was nur in einem
+   Worksheet steht, fehlt bei der Übergabe.
 
 Die Datenbank `CAS_ADA` mit Landing Zone, Schemas, Rollen und den Dimensionen
 `dim_datum` und `dim_kanal` richtet das Plattform-Team vor dem Kurstag ein

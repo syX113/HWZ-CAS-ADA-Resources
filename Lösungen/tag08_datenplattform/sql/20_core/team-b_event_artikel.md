@@ -3,23 +3,18 @@
 Aufgabe: [tag08_datenplattform/sql/20_core/team-b_event_artikel.sql](../../../../tag08_datenplattform/sql/20_core/team-b_event_artikel.sql) (Aufgaben 3.1 und 3.3)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Eine Nachlieferung enthält Dubletten auf zwei Arten: Ein Event steht
-zweimal in derselben Datei, oder es kam schon mit einer früheren Lieferung.
-Jede Art braucht ihre eigene Massnahme.
+Ein Event kann auf zwei Arten doppelt ankommen: Es steht zweimal unter den neuen Zeilen im Stream, oder es kam schon mit einer früheren Lieferung. Jede Art braucht ihre eigene Massnahme.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-- `QUALIFY ROW_NUMBER() OVER (PARTITION BY <Key> ORDER BY ...) = 1`
-  entfernt Dubletten innerhalb der neuen Zeilen.
-- `MERGE ... ON t.<Key> = s.<Key> WHEN NOT MATCHED THEN INSERT`
-  fügt nur ein, was die Zieltabelle noch nicht kennt.
-- `CONVERT_TIMEZONE('UTC', 'Europe/Zurich', zeitpunkt_utc)` rechnet in
-  Schweizer Zeit um; `TO_DATE` macht daraus den Tag.
+- `QUALIFY ROW_NUMBER() OVER (PARTITION BY <Key> ORDER BY ...) = 1` entfernt Dubletten innerhalb der neuen Zeilen.
+- `MERGE ... ON t.<Key> = s.<Key> WHEN NOT MATCHED THEN INSERT` fügt nur ein, was die Zieltabelle noch nicht kennt.
+- `CONVERT_TIMEZONE('UTC', 'Europe/Zurich', zeitpunkt_utc)` rechnet in Schweizer Zeit um; `TO_DATE` macht daraus den Tag.
 - 30 Minuten sind 1'800 Sekunden.
 
 </details>
@@ -27,7 +22,7 @@ Jede Art braucht ihre eigene Massnahme.
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+Lösungs-SQL: [team-b_event_artikel_loesung.sql](team-b_event_artikel_loesung.sql)
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -36,6 +31,12 @@ Jede Art braucht ihre eigene Massnahme.
 | 3 | `n.event_id` | `event_id` identifiziert ein Event; die Sortierung behält die zuerst geladene Zeile. |
 | 4 | `t.event_id = s.event_id` | Ein Event, das `core.event` schon kennt, wird nicht noch einmal eingefügt. |
 | 5 | `1800` | 30 Minuten in Sekunden. `<=` heisst: Eine Pause von genau 30 Minuten beginnt noch keine neue Session. |
+
+### Zwei Massnahmen gegen Dubletten (Lücken 3 und 4)
+
+In den drei Nachlieferungen stehen 1'500 Events, die schon mit der Erstlieferung kamen. Diese hält nur die Bedingung des `MERGE` ab. `QUALIFY` greift, wenn dasselbe Event zweimal unter den neuen Zeilen steht: Der `MERGE` findet dann beide nicht im Ziel und fügt beide ein. Heute kommt das nicht vor, der Event Stream garantiert es aber nicht.
+
+Nach dem Ladeschnitt filtert erst MART. Der Core Layer behält alle Events und kennzeichnet sie mit `ist_vor_ladeschnitt`.
 
 ### Kontrollwerte je Lieferstufe
 
@@ -46,22 +47,8 @@ Jede Art braucht ihre eigene Massnahme.
 | Nachlieferung 2, 12.30 | 826'457 | 825'447 | 825'215 | 205'941 | 183'951 |
 | Nachlieferung 3, 14.30 | 830'157 | 828'657 | 828'315 | 206'073 | 184'048 |
 
-Nach Nachlieferung 1 wächst `core.event` um 3'460, nicht um 3'980, denn
-520 Zeilen der Datei sind Dubletten. Über alle Lieferungen entfernt der Core
-Layer 1'500 Dubletten. 342 Events liegen nach dem Ladeschnitt in Schweizer
-Zeit, davon 92 aus der letzten Stunde des 31.12.2025 in UTC.
+Nach Nachlieferung 1 wächst `core.event` um weniger als 3'980, nämlich um 3'460, denn 520 Zeilen der Datei sind Dubletten. 342 Events liegen nach dem Ladeschnitt in Schweizer Zeit, davon 92 aus der letzten Stunde des 31.12.2025 in UTC.
 
-Die Assertion `event_id` eindeutig zeigt 0; nach dem `MERGE` meldet
-`SYSTEM$STREAM_HAS_DATA` FALSE, bis der Task neue Dateien lädt.
-
-### Typische Denkfehler
-
-- Manche entfernen Dubletten nur mit `QUALIFY` und lassen die Bedingung im
-  `MERGE` weg. Ein Event, das mit der Erstlieferung kam und in einer
-  Nachlieferung erneut steht, landet dann zweimal in `core.event`.
-- Manche setzen den Ladeschnitt schon in CORE als Filter. Der Core Layer
-  behält aber alle Events und kennzeichnet sie, erst MART filtert.
-
-Lösungs-SQL: [team-b_event_artikel_loesung.sql](team-b_event_artikel_loesung.sql)
+Die Assertion `event_id` eindeutig zeigt 0. Nach dem `MERGE` meldet `SYSTEM$STREAM_HAS_DATA` FALSE, bis der Task neue Dateien lädt.
 
 </details>

@@ -41,7 +41,7 @@ $$;
 -- ---------------------------------------------------------------
 -- 1  Grain eindeutig (0) und keine Platzhalter (0)
 SELECT COUNT(*) - COUNT(DISTINCT datum_sid, artikel_sid, lager_sid) AS duplicate_grain,
-       COUNT_IF(artikel_sid = -1 OR lager_sid = -1)                  AS placeholder_rows
+       SUM(IFF(artikel_sid = -1 OR lager_sid = -1, 1, 0))            AS placeholder_rows
 FROM mart.fakt_lagerbestand;
 
 -- ---------------------------------------------------------------
@@ -67,7 +67,7 @@ SELECT SUM(bestand)                 AS meaningless_sum,
 FROM mart.fakt_lagerbestand;
 
 -- ---------------------------------------------------------------
--- 5  Falle Fan-out (Aufgabe 5.4, Meldung d): derselbe Anschluss an
+-- 5  Fan-out (Aufgabe 5.4, Meldung d): derselbe Anschluss an
 --    dim_artikel ohne Zeitraumbedingung. Was meldet die Grain-Prüfung, was
 --    der Stichtag? Warum fällt der Fehler bei Frage 2 von Review 3 nicht auf?
 WITH fanned_out AS (

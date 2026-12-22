@@ -1,7 +1,7 @@
 -- Lösung: Team D, Sprint 3: fakt_retoure
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-d_fakt_retoure.md
 --
 -- Objekt            mart.fakt_retoure
 -- Grain             eine Zeile je Retoure (retoure_id als Degenerate
@@ -60,14 +60,14 @@ SELECT (SELECT COUNT(*) FROM core.retoure)                               AS core
 
 -- ---------------------------------------------------------------
 -- 3  Platzhalter: 158 Zeilen mit kunde_sid -1 (Kundennummer ohne Stammsatz)
-SELECT COUNT_IF(kunde_sid = -1)    AS unknown_customer_rows,
-       COUNT_IF(artikel_sid = -1)  AS unknown_article_rows,
-       COUNT_IF(grund_sid = -1)    AS unknown_reason_rows,
-       COUNT_IF(lager_sid = -1)    AS unknown_warehouse_rows
+SELECT SUM(IFF(kunde_sid = -1, 1, 0))    AS unknown_customer_rows,
+       SUM(IFF(artikel_sid = -1, 1, 0))  AS unknown_article_rows,
+       SUM(IFF(grund_sid = -1, 1, 0))    AS unknown_reason_rows,
+       SUM(IFF(lager_sid = -1, 1, 0))    AS unknown_warehouse_rows
 FROM mart.fakt_retoure;
 
 -- ---------------------------------------------------------------
--- 4  Falle 1, Fan-out: ohne Zeitraumbedingung 871'075.48 statt 509'254.25
+-- 4  Fan-out: ohne Zeitraumbedingung 871'075.48 statt 509'254.25
 SELECT SUM(r.retourwert) AS inflated_value
 FROM core.retoure r
 JOIN mart.dim_artikel a ON a.artikel_id = r.artikel_id

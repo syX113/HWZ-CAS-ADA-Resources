@@ -96,10 +96,10 @@ Im Plenum. Jedes Team spricht für seine Zeile.
 
 ### Ausgangslage
 
-Tag 7 hat die Bus Matrix der vier Prozesse als Zielbild gezeigt. Bevor eine
-Zeile Code entsteht, wird sie verbindlich. Eine Dimension, die zwei Teams
-verwenden, muss bei beiden gleich aussehen, denn eine spätere Änderung am Key
-trifft jede Fact Table, die sie verwendet.
+Tag 7 hat die Bus Matrix der vier Prozesse als Zielbild gezeigt. Heute wird
+sie vor dem Bauen verbindlich. Eine Dimension, die zwei Teams verwenden, muss
+bei beiden gleich aussehen, denn eine spätere Änderung am Key betrifft jede
+Fact Table, die sie verwendet.
 
 ### Unterlagen
 
@@ -139,8 +139,8 @@ Tag der Bestellung galt.
 | D | `dim_grund` | `referenz/retourengrund.csv` | `grund_id`, `bezeichnung`, `obergruppe` |
 
 Zwei Beobachtungen aus den Quellen: Zwischen zwei CRM-Abzügen wechselt bei
-vielen Kunden das `segment`. Der `ort` fehlt in einzelnen Abzügen und ist im
-nächsten Abzug wieder derselbe.
+vielen Kunden das `segment`. Der `ort` fehlt bei einzelnen Kunden in einem
+Abzug und steht in den anderen unverändert da.
 
 ### Aufgabe
 

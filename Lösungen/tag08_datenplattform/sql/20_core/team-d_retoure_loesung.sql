@@ -1,7 +1,7 @@
 -- Lösung: Team D, Sprint 2a: Retouren typisieren, Bestellbezug und Ladeschnitt kennzeichnen
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/20_core/team-d_retoure.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/20_core/team-d_retoure.md
 --
 -- Objekte           core.retoure, core.retourengrund
 -- Grain             je Retoure (retoure_id); je Retourengrund

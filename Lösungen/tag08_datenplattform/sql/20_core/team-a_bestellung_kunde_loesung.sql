@@ -1,7 +1,7 @@
 -- Lösung: Team A, Sprint 2a: Bestellungen, Positionen und Kundenabzüge typisieren
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.md
 --
 -- Objekte           core.bestellung, core.bestellposition, core.kunde_abzug
 -- Grain             je Bestellung; je Bestellposition; je Kunde und Abzug

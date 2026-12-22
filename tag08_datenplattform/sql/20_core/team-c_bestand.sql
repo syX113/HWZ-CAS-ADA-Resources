@@ -74,7 +74,7 @@ $$;
 -- ---------------------------------------------------------------
 -- 5  Assertions: Grain eindeutig, keine negativen Bestände (je 0)
 SELECT COUNT(*) - COUNT(DISTINCT datum, artikel_id, lager_id) AS duplicate_keys,
-       COUNT_IF(bestand < 0)                                   AS negative_stock
+       SUM(IFF(bestand < 0, 1, 0))                             AS negative_stock
 FROM core.bestand;
 
 -- Fehlende Tage

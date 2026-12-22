@@ -7,11 +7,11 @@ Plenum.
 
 Nach dem Block Stream und Batch, vor Sprint 3. Die Dimensionen stehen, der Core
 Layer wird mit jeder Nachlieferung nachgeführt, und in Sprint 3 binden die Fact
-Tables jede Zeile an eine Version. Prüfen Sie vorher, ob Ihr Bild stimmt. Was
-behält die Plattform beim Laden, was historisiert sie, und was nicht?
+Tables jede Zeile an eine Version. Klären Sie vorher, was die Plattform beim
+Laden behält, was sie historisiert und was nicht.
 
-In der Pause sitzen zwei Personen aus dem Controlling mit am Tisch, die ab
-Januar mit der Plattform arbeiten. Dabei fallen fünf Aussagen:
+In der Pause sitzen zwei Personen aus dem Controlling mit am Tisch, die künftig
+mit der Plattform arbeiten. Dabei fallen fünf Aussagen:
 
 1. «Von den drei CRM-Abzügen muss der Raw Layer nur den neusten aufbewahren.
    Die Historie steht ja in `dim_kunde`.»

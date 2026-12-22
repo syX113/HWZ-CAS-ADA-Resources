@@ -143,7 +143,7 @@ non_empty = [p for p in order_files if p.stat().st_size > 0]
 check("Tagesdateien bestellung mit Inhalt", len(non_empty), 364)
 check("leere Tagesdatei", [p.name for p in order_files if p.stat().st_size == 0],
       ["bestellung_2025-02-12.csv"])
-# Snowflake: COPY INTO überspringt die leere Datei ohne Fehler; DuckDB liest sie nicht
+# Snowflake: COPY INTO lädt aus der leeren Datei keine Zeile; read_csv kann sie nicht lesen
 raw_csv("raw_shop.bestellung", non_empty)
 raw_csv("raw_shop.bestellposition", files(paths.SHOP_ORDER_LINES, "bestellposition_*.csv"))
 raw_csv("raw_crm.kunde", files(paths.CRM, "kunde_*.csv.gz"))
@@ -648,7 +648,7 @@ check("dim_artikel, abgeschlossene Sätze", one(con, "SELECT count(*) FROM mart.
 check("dim_lager", one(con, "SELECT count(*) FROM mart.dim_lager"), 11)
 check("dim_grund", one(con, "SELECT count(*) FROM mart.dim_grund"), 7)
 
-# Vergleich: Type 2 auch auf ort (Lückenwerte als Wechsel) ergibt den Wert der bisherigen Folien
+# Aufgabe 4.2: Type 2 auch auf ort, jede Lücke zählt als Wechsel
 check("Variante Type 2 auf segment und ort, Versionen ohne Platzhalter", one(con, """
     SELECT count(*) FROM (
         SELECT kunde_id, abzug_am,
@@ -656,6 +656,12 @@ check("Variante Type 2 auf segment und ort, Versionen ohne Platzhalter", one(con
                lag(segment) OVER w AS previous_segment, lag(ort) OVER w AS previous_ort, segment, ort
         FROM core.kunde_abzug WINDOW w AS (PARTITION BY kunde_id ORDER BY abzug_am))
     WHERE snapshot_no = 1 OR segment <> previous_segment OR ort IS DISTINCT FROM previous_ort"""), 116917)
+check("zusätzliche Versionen: Ort fehlt im früheren Abzug, im späteren Abzug", one(con, """
+    SELECT (count(*) FILTER (WHERE previous_ort IS NULL), count(*) FILTER (WHERE ort IS NULL)) FROM (
+        SELECT abzug_am, segment, ort, row_number() OVER w AS snapshot_no,
+               lag(segment) OVER w AS previous_segment, lag(ort) OVER w AS previous_ort
+        FROM core.kunde_abzug WINDOW w AS (PARTITION BY kunde_id ORDER BY abzug_am))
+    WHERE snapshot_no > 1 AND segment = previous_segment AND ort IS DISTINCT FROM previous_ort"""), (120, 115))
 check("davon Ortswechsel zwischen zwei bekannten Orten", one(con, """
     SELECT count(*) FROM (
         SELECT ort, lag(ort) OVER (PARTITION BY kunde_id ORDER BY abzug_am) AS previous_ort
@@ -736,7 +742,7 @@ WHERE r.retourdatum < DATE '2026-01-01'
 check("fakt_bestellung, Zeilen", one(con, "SELECT count(*) FROM mart.fakt_bestellung"), 71633)
 check("fakt_bestellung, Summe umsatz", one(con, "SELECT sum(umsatz) FROM mart.fakt_bestellung"), 4299423.38)
 check("fakt_bestellung, Summe menge", one(con, "SELECT sum(menge) FROM mart.fakt_bestellung"), 71627)
-check("Grain der Vorlage (Tag, Kunde, Artikel, Kanal), Zeilen", one(con, """
+check("gröberer Grain (Tag, Kunde, Artikel, Kanal), Zeilen", one(con, """
     SELECT count(*) FROM (SELECT DISTINCT datum_sid, kunde_sid, artikel_sid, kanal_sid FROM mart.fakt_bestellung)"""),
       71632)
 check("fakt_bestellung, Zeilen mit kunde_sid -1", one(con, "SELECT count(*) FROM mart.fakt_bestellung WHERE kunde_sid = -1"), 1902)
@@ -751,12 +757,12 @@ check("fakt_bestellung, Zeilen mit artikel_sid -1", one(con, "SELECT count(*) FR
 check("fakt_bestellung, Zeilen mit kanal_sid -1", one(con, "SELECT count(*) FROM mart.fakt_bestellung WHERE kanal_sid = -1"), 0)
 check("fakt_bestellung, Grain eindeutig", one(con, """
     SELECT count(*) - count(DISTINCT (bestell_id, position_nr)) FROM mart.fakt_bestellung"""), 0)
-check("Falle 1: Fan-out ohne Zeitraumbedingung, Summe umsatz", one(con, """
+check("fakt_bestellung, Fan-out ohne Zeitraumbedingung, Summe umsatz", one(con, """
     SELECT sum(p.umsatz) FROM core.bestellposition p
     JOIN core.bestellung b ON b.bestell_id = p.bestell_id
     JOIN mart.dim_artikel a ON a.artikel_id = p.artikel_id
     WHERE p.ist_gueltig"""), 7348742.74)
-check("Falle 1: Fan-out, Zeilen statt 71'633 Positionen", one(con, """
+check("fakt_bestellung, Fan-out, Zeilen statt 71'633 Positionen", one(con, """
     SELECT count(*) FROM core.bestellposition p
     JOIN core.bestellung b ON b.bestell_id = p.bestell_id
     JOIN mart.dim_artikel a ON a.artikel_id = p.artikel_id
@@ -770,7 +776,7 @@ check("fakt_lagerbestand, Zeilen mit -1", one(con, """
 check("Bestand am Stichtag 31.12.2025", one(con, """
     SELECT sum(f.bestand) FROM mart.fakt_lagerbestand f JOIN mart.dim_datum d USING (datum_sid)
     WHERE d.datum = DATE '2025-12-31'"""), 79024)
-check("Falle 3: Summe über alle Zeilen (ohne Bedeutung)", one(con, "SELECT sum(bestand) FROM mart.fakt_lagerbestand"), 24827111)
+check("fakt_lagerbestand, Summe über alle Zeilen (ohne Bedeutung)", one(con, "SELECT sum(bestand) FROM mart.fakt_lagerbestand"), 24827111)
 check("Durchschnitt der Tagesbestände über 357 Tage", one(con, """
     SELECT round(avg(daily), 2) FROM (SELECT datum_sid, sum(bestand) AS daily FROM mart.fakt_lagerbestand GROUP BY 1)"""),
       69543.73)
@@ -779,7 +785,7 @@ check("Fortschreiben statt Kennzeichnen ergäbe Zeilen", 365 * 4993, 1822445)
 check("Zeilen je Tag mit Daten: kleinste und grösste Zahl", rows(con, """
     SELECT min(n), max(n), count(*) FROM (SELECT datum, count(*) AS n FROM core.bestand GROUP BY datum)"""),
       [(4993, 4993, 357)])
-check("Falle 1 bei Team C: Zeilen, mehrfacher Grain, Stichtag", rows(con, """
+check("fakt_lagerbestand, Fan-out: Zeilen, mehrfacher Grain, Stichtag", rows(con, """
     WITH fanned_out AS (
       SELECT d.datum_sid, d.datum, a.artikel_sid, b.lager_id, b.bestand
       FROM core.bestand b
@@ -788,7 +794,7 @@ check("Falle 1 bei Team C: Zeilen, mehrfacher Grain, Stichtag", rows(con, """
     SELECT count(*), count(*) - count(DISTINCT (datum_sid, artikel_sid, lager_id)),
            sum(CASE WHEN datum = DATE '2025-12-31' THEN bestand ELSE 0 END)
     FROM fanned_out"""), [(3034143, 0, 134569)])
-check("Falle 1 bei Team A: überzählige Zeilen, Positionen mehrfach, zwei- und dreimal", rows(con, """
+check("fakt_bestellung, Fan-out: überzählige Zeilen, Positionen mehrfach, zwei- und dreimal", rows(con, """
     WITH fanned_out AS (
       SELECT p.bestell_id, p.position_nr, count(*) AS n
       FROM core.bestellposition p JOIN core.bestellung b ON b.bestell_id = p.bestell_id
@@ -810,7 +816,7 @@ check("Review 3, Meldung b: alle Retouren ohne Ladeschnitt, davon nach dem Lades
     SELECT count(*), CAST(sum(retourwert) AS DOUBLE), count_if(ist_nach_ladeschnitt),
            CAST(sum(CASE WHEN ist_nach_ladeschnitt THEN retourwert ELSE 0 END) AS DOUBLE)
     FROM core.retoure"""), [(8581, 523656.97, 224, 14402.72)])
-check("Falle 1 bei Team D: Fan-out ohne Zeitraumbedingung", one(con, """
+check("fakt_retoure, Fan-out ohne Zeitraumbedingung", one(con, """
     SELECT sum(r.retourwert) FROM core.retoure r JOIN mart.dim_artikel a ON a.artikel_id = r.artikel_id
     WHERE r.retourdatum < DATE '2026-01-01'"""), 871075.48)
 
@@ -849,7 +855,7 @@ for no, (label, file_list, loaded) in enumerate(stages):
         FACT_RUNS["lauf1"] = rows(con, "SELECT besucher_id, datum_sid, artikel_sid, kanal_sid, ansichten FROM mart.fakt_ansicht")
         check("Lauf 1 vor 14.30: Zeilen, Summe ansichten",
               one(con, "SELECT (count(*), sum(ansichten)) FROM mart.fakt_ansicht"), (183753, 258302))
-        check("Lauf 1, Gegenprobe UTC (Folienwert)",
+        check("Lauf 1, Gegenprobe UTC",
               one(con, "SELECT (count(*), sum(ansichten)) FROM mart.fakt_ansicht_utc"), (183872, 258328))
         check("Lauf 1: Zeilen und Ansichten zu A99001/A99002", one(con, """
             SELECT (count(*), sum(f.ansichten)) FROM mart.fakt_ansicht f JOIN mart.dim_artikel a USING (artikel_sid)
@@ -1027,6 +1033,33 @@ check("Kategorie unbekannt: Zeilen, Ansichten", one(con, """
 check("ohne Kategorie: Zeilen, Umsatz, Ansichten", one(con, """
     SELECT (count(*), CAST(sum(umsatz) AS DOUBLE), sum(ansichten))
     FROM qualitaet.umsatz_je_ansicht WHERE kategorie = 'ohne Kategorie'"""), (12, 8376.48, 504))
+check("Positionen ohne Bestellung, deren eigener Status nicht storniert ist", one(con, """
+    SELECT count(*) FROM core.bestellposition WHERE NOT hat_bestellung AND status <> 'storniert'"""), 127)
+check("Bestellungen hinter den Zeilen mit kunde_sid -1 in fakt_bestellung", one(con, """
+    SELECT count(DISTINCT bestell_id) FROM mart.fakt_bestellung WHERE kunde_sid = -1"""), 1296)
+check("fakt_retoure, kunde_sid -1: Kundennummer ohne Stammsatz, ohne Kundennummer", one(con, """
+    SELECT (count(r.kunde_id), count(*) - count(r.kunde_id))
+    FROM mart.fakt_retoure f JOIN core.retoure r USING (retoure_id) WHERE f.kunde_sid = -1"""), (156, 2))
+check("fakt_ansicht vor 14.30, Zeilen mit kunde_sid -2 und -1", one(con, """
+    SELECT (count(*) FILTER (WHERE kunde_sid = -2), count(*) FILTER (WHERE kunde_sid = -1))
+    FROM qualitaet.fakt_ansicht_lauf1"""), (99190, 2148))
+check("fakt_ansicht, Ansichten mit kunde_sid -1",
+      one(con, "SELECT sum(ansichten) FROM mart.fakt_ansicht WHERE kunde_sid = -1"), 4055)
+check("Dezember, Outerwear & Coats: Bestellzeilen, Ansichtszeilen", one(con, """
+    SELECT ((SELECT count(*) FROM mart.fakt_bestellung f JOIN mart.dim_datum d USING (datum_sid)
+             JOIN mart.dim_artikel a USING (artikel_sid) WHERE d.monat = 12 AND a.kategorie = 'Outerwear & Coats'),
+            (SELECT count(*) FROM mart.fakt_ansicht f JOIN mart.dim_datum d USING (datum_sid)
+             JOIN mart.dim_artikel a USING (artikel_sid) WHERE d.monat = 12 AND a.kategorie = 'Outerwear & Coats'))"""),
+      (512, 1018))
+check("Clothing Sets, Kunden im ersten und im zweiten Quartal", [r[0] for r in rows(con, """
+    SELECT count(DISTINCT k.kunde_id) FROM mart.fakt_bestellung f JOIN mart.dim_datum d USING (datum_sid)
+    JOIN mart.dim_artikel a USING (artikel_sid) JOIN mart.dim_kunde k USING (kunde_sid)
+    WHERE a.kategorie = 'Clothing Sets' AND d.quartal <= 2 GROUP BY d.quartal ORDER BY d.quartal""")], [11, 14])
+check("INNER JOIN statt FULL OUTER JOIN, Summe ansichten", one(con, """
+    SELECT sum(ansichten) FROM qualitaet.umsatz_je_ansicht WHERE umsatz IS NOT NULL AND ansichten IS NOT NULL"""), 258629)
+check("Umsatz der fünf umsatzstärksten Kategorien", [float(r[0]) for r in rows(con, """
+    SELECT sum(umsatz) FROM qualitaet.umsatz_je_ansicht GROUP BY kategorie
+    ORDER BY sum(umsatz) DESC NULLS LAST LIMIT 5""")], [524416.14, 497493.46, 335046.78, 263015.83, 254933.14])
 check("Nachlieferungen, Zeilen je Lieferung", [r[0] for r in rows(con, """
     SELECT count(*) FROM raw_web.event GROUP BY geladen_am ORDER BY geladen_am""")], [818607, 3980, 3870, 3700])
 

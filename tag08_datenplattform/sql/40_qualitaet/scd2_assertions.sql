@@ -17,10 +17,12 @@ WITH
 customer_duplicate_keys AS (
   SELECT COUNT(*) - COUNT(DISTINCT kunde_sid) AS findings FROM mart.dim_kunde
 ),
--- 2  genau ein aktueller Satz je Business Key
+-- 2  genau ein aktueller Satz je Business Key.
+--    SUM(IFF(...)) statt COUNT_IF: Ohne Treffer liefert COUNT_IF laut
+--    Dokumentation NULL, und HAVING würde einen Key ohne aktuellen Satz übersehen.
 customer_current AS (
   SELECT COUNT(*) AS findings
-  FROM (SELECT kunde_id FROM mart.dim_kunde GROUP BY kunde_id HAVING COUNT_IF(ist_aktuell) <> 1)
+  FROM (SELECT kunde_id FROM mart.dim_kunde GROUP BY kunde_id HAVING SUM(IFF(ist_aktuell, 1, 0)) <> 1)
 ),
 -- 3  keine Überschneidung: zwei Versionen desselben Kunden, deren Zeiträume
 --    mindestens einen gemeinsamen Tag haben.
@@ -50,7 +52,7 @@ article_duplicate_keys AS (
 ),
 article_current AS (
   SELECT COUNT(*) AS findings
-  FROM (SELECT artikel_id FROM mart.dim_artikel GROUP BY artikel_id HAVING COUNT_IF(ist_aktuell) <> 1)
+  FROM (SELECT artikel_id FROM mart.dim_artikel GROUP BY artikel_id HAVING SUM(IFF(ist_aktuell, 1, 0)) <> 1)
 ),
 -- Dieselbe Lücke wie oben, für dim_artikel
 article_overlap AS (

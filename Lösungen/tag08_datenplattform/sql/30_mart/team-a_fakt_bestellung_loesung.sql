@@ -1,7 +1,7 @@
 -- Lösung: Team A, Sprint 3: fakt_bestellung
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-a_fakt_bestellung.md
 --
 -- Objekt            mart.fakt_bestellung
 -- Grain             eine Zeile je Position einer nicht stornierten Bestellung
@@ -64,14 +64,14 @@ SELECT (SELECT COUNT(*)    FROM core.bestellposition WHERE ist_gueltig) AS core_
 -- ---------------------------------------------------------------
 -- 3  Platzhalter statt Entfernung: 1'902 Zeilen, 116'831.80 CHF; keine
 --    Zeile mit artikel_sid -1 oder kanal_sid -1
-SELECT COUNT_IF(kunde_sid = -1)               AS unknown_customer_rows,
+SELECT SUM(IFF(kunde_sid = -1, 1, 0))         AS unknown_customer_rows,
        SUM(IFF(kunde_sid = -1, umsatz, 0))    AS unknown_customer_revenue,
-       COUNT_IF(artikel_sid = -1)             AS unknown_article_rows,
-       COUNT_IF(kanal_sid = -1)               AS unknown_channel_rows
+       SUM(IFF(artikel_sid = -1, 1, 0))       AS unknown_article_rows,
+       SUM(IFF(kanal_sid = -1, 1, 0))         AS unknown_channel_rows
 FROM mart.fakt_bestellung;
 
 -- ---------------------------------------------------------------
--- 4  Falle 1, Fan-out: ohne Zeitraumbedingung trifft jede Position jede
+-- 4  Fan-out: ohne Zeitraumbedingung trifft jede Position jede
 --    Preisversion ihres Artikels. 121'521 Zeilen und 7'348'742.74 CHF.
 --    Die Grain-Prüfung hätte 49'888 überzählige Zeilen gemeldet; 39'342
 --    Positionen stehen zwei- oder dreimal da. Mit der Position als Grain
@@ -85,7 +85,7 @@ JOIN mart.dim_artikel a      ON a.artikel_id = p.artikel_id
 WHERE p.ist_gueltig;
 
 -- ---------------------------------------------------------------
--- 5  Der Grain der Vorlage (Tag, Kunde, Artikel, Kanal) ergäbe 71'632 Zeilen:
+-- 5  Der gröbere Grain (Tag, Kunde, Artikel, Kanal) ergäbe 71'632 Zeilen:
 --    Eine Kombination kommt in zwei Positionen vor. Die Summe bleibt gleich.
 SELECT COUNT(*) AS rows_on_coarser_grain
 FROM (SELECT DISTINCT datum_sid, kunde_sid, artikel_sid, kanal_sid FROM mart.fakt_bestellung);

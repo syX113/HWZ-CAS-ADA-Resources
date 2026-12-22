@@ -1,7 +1,7 @@
 -- Lösung: Team B, Sprint 2b: dim_artikel, Slowly Changing Dimension Type 2 auf listenpreis
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_dim_artikel.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_dim_artikel.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-b_dim_artikel.md
 --
 -- Objekt            mart.dim_artikel
 -- Grain             eine Zeile je artikel_id und Gültigkeitszeitraum
@@ -87,11 +87,11 @@ $$;
 
 -- ---------------------------------------------------------------
 -- 4  Kontrolle: 49'430 / 29'121 / 20'309 nach Sprint 2b
-SELECT COUNT(*)                   AS row_count,
-       COUNT_IF(ist_aktuell)      AS current_rows,
-       COUNT_IF(NOT ist_aktuell)  AS closed_rows,
-       COUNT_IF(ist_inferred)     AS inferred_rows,    -- 0 nach Sprint 2b, 2 nach Sprint 3
-       MAX(artikel_sid)           AS highest_key
+SELECT COUNT(*)                       AS row_count,
+       COUNT_IF(ist_aktuell)          AS current_rows,
+       COUNT_IF(NOT ist_aktuell)      AS closed_rows,
+       SUM(IFF(ist_inferred, 1, 0))   AS inferred_rows,    -- 0 nach Sprint 2b, 2 nach Sprint 3
+       MAX(artikel_sid)               AS highest_key
 FROM mart.dim_artikel;
 
 -- Gegenprobe zur Quelle: ein Satz je Preisstand plus Platzhalter

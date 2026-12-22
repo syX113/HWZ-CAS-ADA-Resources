@@ -1,7 +1,7 @@
 -- Lösung: Team B, Sprint 3: fakt_ansicht aus dem Event Stream
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-b_fakt_ansicht.md
 --
 -- Objekt            mart.fakt_ansicht
 -- Grain             eine Zeile je Tag, Besucher, Artikel und Kanal
@@ -18,8 +18,11 @@
 USE DATABASE cas_ada;
 
 -- ---------------------------------------------------------------
--- 1  Non-breaking Change an dim_artikel (Data Contract 1.0 wird 1.1): neue Spalte
-ALTER TABLE mart.dim_artikel ADD COLUMN IF NOT EXISTS ist_inferred BOOLEAN DEFAULT FALSE;
+-- 1  Non-breaking Change an dim_artikel (Data Contract 1.0 wird 1.1): neue Spalte.
+--    Snowflake erlaubt DEFAULT nicht zusammen mit IF NOT EXISTS; die
+--    bestehenden Sätze erhalten ihren Wert deshalb mit einem UPDATE.
+ALTER TABLE mart.dim_artikel ADD COLUMN IF NOT EXISTS ist_inferred BOOLEAN;
+UPDATE mart.dim_artikel SET ist_inferred = FALSE WHERE ist_inferred IS NULL;
 
 -- ---------------------------------------------------------------
 -- 2  Inferred Members vor dem Ladelauf: Je artikel_id aus dem Event Stream, die das

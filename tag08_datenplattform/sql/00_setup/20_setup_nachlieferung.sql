@@ -1,8 +1,9 @@
 -- Nachlieferungen des Event Streams ablegen
 -- Plattform-Team am Kurstag, Rolle ACCOUNTADMIN
 --
--- Legt eine Nachlieferung des Event Streams in die Landing Zone, ohne Ankündigung an die
--- Teams. Jeweils nur den Block der fälligen Uhrzeit ausführen.
+-- Legt eine Nachlieferung des Event Streams in die Landing Zone. Jeweils den
+-- Block der fälligen Uhrzeit ausführen, danach REFRESH und Kontrolle. Die Blöcke
+-- für 12.30 und 14.30 Uhr sind auskommentiert, damit «Run All» sie nicht vorzieht.
 --   10.30 Uhr  Nachlieferung 1, 3'980 Zeilen
 --   12.30 Uhr  Nachlieferung 2, 3'870 Zeilen
 --   14.30 Uhr  Nachlieferung 3, 3'700 Zeilen

@@ -62,14 +62,14 @@ SELECT (SELECT COUNT(*) FROM core.retoure)                               AS core
 
 -- ---------------------------------------------------------------
 -- 3  Platzhalter: Welche Dimension hat Zeilen mit -1, und warum?
-SELECT COUNT_IF(kunde_sid = -1)    AS unknown_customer_rows,
-       COUNT_IF(artikel_sid = -1)  AS unknown_article_rows,
-       COUNT_IF(grund_sid = -1)    AS unknown_reason_rows,
-       COUNT_IF(lager_sid = -1)    AS unknown_warehouse_rows
+SELECT SUM(IFF(kunde_sid = -1, 1, 0))    AS unknown_customer_rows,
+       SUM(IFF(artikel_sid = -1, 1, 0))  AS unknown_article_rows,
+       SUM(IFF(grund_sid = -1, 1, 0))    AS unknown_reason_rows,
+       SUM(IFF(lager_sid = -1, 1, 0))    AS unknown_warehouse_rows
 FROM mart.fakt_retoure;
 
 -- ---------------------------------------------------------------
--- 4  Falle Fan-out: Anschluss an dim_artikel ohne Zeitraumbedingung. Um wie
+-- 4  Fan-out: Anschluss an dim_artikel ohne Zeitraumbedingung. Um wie
 --    viel wächst der Retourwert?
 SELECT SUM(r.retourwert) AS inflated_value
 FROM core.retoure r

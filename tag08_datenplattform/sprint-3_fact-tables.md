@@ -145,7 +145,8 @@ Im Plenum.
 Bevor die Leitung E-Commerce die erste Auswertung erhält, zeigt jedes Team
 Zeilenzahl, Kennzahlensumme, Ladeschnitt und Vollständigkeitsprüfung seiner
 Fact Table. Weicht eine Zahl vom Kontrollwert ab, gehen Sie die folgenden
-Fragen der Reihe nach durch. Die erste Frage, die zutrifft, nennt die Ursache.
+Fragen der Reihe nach durch und halten bei der ersten an, die zu einer Ursache
+führt.
 
 1. Gilt derselbe Ladeschnitt wie beim Kontrollwert? Wenn nicht, beziehen sich
    die Zahlen auf verschiedene Zeitpunkte; übernehmen Sie den Ladeschnitt der
@@ -157,7 +158,7 @@ Fragen der Reihe nach durch. Die erste Frage, die zutrifft, nennt die Ursache.
    Daten; wiederholen Sie den Ladelauf.
 5. Gibt es Zeilen mit Surrogate Key `-1`? Wenn ja, fehlt eine Referenz;
    prüfen Sie Platzhalter und Inferred Member.
-6. Trifft keine Frage zu, liegt ein Fehler im Ladelauf vor.
+6. Führt keine der Fragen zu einer Ursache, liegt ein Fehler im Ladelauf vor.
 
 ### Unterlagen
 

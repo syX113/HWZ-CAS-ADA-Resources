@@ -1,13 +1,13 @@
 -- Lösung: Team D, Sprint 2b: dim_grund, ohne Historisierung
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-d_dim_grund.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-d_dim_grund.md
 --
 -- Objekt            mart.dim_grund
 -- Grain             eine Zeile je Retourengrund
 -- Keys              grund_sid aus mart.seq_grund, Business Key grund_id
 -- Historisierung    Type 1
--- Platzhalter       -1 unbekannt
+-- Platzhalter       -1 UNBEKANNT
 -- Kontrollwert      7 Sätze (6 Gründe und Platzhalter); G1 mit Umlaut und Eszett
 -- Kontext           Rolle TEAM_D, Warehouse WH_TEAM_D
 

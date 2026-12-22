@@ -1,7 +1,7 @@
 -- Lösung: Team C, Sprint 2a: Tagesbestände typisieren, fehlende Tage kennzeichnen
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/20_core/team-c_bestand.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/20_core/team-c_bestand.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/20_core/team-c_bestand.md
 --
 -- Objekte           core.bestand, core.bestand_tag, core.lager
 -- Grain             je Tag, Artikel und Lager; je Kalendertag; je Lager
@@ -71,7 +71,7 @@ $$;
 -- ---------------------------------------------------------------
 -- 5  Assertions: Grain eindeutig (0), keine negativen Bestände (0)
 SELECT COUNT(*) - COUNT(DISTINCT datum, artikel_id, lager_id) AS duplicate_keys,
-       COUNT_IF(bestand < 0)                                   AS negative_stock
+       SUM(IFF(bestand < 0, 1, 0))                             AS negative_stock
 FROM core.bestand;
 
 -- Fehlende Tage: 3.2., 4.2., 17.3., 6.4., 20.7., 9.9., 24.11., 8.12.

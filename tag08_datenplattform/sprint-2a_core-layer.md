@@ -4,12 +4,12 @@ Sprint 2a dauert von 11.10 bis 11.50 Uhr.
 
 ## Auftrag
 
-Aus Text werden Typen, aus Lieferungen ein bereinigter Bestand mit
-eindeutigem Business Key. Jede Bereinigung ist eine Entscheidung. Sie steht im
-Kopfkommentar, zusammen mit der Zahl der Zeilen, die sie betrifft. Nichts
-verschwindet stillschweigend; was auffällt, erhält ein Kennzeichen. So kann
-das Controlling später nachvollziehen, warum eine Zahl im Mart von der
-Lieferung abweicht.
+Der Core Layer setzt die Typen, entfernt Dubletten und stellt sicher, dass der
+Business Key eindeutig ist. Jede Bereinigung ist eine Entscheidung. Sie steht
+im Kopfkommentar, zusammen mit der Zahl der Zeilen, die sie betrifft. Zeilen,
+die auffallen, erhalten ein Kennzeichen und bleiben erhalten. So kann das
+Controlling später nachvollziehen, warum eine Zahl im Mart von der Lieferung
+abweicht.
 
 | Team | Datei | Objekte | Besonderheiten der Quelle |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 -- Lösung: Team A, Sprint 2b: dim_kunde, Slowly Changing Dimension Type 2 auf segment
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-a_dim_kunde.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-a_dim_kunde.md
 --
 -- Objekt            mart.dim_kunde
 -- Grain             eine Zeile je Kunde und Gültigkeitszeitraum
@@ -67,7 +67,7 @@ USING (
   ), latest AS (
     -- Type 1: Stand des letzten Abzugs; für ort der letzte bekannte Wert
     SELECT kunde_id, geschlecht, alter_jahre, region, land, akquisitionskanal, erfasst_am,
-           LAST_VALUE(ort IGNORE NULLS) OVER (
+           LAST_VALUE(ort) IGNORE NULLS OVER (
              PARTITION BY kunde_id ORDER BY abzug_am
              ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS ort
     FROM core.kunde_abzug

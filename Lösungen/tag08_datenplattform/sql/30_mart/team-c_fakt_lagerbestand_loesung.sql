@@ -1,7 +1,7 @@
 -- Lösung: Team C, Sprint 3: fakt_lagerbestand, Periodic Snapshot
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.md
 --
 -- Objekt            mart.fakt_lagerbestand
 -- Grain             eine Zeile je Tag, Artikel und Lager
@@ -39,7 +39,7 @@ $$;
 -- ---------------------------------------------------------------
 -- 1  Grain eindeutig (0) und keine Platzhalter (0)
 SELECT COUNT(*) - COUNT(DISTINCT datum_sid, artikel_sid, lager_sid) AS duplicate_grain,
-       COUNT_IF(artikel_sid = -1 OR lager_sid = -1)                  AS placeholder_rows
+       SUM(IFF(artikel_sid = -1 OR lager_sid = -1, 1, 0))            AS placeholder_rows
 FROM mart.fakt_lagerbestand;
 
 -- ---------------------------------------------------------------
@@ -65,7 +65,7 @@ SELECT SUM(bestand)               AS meaningless_sum,
 FROM mart.fakt_lagerbestand;
 
 -- ---------------------------------------------------------------
--- 5  Falle 1, Fan-out (Aufgabe 5.4, Meldung d): ohne Zeitraumbedingung trifft
+-- 5  Fan-out (Aufgabe 5.4, Meldung d): ohne Zeitraumbedingung trifft
 --    jeder Tagesbestand jede Preisversion seines Artikels. 3'034'143 Zeilen
 --    statt 1'782'501, Stichtag 134'569 statt 79'024. Die Grain-Prüfung meldet
 --    0: Die Kopien tragen verschiedene artikel_sid und sind auf dem Grain

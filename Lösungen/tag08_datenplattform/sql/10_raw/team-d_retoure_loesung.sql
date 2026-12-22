@@ -1,7 +1,7 @@
 -- Lösung: Team D, Sprint 1: Retourenportal unverändert laden
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/10_raw/team-d_retoure.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-d_retoure.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/10_raw/team-d_retoure.md
 --
 -- Objekte           raw_retoure.retoure, raw_retoure.retourengrund
 -- Grain             eine Zeile je Zeile der Lieferdatei
@@ -61,7 +61,7 @@ SELECT (SELECT COUNT(*) FROM @plattform.landezone/retoure/retoure.csv (FILE_FORM
        (SELECT COUNT(*) FROM raw_retoure.retoure)                                                          AS table_rows,
        (SELECT COUNT(*) FROM raw_retoure.retourengrund)                                                    AS reasons;  -- 6
 SELECT grund_id, bezeichnung FROM raw_retoure.retourengrund ORDER BY grund_id;
--- G1 zeigt Umlaut und Eszett korrekt, nicht «GrÃ¶» und nicht «Gr?sse»
+-- G1 muss mit Umlaut und Eszett erscheinen
 
 -- ---------------------------------------------------------------
 -- Befund für Review 1: Retouren ohne gültigen Bestellbezug

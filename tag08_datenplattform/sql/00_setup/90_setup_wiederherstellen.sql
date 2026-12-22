@@ -17,9 +17,8 @@
 -- Hinweis           EXECUTE IMMEDIATE FROM liefert nur das Ergebnis der letzten
 --                   Anweisung einer Datei. Die Prüf-Queries am Ende der Dateien
 --                   laufen mit, ihr Ergebnis ist hier nicht zu sehen.
---                   Ungetestet: Pfad mit Umlaut und USE-Anweisungen in den
---                   ausgeführten Dateien. Scheitert ein Schritt, die Datei im
---                   Workspace öffnen und von Hand ausführen.
+--                   Ungetestet: der Pfad mit Umlaut (Lösungen/). Scheitert ein
+--                   Schritt, die Datei im Workspace öffnen und von Hand ausführen.
 
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE CAS_WH;

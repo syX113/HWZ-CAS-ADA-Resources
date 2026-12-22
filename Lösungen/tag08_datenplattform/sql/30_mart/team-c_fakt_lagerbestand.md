@@ -3,28 +3,24 @@
 Aufgabe: [tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.sql](../../../../tag08_datenplattform/sql/30_mart/team-c_fakt_lagerbestand.sql) (Aufgaben 5.1, 5.3 und 5.4)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Ein Bestand ist ein Zustand an einem Tag. Was ergibt die Summe der Bestände
-zweier Lager am selben Tag, was die Summe der Bestände desselben Lagers an
-zwei Tagen?
+Ein Bestand ist ein Zustand an einem Tag. Was ergibt die Summe der Bestände zweier Lager am selben Tag, was die Summe der Bestände desselben Lagers an zwei Tagen?
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-- Durchschnitt über die Zeit: zuerst je Tag summieren (`GROUP BY datum_sid`),
-  dann über die Tage mitteln.
-- Die Zeitraumbedingung für `dim_artikel` lautet wie bei Team A, mit `b.datum`
-  als Tag.
+- Durchschnitt über die Zeit: zuerst je Tag summieren (`GROUP BY datum_sid`), dann über die Tage mitteln.
+- Die Zeitraumbedingung für `dim_artikel` lautet wie bei Team A, mit `b.datum` als Tag.
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+Lösungs-SQL: [team-c_fakt_lagerbestand_loesung.sql](team-c_fakt_lagerbestand_loesung.sql)
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -32,7 +28,11 @@ zwei Tagen?
 | 2 | `b.datum < '2026-01-01'::DATE` | Ladeschnitt. Alle Bestandstage liegen davor; die Bedingung gehört trotzdem in die Lade-Query. |
 | 3 | semi-additiv | summierbar über Artikel und Lager, nicht über die Zeit |
 | 4 | `d.datum = '2025-12-31'::DATE` | 79'024 Stück am Jahresende |
-| 5 | `datum_sid` | AVG mittelt danach über die 357 Tage mit Daten: 69'543.73 |
+| 5 | `datum_sid` | `AVG` mittelt danach über die 357 Tage mit Daten: 69'543.73. |
+
+### Fan-out ohne Zeitraumbedingung (Abschnitt 5)
+
+Es entstehen 3'034'143 Zeilen, und der Stichtag zeigt 134'569 statt 79'024 Stück. Die Grain-Prüfung meldet trotzdem 0, denn jede Kopie trägt eine andere `artikel_sid` und ist auf dem Grain Tag, Artikel, Lager eindeutig. Erst der Vergleich mit den 1'782'501 Zeilen des Core Layers zeigt den Fehler (Frage 3 in Review 3, Meldung d).
 
 ### Kontrollwerte
 
@@ -44,13 +44,5 @@ zwei Tagen?
 | durchschnittlicher Tagesbestand | 69'543.73 |
 | Summe über alle Zeilen | 24'827'111, ohne Bedeutung |
 | Summe durch 365 | 68'019.48, zählt acht fehlende Tage als null |
-| Fan-out ohne Zeitraumbedingung | 3'034'143 Zeilen, Grain-Prüfung 0, Stichtag 134'569 |
-
-Der Fan-out fällt bei der Grain-Prüfung nicht auf: Jede Kopie trägt eine
-andere `artikel_sid` und ist auf dem Grain Tag, Artikel, Lager eindeutig. Erst
-der Vergleich mit dem Core Layer zeigt ihn, 3'034'143 statt 1'782'501 Zeilen
-(Frage 3 in Review 3, Meldung d).
-
-Lösungs-SQL: [team-c_fakt_lagerbestand_loesung.sql](team-c_fakt_lagerbestand_loesung.sql)
 
 </details>

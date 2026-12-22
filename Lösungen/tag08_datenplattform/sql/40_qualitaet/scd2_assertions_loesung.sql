@@ -1,7 +1,7 @@
 -- Lösung: Review 2: vier Assertions je Type-2-Dimension, geprüft von einem anderen Team
 -- Im Team, jedes Team prüft die Dimension eines anderen Teams
 -- Aufgabe: tag08_datenplattform/sql/40_qualitaet/scd2_assertions.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/40_qualitaet/scd2_assertions.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/40_qualitaet/scd2_assertions.md
 --
 -- Objekte           mart.dim_kunde (Team A), mart.dim_artikel (Team B)
 -- Erwartet          jede Zeile 0. Jede andere Zahl ist ein Befund.
@@ -15,9 +15,11 @@ customer_duplicate_keys AS (
   SELECT COUNT(*) - COUNT(DISTINCT kunde_sid) AS findings FROM mart.dim_kunde
 ),
 -- 2  genau ein aktueller Satz je Business Key: Sonst zählt «aktuell» doppelt.
+--    SUM(IFF(...)) statt COUNT_IF: Ohne Treffer liefert COUNT_IF laut
+--    Dokumentation NULL, und HAVING würde einen Key ohne aktuellen Satz übersehen.
 customer_current AS (
   SELECT COUNT(*) AS findings
-  FROM (SELECT kunde_id FROM mart.dim_kunde GROUP BY kunde_id HAVING COUNT_IF(ist_aktuell) <> 1)
+  FROM (SELECT kunde_id FROM mart.dim_kunde GROUP BY kunde_id HAVING SUM(IFF(ist_aktuell, 1, 0)) <> 1)
 ),
 -- 3  keine Überschneidung: Sonst trifft ein Tag zwei Versionen (Fan-out).
 customer_overlap AS (
@@ -44,7 +46,7 @@ article_duplicate_keys AS (
 ),
 article_current AS (
   SELECT COUNT(*) AS findings
-  FROM (SELECT artikel_id FROM mart.dim_artikel GROUP BY artikel_id HAVING COUNT_IF(ist_aktuell) <> 1)
+  FROM (SELECT artikel_id FROM mart.dim_artikel GROUP BY artikel_id HAVING SUM(IFF(ist_aktuell, 1, 0)) <> 1)
 ),
 article_overlap AS (
   SELECT COUNT(*) AS findings

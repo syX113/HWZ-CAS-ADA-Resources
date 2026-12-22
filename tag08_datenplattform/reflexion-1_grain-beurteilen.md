@@ -38,11 +38,11 @@ Die Regeln zur Einstufung stehen in Teil 1 unter
 
 ## Aufgabe
 
-1. An Kurstag 15 entsteht auf dieser Plattform ein Dashboard für das
+1. An Tag 15 entsteht auf dieser Plattform ein Dashboard für das
    Marketing. Welche Variante beantwortet welche der vier Fragen, die dort
    kommen könnten? Tragen Sie ja oder nein ein.
 
-   | Mögliche Frage an Kurstag 15 | E | B | T |
+   | Mögliche Frage an Tag 15 | E | B | T |
    |---|---|---|---|
    | Ansichten nach Kundensegment | | | |
    | Ansichten je Stunde des Tages | | | |

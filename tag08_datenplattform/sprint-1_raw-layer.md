@@ -41,8 +41,8 @@ Die vollständige Liste steht in der
 - `LIST @plattform.landezone/lager/;` zeigt Dateien, Grösse und Zeitpunkt.
 - `COPY INTO` merkt sich je Tabelle 64 Tage lang, welche Dateien geladen sind.
   Deshalb `CREATE TABLE IF NOT EXISTS` und nicht `CREATE OR REPLACE TABLE`.
-- `CURRENT_TIMESTAMP()` ist in `COPY INTO` nicht erlaubt;
-  `METADATA$START_SCAN_TIME` liefert den Zeitpunkt des Ladelaufs.
+- Den Zeitpunkt des Ladelaufs liefert `METADATA$START_SCAN_TIME`. Snowflake
+  empfiehlt diese Spalte in `COPY INTO` statt `CURRENT_TIMESTAMP()`.
 - Ein neuer Task ist angehalten. Er läuft erst nach `ALTER TASK ... RESUME`.
 
 ## Aufgabe 2.1: Raw Layer laden
@@ -164,9 +164,9 @@ Im Plenum.
 ### Ausgangslage
 
 Ab Sprint 2a baut der Core Layer auf dem Raw Layer auf. Fehlt dort etwas,
-fehlt es in jeder späteren Zahl. Deshalb zeigt jedes Team kurz
-seine Zeilenzahl, eine Beispielzeile und einen Befund, den es nicht erwartet
-hat. Die anderen Teams fragen nach.
+fehlt es in jeder späteren Zahl. Deshalb zeigt jedes Team kurz seine
+Zeilenzahl, eine Beispielzeile und einen Befund, den es nicht erwartet hat.
+Die anderen Teams fragen nach.
 
 ### Unterlagen
 

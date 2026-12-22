@@ -1,7 +1,7 @@
 -- Lösung: Team A, Sprint 1: Shop-Backend und CRM unverändert laden
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/10_raw/team-a_shop_crm.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/10_raw/team-a_shop_crm.md
 --
 -- Objekte           raw_shop.bestellung, raw_shop.bestellposition, raw_crm.kunde
 -- Grain             eine Zeile je Zeile der Lieferdatei
@@ -42,8 +42,8 @@ CREATE TABLE IF NOT EXISTS raw_crm.kunde (
 );
 
 -- ---------------------------------------------------------------
--- 2  Laden mit Herkunft je Zeile. CURRENT_TIMESTAMP ist in COPY nicht erlaubt;
---    METADATA$START_SCAN_TIME liefert den Zeitpunkt des Ladelaufs.
+-- 2  Laden mit Herkunft je Zeile. Für den Zeitpunkt des Ladelaufs empfiehlt
+--    Snowflake METADATA$START_SCAN_TIME statt CURRENT_TIMESTAMP.
 COPY INTO raw_shop.bestellung
 FROM (SELECT $1, $2, $3, $4, $5, $6,
              METADATA$FILENAME, METADATA$FILE_ROW_NUMBER, METADATA$START_SCAN_TIME

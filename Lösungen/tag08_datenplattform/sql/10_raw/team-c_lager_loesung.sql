@@ -1,7 +1,7 @@
 -- Lösung: Team C, Sprint 1: Lagerverwaltung unverändert laden
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/10_raw/team-c_lager.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/10_raw/team-c_lager.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/10_raw/team-c_lager.md
 --
 -- Objekte           raw_lager.bestand, raw_lager.lager
 -- Grain             eine Zeile je Zeile der Lieferdatei

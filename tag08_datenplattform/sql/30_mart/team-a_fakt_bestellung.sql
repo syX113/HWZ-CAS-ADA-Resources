@@ -69,14 +69,14 @@ SELECT (SELECT COUNT(*)    FROM core.bestellposition WHERE ist_gueltig) AS core_
 -- ---------------------------------------------------------------
 -- 3  Platzhalter statt Entfernung. Wie viele Zeilen und wie viel Umsatz
 --    tragen kunde_sid -1? Ist das ein Fehler? (Aufgabe 5.4, Meldung c)
-SELECT COUNT_IF(kunde_sid = -1)               AS unknown_customer_rows,
+SELECT SUM(IFF(kunde_sid = -1, 1, 0))         AS unknown_customer_rows,
        SUM(IFF(kunde_sid = -1, umsatz, 0))    AS unknown_customer_revenue,
-       COUNT_IF(artikel_sid = -1)             AS unknown_article_rows,
-       COUNT_IF(kanal_sid = -1)               AS unknown_channel_rows
+       SUM(IFF(artikel_sid = -1, 1, 0))       AS unknown_article_rows,
+       SUM(IFF(kanal_sid = -1, 1, 0))         AS unknown_channel_rows
 FROM mart.fakt_bestellung;
 
 -- ---------------------------------------------------------------
--- 4  Falle Fan-out: derselbe Anschluss an dim_artikel ohne Zeitraumbedingung.
+-- 4  Fan-out: derselbe Anschluss an dim_artikel ohne Zeitraumbedingung.
 --    Wie viele Zeilen und welcher Umsatz? Woher kommt der Zuwachs? Was hätte
 --    die Grain-Prüfung aus Abschnitt 1 gemeldet, wenn diese Zeilen in der
 --    Fact Table stünden?

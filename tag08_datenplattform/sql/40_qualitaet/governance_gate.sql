@@ -31,13 +31,14 @@ ORDER BY table_schema, table_name;
 
 -- ---------------------------------------------------------------
 -- 2  Übersicht für das Review: die Angaben je Objekt als Spalten.
---    Ein Muster in $$...$$ braucht keine doppelten Backslashes.
+--    Ein Muster in $$...$$ braucht keine doppelten Backslashes; der Punkt
+--    endet vor dem Zeilenumbruch.
 SELECT table_schema,
        table_name,
-       REGEXP_SUBSTR(comment, $$owner:\s*([^\n]+)$$,            1, 1, 'e', 1) AS owner_entry,
-       REGEXP_SUBSTR(comment, $$classification:\s*([^\n]+)$$,   1, 1, 'e', 1) AS classification_entry,
-       REGEXP_SUBSTR(comment, $$contract_version:\s*([^\n]+)$$, 1, 1, 'e', 1) AS version_entry,
-       REGEXP_SUBSTR(comment, $$freshness_slo:\s*([^\n]+)$$,    1, 1, 'e', 1) AS freshness_entry
+       REGEXP_SUBSTR(comment, $$owner:\s*(.+)$$,            1, 1, 'e', 1) AS owner_entry,
+       REGEXP_SUBSTR(comment, $$classification:\s*(.+)$$,   1, 1, 'e', 1) AS classification_entry,
+       REGEXP_SUBSTR(comment, $$contract_version:\s*(.+)$$, 1, 1, 'e', 1) AS version_entry,
+       REGEXP_SUBSTR(comment, $$freshness_slo:\s*(.+)$$,    1, 1, 'e', 1) AS freshness_entry
 FROM information_schema.tables
 WHERE table_schema IN ('CORE', 'MART')
 ORDER BY table_schema, table_name;
@@ -46,7 +47,7 @@ ORDER BY table_schema, table_name;
 -- 3  Regel für Fact Tables: classification ist die strengste aller Beiträge.
 --    Welche Einstufung erwarten Sie für jede der vier Fact Tables, und warum?
 SELECT table_name,
-       REGEXP_SUBSTR(comment, $$classification:\s*([^\n]+)$$, 1, 1, 'e', 1) AS classification_entry
+       REGEXP_SUBSTR(comment, $$classification:\s*(.+)$$, 1, 1, 'e', 1) AS classification_entry
 FROM information_schema.tables
 WHERE table_schema = 'MART' AND table_name LIKE 'FAKT%'
 ORDER BY table_name;

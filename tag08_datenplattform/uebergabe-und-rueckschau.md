@@ -4,10 +4,10 @@
 
 ## Auftrag
 
-Die Plattform wird an Tag 15 weiterverwendet. Übergeben wird nicht der Stand
-in Snowflake, sondern das, womit sich dieser Stand jederzeit neu herstellen
-lässt: die Dateien im Repository, ihre Reihenfolge, die Kontrollwerte und die
-fünf Governance-Angaben je Objekt. Die Reihenfolge aller Dateien steht in
+Die Plattform wird an Tag 15 weiterverwendet und muss sich bis dahin jederzeit
+neu herstellen lassen. Zur Übergabe gehören deshalb die Dateien im Repository,
+ihre Reihenfolge, die Kontrollwerte und die fünf Governance-Angaben je Objekt.
+Die Reihenfolge aller Dateien steht in
 [sql/00_setup/90_setup_wiederherstellen.sql](sql/00_setup/90_setup_wiederherstellen.sql).
 
 ## Aufgabe 7.1: Das Governance-Gate

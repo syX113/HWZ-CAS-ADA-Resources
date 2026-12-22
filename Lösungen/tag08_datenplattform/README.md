@@ -1,9 +1,9 @@
 # Tag 8: Building a Data Platform, Lösungen
 
 Lösungen zu den Aufgaben in [tag08_datenplattform](../../tag08_datenplattform/README.md).
-Jede Aufgabendatei hat hier eine Markdown-Datei mit demselben Namen: gestufte
-Tipps, Lösung mit Begründung, typische Denkfehler. Zu jedem SQL-Gerüst gehört
-eine vollständige Lösungsdatei `*_loesung.sql` in Snowflake-Syntax.
+Jede Aufgabendatei hat hier eine Markdown-Datei mit demselben Namen, mit zwei
+Tipps und der Lösung je Aufgabe. Zu jedem SQL-Gerüst gehört eine vollständige
+Lösungsdatei `*_loesung.sql` in Snowflake-Syntax.
 
 ## Inhalt
 
@@ -12,12 +12,12 @@ eine vollständige Lösungsdatei `*_loesung.sql` in Snowflake-Syntax.
 | [teil-1_auftrag-und-abstimmung.md](teil-1_auftrag-und-abstimmung.md) | Aufgaben 1.1 bis 1.6: Bus Matrix, Beschlüsse, Zeitzone, Kanal, Data Contract, Event Stream |
 | [sprint-1_raw-layer.md](sprint-1_raw-layer.md) | Aufgaben 2.1 bis 2.4 |
 | [sprint-2a_core-layer.md](sprint-2a_core-layer.md) | Aufgaben 3.1 bis 3.3 |
-| [reflexion-1_grain-beurteilen.md](reflexion-1_grain-beurteilen.md) | Reflexion 1: Grain von `fakt_ansicht` beurteilen, mehrere vertretbare Lösungen mit Kriterien |
+| [reflexion-1_grain-beurteilen.md](reflexion-1_grain-beurteilen.md) | Reflexion 1: Grain von `fakt_ansicht` beurteilen |
 | [sprint-2b_dimensionen.md](sprint-2b_dimensionen.md) | Aufgaben 4.1 bis 4.4 |
 | [reflexion-2_laden-und-historie.md](reflexion-2_laden-und-historie.md) | Reflexion 2: fünf Aussagen zu Laden und Historisierung |
 | [sprint-3_fact-tables.md](sprint-3_fact-tables.md) | Aufgaben 5.1 bis 5.4 |
 | [sprint-4_galaxy-schema.md](sprint-4_galaxy-schema.md) | Aufgaben 6.1 bis 6.4 |
-| [reflexion-3_betrieb-in-drei-saetzen.md](reflexion-3_betrieb-in-drei-saetzen.md) | Reflexion 3: vier Störungen im Betrieb, Musterantworten mit Kriterien |
+| [reflexion-3_betrieb-in-drei-saetzen.md](reflexion-3_betrieb-in-drei-saetzen.md) | Reflexion 3: vier Störungen im Betrieb |
 | [uebergabe-und-rueckschau.md](uebergabe-und-rueckschau.md) | Aufgaben 7.1 bis 7.3 |
 | `sql/<layer>/<datei>.md` | Tipps und Lösung je SQL-Gerüst, daneben `<datei>_loesung.sql` |
 | `vertraege/` | Data Contracts der vier Team-Dimensionen (Aufgabe 1.5): [dim_kunde](vertraege/dim_kunde.yml), [dim_artikel](vertraege/dim_artikel.yml), [dim_lager](vertraege/dim_lager.yml), [dim_grund](vertraege/dim_grund.yml) |
@@ -73,24 +73,14 @@ Ladeschnitt 1.1.2026, 00.00 Uhr Europe/Zurich; Tag in Europe/Zurich.
 | Sessions 30 Minuten, laut Quelle | 206'089, 184'061 | 206'073, 184'048 | Ladeschnitt in Europe/Zurich |
 | Stufen des Event Streams, im Geschäftsjahr | 818'607, 822'007, 825'307 | 818'515, 821'915, 825'215 | Ladeschnitt in Europe/Zurich |
 | `fakt_ansicht`, Ansichten | 184'460, 259'295 | 184'342, 259'269 | Ladeschnitt und Tag in Europe/Zurich; mit UTC reproduziert das Skript 184'460 und 259'295 genau |
+| Kundenzeilen ohne Ort | 2'730 | 2'727 | KONTROLLWERTE.md zählt im Raw Layer, Tag 8 nach dem Entfernen der 114 Dubletten. |
 | `fakt_bestellung`, Zeilen | 71'632 | 71'633 | KONTROLLWERTE.md zählt den Grain Tag, Kunde, Artikel, Kanal; Tag 8 übernimmt den Grain Bestellposition von Tag 7. Eine Kombination kommt in zwei Positionen vor; die Summe ist gleich. |
 
-Die Zahl der nachgetragenen Events im Geschäftsjahr ist in beiden
-Zählweisen 9'800. KONTROLLWERTE.md enthält keine Werte für die Dimensionen;
-`dim_kunde` hat an Tag 7 einen Platzhalter (116'683 Sätze), an Tag 8 zwei.
-
-Abweichungen von den bisherigen Folien: 116'918 Versionen von `dim_kunde`
-entstehen nur mit Type 2 auch auf dem Ort (116'917 Versionen und ein
-Platzhalter; 235 davon sind Lücken, kein Umzug). Tag 6 zählt mit Type 2 auf
-Ort und Segment 116'922 Versionen: Dort bleibt der Text 'nan' im Ort ein Wert,
-und fünf Wechsel zwischen leerem Ort und 'nan' gelten als Änderung; Tag 8 macht
-wie Tag 7 aus 'nan' ein `NULL`. Ohne Ort sind nach dem Entfernen der 114 Dubletten
-2'727 Abzugszeilen, 220 davon leer (75, 65 und 80 je Abzug) und 2'507 mit
-'nan'; KONTROLLWERTE.md zählt in RAW 2'730, darunter 2'510 mit 'nan'.
-143'698 Besucher sind 143'693; 27 % nicht angemeldet sind 27.1 %; 256'092
-Fact-Zeilen der Auswertung sind 255'975. Die Folienwerte 183'872 und +588/379
-entsprechen der Zählung in UTC; in Europe/Zurich gelten 183'753 und +589/378.
-Die «16 Länder» sind 16 Schreibweisen von 14 Ländern.
+Die Zahl der nachgetragenen Events im Geschäftsjahr ist in beiden Zählweisen
+9'800. Für die Dimensionen enthält KONTROLLWERTE.md keine Werte. `dim_kunde`
+hat an Tag 7 einen Platzhalter (116'683 Sätze), an Tag 8 zwei. Tag 6 zählt mit
+Type 2 auf Ort und Segment 116'922 Versionen; den Unterschied erklärt die
+Lösung zu [Aufgabe 4.2](sprint-2b_dimensionen.md).
 
 ## Snowflake und DuckDB
 
@@ -106,24 +96,25 @@ Die «16 Länder» sind 16 Schreibweisen von 14 Ländern.
 | `DEFAULT mart.seq_kunde.NEXTVAL` | `DEFAULT nextval('mart.seq_kunde')` |
 | `REGEXP_SUBSTR(s, muster)`, `RLIKE(s, muster)` | `regexp_extract`, `regexp_full_match` |
 | `TO_DATE(text)` | `CAST(text AS DATE)` |
+| `LAST_VALUE(x) IGNORE NULLS OVER (...)` | `last_value(x IGNORE NULLS) OVER (...)` |
+| `COUNT_IF(c)`, ohne Treffer `NULL`; die Dateien verwenden `SUM(IFF(c, 1, 0))` | `count_if(c)`, ohne Treffer 0 |
 | `information_schema.tables.comment`, Schemanamen gross | `information_schema.tables.TABLE_COMMENT`, Schemanamen klein |
 
 Gleich in beiden: `QUALIFY`, `MERGE INTO ... WHEN MATCHED ... WHEN NOT MATCHED`,
-`LAST_VALUE(... IGNORE NULLS)`, `COUNT_IF`, `COMMENT ON TABLE ... IS $$...$$`.
+`COMMENT ON TABLE ... IS $$...$$`.
 
 ## In Snowflake nicht ausgeführt
 
 Alle Zahlen sind mit DuckDB nachgerechnet; gegen eine Snowflake-Instanz ist
-keine Datei gelaufen. Offen sind insbesondere:
+keine Datei gelaufen. Beim ersten Lauf in Snowflake zu prüfen:
 
 - `COPY FILES` aus dem Git-Repository in die Landing Zone (`00_setup_plattform.sql`)
-- das Verhalten von `ON_ERROR = CONTINUE` bei ungültigem UTF-8 (erwartet: 5 Zeilen, G1 fehlt)
-- `EXECUTE IMMEDIATE FROM` mit Umlaut im Pfad und `USE`-Anweisungen in den
-  ausgeführten Dateien (`90_setup_wiederherstellen.sql`)
-- Laufzeit und Kosten des Tasks im Takt von fünf Minuten
+- `EXECUTE IMMEDIATE FROM` mit Umlaut im Pfad (`90_setup_wiederherstellen.sql`)
+- `COPY INTO` mit der leeren Bestelldatei vom 12.2. (erwartet: keine Zeile,
+  keine Fehlermeldung)
+- `ON_ERROR = CONTINUE` bei ungültigem UTF-8 (erwartet: 5 Zeilen, G1 fehlt)
 - der Stream nach `CREATE OR REPLACE` von `raw_web.event` (erwartet: ungültig,
   der `MERGE` des Core Layers bricht ab; Aufgabe 2.2)
-- ein Task, der nach Wochen wieder anläuft: `COPY` überspringt Dateien mit
-  unbekanntem Ladestatus (älter als 64 Tage) ohne Fehlermeldung, nachladen mit
-  `LOAD_UNCERTAIN_FILES = TRUE`; der Stream kann inzwischen ungültig sein
-  (Reflexion 3, Leitfrage 3; Angaben aus der Snowflake-Dokumentation)
+- Laufzeit und Kosten des Tasks im Takt von fünf Minuten
+- ein Task, der nach Wochen wieder anläuft (Reflexion 3, «Meldung 4 nach drei
+  Monaten»; die Angaben stammen aus der Snowflake-Dokumentation)

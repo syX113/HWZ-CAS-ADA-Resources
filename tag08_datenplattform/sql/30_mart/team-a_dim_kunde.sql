@@ -65,7 +65,7 @@ USING (
   ), latest AS (
     -- Type 1: Stand des letzten Abzugs; für ort der letzte bekannte Wert
     SELECT kunde_id, geschlecht, alter_jahre, region, land, akquisitionskanal, erfasst_am,
-           LAST_VALUE(ort IGNORE NULLS) OVER (
+           LAST_VALUE(ort) IGNORE NULLS OVER (
              PARTITION BY kunde_id ORDER BY abzug_am
              ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS ort
     FROM core.kunde_abzug

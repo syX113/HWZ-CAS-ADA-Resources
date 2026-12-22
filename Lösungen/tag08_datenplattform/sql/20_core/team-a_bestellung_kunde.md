@@ -3,21 +3,18 @@
 Aufgabe: [tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql](../../../../tag08_datenplattform/sql/20_core/team-a_bestellung_kunde.sql) (Aufgaben 3.1 und 3.2)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Drei Lücken sind Regeln, die später jede Zahl bestimmen: welcher Tag gilt,
-welche Position zählt, welche Kundenzeile bleibt. Formulieren Sie jede Regel
-zuerst als Satz, dann als Ausdruck.
+Drei Lücken sind Regeln, die später jede Zahl bestimmen: welcher Tag gilt, welche Position zählt, welche Kundenzeile bleibt. Formulieren Sie jede Regel zuerst als Satz, dann als Ausdruck.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
 - `TO_DATE(...)` schneidet von einem Timestamp die Uhrzeit ab.
 - `REPLACE(text, ',', '.')` ersetzt das Komma durch einen Punkt.
-- In `ORDER BY` sortiert `IFF(bedingung, 1, 0)` die Zeilen, für die die
-  Bedingung nicht zutrifft, nach vorn.
+- In `ORDER BY` sortiert `IFF(bedingung, 1, 0)` die Zeilen, für die die Bedingung nicht zutrifft, nach vorn.
 - Für `classification`: Aus welchen Objekten entsteht `core.bestellposition`?
 
 </details>
@@ -25,7 +22,7 @@ zuerst als Satz, dann als Ausdruck.
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+Lösungs-SQL: [team-a_bestellung_kunde_loesung.sql](team-a_bestellung_kunde_loesung.sql)
 
 | Lücke | Lösung | Begründung |
 |---|---|---|
@@ -34,6 +31,16 @@ zuerst als Satz, dann als Ausdruck.
 | 3 | `b.bestell_id IS NOT NULL AND NOT b.ist_storniert` | Gültig ist eine Position mit Bestellung, die nicht storniert ist. Bestellungen ohne Status zählen als nicht storniert. |
 | 4 | `IFF(name = UPPER(name), 1, 0), name` | Die Dublette mit dem Namen in Grossbuchstaben kommt nach hinten; `ROW_NUMBER() = 1` behält die normale Schreibweise. |
 | 5 | vertraulich | `core.bestellposition` entsteht aus `raw_shop.bestellposition` (intern) und `core.bestellung` (vertraulich). Es gilt die strengste Stufe. |
+
+### Gültige Positionen
+
+Ob eine Position zählt, entscheidet wie an Tag 7 der Status der Bestellung. Nach dem Status der Position gälten auch 127 der 141 Positionen ohne Bestellung als gültig, obwohl ihnen Tag, Kunde und Kanal fehlen.
+
+`NOT ist_storniert` ist dabei sicherer als `status <> 'storniert'`. Für die 25 Bestellungen ohne Status ergibt der Vergleich UNKNOWN, und ihre Positionen fielen ohne Meldung heraus (Tag 7).
+
+### Kundennummern ohne Stammsatz
+
+Bei 1'495 Bestellungen ist die Kundennummer bekannt, der Stammsatz fehlt aber. Sie erhalten in Sprint 3 den Platzhalter `-1` «unbekannt».
 
 ### Kontrollwerte
 
@@ -46,20 +53,5 @@ zuerst als Satz, dann als Ausdruck.
 | Bestellungen, die in UTC auf den Vortag fielen | 4'760 |
 | Bestellungen mit Kundennummer ohne Stammsatz | 1'495 mit 1'164 Kundennummern |
 | Assertions | dreimal 0 |
-
-Die 1'495 Bestellungen sind ein Fall für den Platzhalter `-1` «unbekannt»:
-Die Kundennummer ist bekannt, der Stammsatz fehlt.
-
-### Typische Denkfehler
-
-- Manche leiten `ist_gueltig` aus dem Status der Position ab. Entscheidend
-  ist wie an Tag 7 aber der Status der Bestellung. Sonst gälten auch die 141
-  Positionen ohne Bestellung als gültig, obwohl ihnen Tag, Kunde und Kanal
-  fehlen.
-- Manche schreiben `status <> 'storniert'` statt `NOT ist_storniert`. Für die
-  25 Bestellungen ohne Status ist der Vergleich UNKNOWN, und ihre Positionen
-  fallen ohne Meldung heraus (Tag 7).
-
-Lösungs-SQL: [team-a_bestellung_kunde_loesung.sql](team-a_bestellung_kunde_loesung.sql)
 
 </details>

@@ -3,8 +3,7 @@
 --
 -- Prüft Rolle, Warehouse, Landing Zone und dim_datum. Erwartet: vier Zeilen «ok».
 -- Ausführen im Workspace oder aus dem Repository:
---   EXECUTE IMMEDIATE FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/
---     tag08_datenplattform/sql/00_setup/99_setup_pruefung.sql;
+--   EXECUTE IMMEDIATE FROM @WERKSTATT.GIT.KURSREPOSITORY/branches/main/tag08_datenplattform/sql/00_setup/99_setup_pruefung.sql;
 
 SELECT 'Rolle' AS check_name,
        IFF(CURRENT_ROLE() IN ('TEAM_A', 'TEAM_B', 'TEAM_C', 'TEAM_D'), 'ok', 'Rolle ' || CURRENT_ROLE() || ', erwartet TEAM_A bis TEAM_D') AS result

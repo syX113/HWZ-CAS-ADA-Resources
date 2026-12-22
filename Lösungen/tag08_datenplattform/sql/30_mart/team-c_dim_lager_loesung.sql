@@ -1,13 +1,13 @@
 -- Lösung: Team C, Sprint 2b: dim_lager, ohne Historisierung
 -- Im Team
 -- Aufgabe: tag08_datenplattform/sql/30_mart/team-c_dim_lager.sql
--- Tipps und Begründung: Lösungen/tag08_datenplattform/sql/30_mart/team-c_dim_lager.md
+-- Tipps und Erläuterungen: Lösungen/tag08_datenplattform/sql/30_mart/team-c_dim_lager.md
 --
 -- Objekt            mart.dim_lager
 -- Grain             eine Zeile je Verteilzentrum
 -- Keys              lager_sid aus mart.seq_lager, Business Key lager_id
 -- Historisierung    Type 1: Eine neue Bezeichnung überschreibt die alte.
--- Platzhalter       -1 unbekannt
+-- Platzhalter       -1 UNBEKANNT
 -- Kontrollwert      11 Sätze (10 Verteilzentren und Platzhalter)
 -- Kontext           Rolle TEAM_C, Warehouse WH_TEAM_C
 
