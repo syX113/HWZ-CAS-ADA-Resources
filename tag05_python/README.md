@@ -87,7 +87,7 @@ hilft die Tabelle [Störungen](#störungen).
   lesen die Dateien selbst mit `pd.read_csv`. Ab Tag 6 übernehmen das die Lesefunktionen in
   `tools/data.py`.
 - Die Feiertage kommen von der API Nager.Date. Ist sie nicht erreichbar, liest das Notebook
-  die gesicherte Response `daten/referenz/feiertage_ch_2025.json`.
+  die gesicherte Response `tag05_python/daten/feiertage_ch_2025_v4.json`.
 
 ## Ausgaben
 
@@ -102,5 +102,5 @@ den Ordner.
 | `ModuleNotFoundError: No module named 'pandas'` oder `'tools'` | Falscher Kernel oder falscher Ordner. Den ganzen Ordner des Repositorys öffnen und oben rechts den Kernel mit `.venv` wählen. Fehlt er, im Terminal `uv sync` ausführen und das Fenster neu laden. |
 | Kernel mit `.venv` erscheint nicht | «Select Kernel», «Python Environments», «Enter interpreter path» und `.venv/bin/python` angeben (Windows: `.venv\Scripts\python.exe`). |
 | `NameError: name 'TODO' is not defined` | Eine Lücke ist noch offen. |
-| «API nicht erreichbar» in der Aufgabe zu den Feiertagen | Kein Netz, oder die API ist gestört oder abgeschaltet (Version v3 läuft laut Anbieter bis 31.1.2027). Das Notebook arbeitet mit der gesicherten Datei weiter. |
+| «API nicht erreichbar» in der Aufgabe zu den Feiertagen | Kein Netz, oder die API ist gestört. Das Notebook arbeitet mit der gesicherten Datei weiter. |
 | `uv: command not found` | uv fehlt, oder das Terminal kennt den Pfad noch nicht. Terminal neu öffnen, sonst uv installieren. |

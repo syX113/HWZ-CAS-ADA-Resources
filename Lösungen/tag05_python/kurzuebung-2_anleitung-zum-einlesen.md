@@ -23,7 +23,7 @@ Lösungs-Notebook: [kurzuebung-2_anleitung-zum-einlesen_loesung.ipynb](kurzuebun
 
 | Satz | Urteil | Beleg im Datenbestand |
 |---:|---|---|
-| 1 | stimmt | `feiertage_ch_2025.json`: `launchYear` wird `None` |
+| 1 | stimmt | `feiertage_ch_2025_v4.json`: `subdivisionCodes` ist bei Neujahr `None` |
 | 2 | stimmt nicht | `bestellung_2025-02-12.csv` (0 Byte): `EmptyDataError` |
 | 3 | stimmt nicht | `bestellposition_2025-01-01.csv`: ohne `sep` eine Spalte, mit `sep=";"` sechs |
 | 4 | stimmt nicht | Event Stream in UTC: Der 31.12.2025, 23.40 Uhr UTC, ist in Zürich der 1.1.2026, 00.40 Uhr |

@@ -21,7 +21,9 @@ CREATE SCHEMA IF NOT EXISTS ARBEIT.MART;
 -- (2025-01-01 bis 2025-12-31, 365 Zeilen). GENERATOR liefert 1000 leere
 -- Zeilen; ROW_NUMBER nummeriert sie lückenlos, SEQ4 allein wäre es nicht.
 -- datum_sid ist die Zahl JJJJMMTT, etwa 20250315. Feiertage: die landesweiten
--- Feiertage der Schweiz aus REFERENZ.RAW.FEIERTAG (Nager.Date, 4 Tage).
+-- Feiertage der Schweiz aus REFERENZ.RAW.FEIERTAG (Nager.Date, 4 Tage). Die
+-- Datei stammt aus der Version v3 der API, die den deutschen Namen führt
+-- (localName); global heisst in der Version v4 von Tag 5 nationalHoliday.
 CREATE OR REPLACE TABLE ARBEIT.MART.DIM_DATUM AS
 WITH bounds AS (
     SELECT CAST(DATE_TRUNC('month', MIN(bestelltag)) AS DATE) AS first_day,

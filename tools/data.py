@@ -158,7 +158,7 @@ def read_events(include_late: bool = True) -> pd.DataFrame:
 
 
 def read_holidays(country: str = "ch") -> list[dict]:
-    """Feiertage 2025 laut Nager.Date, unverändert (country: "ch" oder "gb")."""
+    """Feiertage 2025 laut Nager.Date, API-Version v3, unverändert (country: "ch" oder "gb")."""
     with (paths.REFERENCE / f"feiertage_{country}_2025.json").open(encoding="utf-8") as file:
         return json.load(file)
 

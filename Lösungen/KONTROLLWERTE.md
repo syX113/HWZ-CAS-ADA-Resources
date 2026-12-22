@@ -72,6 +72,9 @@ Ergänzungen zu einzelnen Zeilen:
   Observance; ein Key braucht daher `date` und `types`. Die Näfelser Fahrt (GL)
   führt die Datei am 4. April 2025, gefeiert wurde sie am Donnerstag, 3. April.
   Der Fehler stammt von Nager.Date und bleibt in der Datei stehen.
+- `tag05_python/daten/feiertage_ch_2025_v4.json`, die Response der Version v4 der
+  API, enthält dieselben 33 Einträge mit demselben Fehler. Nach `explode` über
+  `subdivisionCodes` sind es 182 Zeilen.
 - `referenz/retourengrund.csv` und `altsystem/artikelcode.csv` sind in Latin-1
   gespeichert.
 
