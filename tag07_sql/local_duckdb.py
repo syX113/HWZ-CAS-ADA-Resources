@@ -177,7 +177,7 @@ def load(db_dir: Path = DEFAULT_DB_DIR, preparation: bool = True) -> None:
             f"FROM read_csv(?, delim = ';', header = true, quote = '\"', all_varchar = true, "
             f"filename = true{encoding})", [files])
 
-    # Event Stream: ein JSON-Satz je Zeile; quelldatei steht wie in Snowflake im Satz
+    # Event Stream: ein JSON-Satz je Zeile, unverändert; der Dateiname steht in der Spalte quelldatei
     con.execute("CREATE TABLE WEB.RAW.EVENT (quelldatei VARCHAR NOT NULL, satz JSON, "
                 "geladen_am TIMESTAMP)")
     event_files = _files(paths.WEB / "erstlieferung", "events_*.jsonl.gz") + \
@@ -185,9 +185,8 @@ def load(db_dir: Path = DEFAULT_DB_DIR, preparation: bool = True) -> None:
     for path in event_files:
         name = Path(path).name.removesuffix(".gz")
         con.execute(
-            "INSERT INTO WEB.RAW.EVENT SELECT ?, json_merge_patch(json, json_object('quelldatei', ?)), "
-            "current_localtimestamp() FROM read_json_objects(?, format = 'newline_delimited')",
-            [name, name, path])
+            "INSERT INTO WEB.RAW.EVENT SELECT ?, json, current_localtimestamp() "
+            "FROM read_json_objects(?, format = 'newline_delimited')", [name, path])
 
     # Referenzdaten im JSON-Format
     con.execute("CREATE TABLE REFERENZ.RAW.FEIERTAG (land VARCHAR, satz JSON, geladen_am TIMESTAMP)")
