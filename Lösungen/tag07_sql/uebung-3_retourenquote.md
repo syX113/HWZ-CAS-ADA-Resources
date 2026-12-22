@@ -59,7 +59,7 @@ Beim Verbinden mit den Positionen braucht es `bestell_id` und `artikel_id`. Nur 
 
 Offen bleibt je nach Entwurf Verschiedenes: im ersten die Quote nach Bestellmonat ohne Umweg, im dritten die Auslastung des Retourenlagers. Warum zurückgeschickt wurde, zeigt keiner, solange `DIM_GRUND` fehlt; auch sie baut Team D an Tag 8.
 
-### Fürs Plenum (10 Minuten)
+### Fürs Plenum
 
 Zwei oder drei Gruppen stellen ihren Entwurf vor, möglichst mit verschiedenen Datumsbezügen. Die übrigen ergänzen, was fehlt.
 

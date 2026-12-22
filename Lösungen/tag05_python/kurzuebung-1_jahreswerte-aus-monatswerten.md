@@ -66,7 +66,7 @@ Regel A gilt genau dann, wenn niemand in zwei verschiedenen Monaten bestellt.
 
 Die Quote zählt hier Bestellungen. Nach Umsatz gerechnet beträgt sie 2025 14.7 % (740'262.21 von 5'039'685.59 CHF). Welche der beiden gemeint ist, muss im Bericht stehen.
 
-### Fürs Plenum (6 Minuten)
+### Fürs Plenum
 
 Zwei Paare zeigen je ein Gegenbeispiel, danach werden die Zahlen aus Schritt 3 verglichen.
 

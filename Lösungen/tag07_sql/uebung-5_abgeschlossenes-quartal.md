@@ -67,7 +67,7 @@ Beim Dashboard kommt es auf die Frage des Vertriebs an. Will er wissen, wie viel
 
 Will der Vertrieb wissen, wie viel die heutigen Geschäftskunden im Lauf des Jahres kauften, passt das heutige Segment. Bei rund 72'000 Zeilen genügt eine View: Die erste Query des Morgens rechnet, gleich lautende danach liefert der Result Cache ohne Warehouse. Setzen die 40 Personen verschiedene Filter oder wächst die Fact Table über Jahre, wird die Tabelle aus dem Ladelauf günstiger. Auf dem Dashboard muss dann stehen, dass es das heutige Segment zeigt, sonst weicht es für das erste Quartal ohne Erklärung vom Abschluss ab.
 
-### Fürs Plenum (10 Minuten)
+### Fürs Plenum
 
 Zwei Paare lesen ihre drei Sätze vor, ein drittes Paar zeigt seine Entscheidung für beide Berichte. Die übrigen ergänzen nur, wo sie anders entschieden haben.
 

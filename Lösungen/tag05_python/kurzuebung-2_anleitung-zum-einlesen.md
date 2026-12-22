@@ -53,7 +53,7 @@ Vom Fehler, der am längsten unbemerkt bleibt, zum auffälligsten:
 
 Andere Reihenfolgen sind vertretbar, wenn die Begründung sagt, was den Fehler sichtbar macht. Wer Kundendaten aus zwei Systemen nur mit `isin` abgleicht, setzt zum Beispiel Satz 7 an die Spitze.
 
-### Fürs Plenum (6 Minuten)
+### Fürs Plenum
 
 Die Sätze werden der Reihe nach per Handzeichen beurteilt. Bei Uneinigkeit erklärt je eine Person beide Urteile.
 

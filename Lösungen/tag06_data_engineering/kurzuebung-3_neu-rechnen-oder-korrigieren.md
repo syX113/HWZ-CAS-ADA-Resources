@@ -78,7 +78,7 @@ Die Entscheidung wechselt in diesen Fällen:
 
 Die Sätze nennen Betrag, Ursache und was sich für das Controlling ändert.
 
-### Fürs Plenum (8 Minuten)
+### Fürs Plenum
 
 Zuerst je Fehler Handzeichen für (a), (b) oder (c) und für (x), (y) oder (z), danach lesen zwei Teams ihre drei Sätze vor.
 

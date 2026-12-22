@@ -43,7 +43,7 @@ Die Aussagen 2 und 6 stimmen, 1, 4 und 5 stimmen nicht, und 3 hängt von der Fra
 
 Wer den Aussagen 1, 4 oder 5 folgt, erhält eine Query, die ohne Meldung läuft und die falsche Zahl liefert, in der Einteilung von Teil 2 einen logischen Fehler.
 
-### Fürs Plenum (5 Minuten)
+### Fürs Plenum
 
 Zu jeder Aussage per Handzeichen abstimmen, dann die Aussagen mit der grössten Uneinigkeit besprechen.
 

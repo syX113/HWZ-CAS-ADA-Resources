@@ -78,7 +78,7 @@ Die Bedingung muss sich prüfen lassen. «Wenn es viele sind» genügt nicht.
 
 Die Sätze sagen, was sie sieht und was es für ihre Zahlen bedeutet. Wörter wie Test, Pipeline oder DataFrame kommen nicht vor.
 
-### Fürs Plenum (8 Minuten)
+### Fürs Plenum
 
 Zwei Gruppen mit verschiedenen Entscheidungen zeigen ihre Tabellen nebeneinander, danach liest eine dritte Gruppe ihre drei Sätze vor.
 

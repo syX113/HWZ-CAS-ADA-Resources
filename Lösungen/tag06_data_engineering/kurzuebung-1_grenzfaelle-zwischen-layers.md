@@ -78,7 +78,7 @@ Die Unveränderlichkeit von RAW ist eine Designregel, die Löschung eine gesetzl
 
 Verlangen Aufbewahrungspflichten für Buchungsbelege, dass Bestelldaten erhalten bleiben, bleiben sie ohne Bezug zur Person.
 
-### Fürs Plenum (8 Minuten)
+### Fürs Plenum
 
 Zuerst je Fall Handzeichen für RAW, CORE oder MART, danach die Fälle mit der grössten Uneinigkeit besprechen.
 

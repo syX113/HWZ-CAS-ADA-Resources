@@ -68,7 +68,7 @@ Der Vergleich arbeitet richtig und findet jeden Unterschied zwischen zwei Ständ
 
 Wie viele Wechsel es tatsächlich gab, lässt sich aus Abzügen nicht feststellen. Mehr Abzüge verkleinern die Lücke; jede einzelne Änderung liefert erst Change Data Capture.
 
-### Fürs Plenum (8 Minuten)
+### Fürs Plenum
 
 Zuerst je Satz Handzeichen für «hält» oder «widerlegt», dann zu jedem widerlegten Satz das kleinste Gegenbeispiel an die Tafel, zuletzt die Begründung zu Satz 2.
 
