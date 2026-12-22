@@ -22,7 +22,7 @@ ax.set_ylabel("Bestellungen je Tag (Anzahl)")
 fig.text(0.01, 0.01, "Quelle: Datenbestand 2025, daten/shop/bestellung; Feiertage: Nager.Date. Stand 31.12.2025.", fontsize=8)
 ```
 
-Beim Vergleich mit den sieben Tagen davor und danach spielt die Jahreszeit keine Rolle.
+Den Titel ergänzen Sie um die Aussage, sobald Sie Schritt 4 gelöst haben. Beim Vergleich mit den sieben Tagen davor und danach spielt die Jahreszeit keine Rolle.
 
 </details>
 
