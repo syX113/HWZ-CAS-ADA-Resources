@@ -11,7 +11,7 @@ nicht eingeschaltet. Eine Kollegin hat deshalb eine Monatstabelle gebaut, die
 jede Nacht einmal vorberechnet wird. Das Dashboard liest dann nur noch diese
 zwölf Zeilen und eine Jahreszeile, die sie unten angefügt hat.
 
-Beim ersten Test fällt dem Leiter Finanzen eine Zahl auf: Das Marketing zählt
+Beim ersten Test fällt der Leitung Finanzen eine Zahl auf: Das Marketing zählt
 für 2025 38'847 verschiedene Kundinnen und Kunden mit einer Bestellung, die
 Jahreszeile zeigt 47'654. Bevor das Dashboard umgestellt wird, sollen Sie die
 Tabelle prüfen.

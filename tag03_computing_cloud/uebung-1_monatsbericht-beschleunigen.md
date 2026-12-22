@@ -67,10 +67,11 @@ In der Besprechung mit dem Controlling fallen sechs Aussagen:
 
 ## Aufgabe
 
-1. Wofür braucht der Bericht seine Minute? Bestimmen Sie mit dem Protokoll,
-   welche der vier Ressourcen die Laufzeit bestimmt, und woran Sie das erkennen.
-2. Trifft die Aussage zu oder nicht? Beurteilen Sie (a) bis (f) und notieren Sie
-   zu jeder kurz, warum.
+1. Wofür braucht der Bericht seine Minute? Lesen Sie am Protokoll ab, welche
+   Ressource die Laufzeit bestimmt: CPU, Memory, Storage oder Network. Woran
+   erkennen Sie das?
+2. Welche der Aussagen (a) bis (f) treffen zu? Notieren Sie zu jeder kurz, warum
+   oder warum nicht.
 3. Entwerfen Sie die Antwort an die Leiterin Controlling in drei bis vier
    Sätzen: Was empfiehlt das Datenteam statt des Clusters, und was ändert sich
    für das Controlling?

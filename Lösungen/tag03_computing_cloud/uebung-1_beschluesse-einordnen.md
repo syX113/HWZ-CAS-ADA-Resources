@@ -3,7 +3,7 @@
 Aufgabe: [tag03_computing_cloud/uebung-1_beschluesse-einordnen.md](../../tag03_computing_cloud/uebung-1_beschluesse-einordnen.md)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
 Stellen Sie sich vor, ein Beschluss wird in zwei Jahren rückgängig gemacht. Was
 müsste dann alles angepasst werden, und wer wäre betroffen? Je mehr Systeme und
@@ -12,19 +12,18 @@ Teams betroffen sind, desto grösser ist die Reichweite.
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
 Ein Beschluss kann wichtig sein und trotzdem keine Architekturentscheidung. Eine
-fachliche Definition wirkt auf alle Berichte, legt aber keine Struktur fest. Für
-den ADR sind die Optionen die möglichen Arten, den Bestand auf Dateien
+fachliche Definition etwa wirkt auf alle Berichte, legt aber keine Struktur fest.
+
+Für den ADR sind die Optionen die möglichen Arten, den Bestand auf Dateien
 aufzuteilen. Prüfen Sie jede an den drei häufigen Fragen der Logistik.
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
-
-### Ergebnis
 
 | Nr. | Architekturentscheidung | Reichweite | richtige Stelle |
 |---:|---|---|---|
@@ -35,46 +34,41 @@ aufzuteilen. Prüfen Sie jede an den drei häufigen Fragen der Logistik.
 | 5 | ja, als Architekturprinzip | Domäne Datenplattform | ja |
 | 6 | nein, fachliche Definition | | nein, Leitung Finanzen |
 
-Den ergänzten ADR 008 zeigt Abschnitt 4 der Begründung.
-
-### Begründung
-
-#### 1. und 2. Architekturentscheidung und Reichweite
+### Architekturentscheidung und Reichweite
 
 - Beschluss 1: Ladeläufe und Queries des Lagerbestands hängen an der Ablage. Wer
   sie ändert, muss 1'782'501 Zeilen neu ablegen und alle Leser anpassen.
-  Betroffen ist nur die Datenplattform als System, deshalb Solution.
-- Beschluss 2: Farben lassen sich jederzeit mit wenig Aufwand ändern; keine
-  Struktur ist betroffen.
-- Beschluss 3: Gilt für alle Systeme mit Kundendaten und bestimmt Verträge,
-  Anbieter und Standort der Daten. Ein Rückbau hiesse Umzug und neue Verträge.
-  Enterprise.
-- Beschluss 4: Alle Systeme, Schnittstellen und Berichte hängen am Key. Ein
-  Rückbau betrifft jedes System. Enterprise.
-- Beschluss 5: Eine Regel für alle Ladeläufe der Plattform, also ein
-  Architekturprinzip. Ein Rückbau ändert jeden Ladelauf, und die Herkunft einer
-  Korrektur liesse sich nicht mehr belegen. Domäne Datenplattform.
-- Beschluss 6: Legt fest, was eine Kennzahl bedeutet, aber keine Struktur. Er
-  wirkt trotzdem auf jeden Bericht: Mit Stornos beträgt der Umsatz 2025
-  5'039'685.59 CHF, ohne 4'299'423.38 CHF. Der Unterschied beträgt 740'262.21
-  CHF oder 14.7 %.
+  Betroffen ist aber nur die Datenplattform als System, deshalb Solution.
+- Beschluss 2: Farben lassen sich jederzeit mit wenig Aufwand ändern, und keine
+  Struktur hängt daran.
+- Beschluss 3: Er gilt für alle Systeme mit Kundendaten und bestimmt Verträge,
+  Anbieter und Standort der Daten. Ihn rückgängig zu machen, hiesse umziehen und
+  neu verhandeln.
+- Beschluss 4: Alle Systeme, Schnittstellen und Berichte hängen am Key.
+- Beschluss 5: Die Regel gilt für alle Ladeläufe der Plattform. Fällt sie weg,
+  ändert sich jeder Ladelauf, und woher eine Korrektur stammt, lässt sich nicht
+  mehr belegen.
+- Beschluss 6: Hier geht es darum, was eine Kennzahl bedeutet. Das ist wichtig,
+  denn es wirkt auf jeden Bericht: Mit Stornos beträgt der Umsatz 2025
+  5'039'685.59 CHF, ohne 4'299'423.38 CHF, ein Unterschied von 740'262.21 CHF
+  oder 14.7 %. Eine Struktur legt der Beschluss trotzdem nicht fest.
 
-#### 3. Wer hätte entscheiden müssen
+### Wer hätte entscheiden müssen
 
-- Beschluss 4 hat Enterprise-Reichweite, entschieden hat die Projektleiterin des
-  Webshops. Er gehört vor ein unternehmensweites Gremium, etwa das
-  Architekturboard oder die Geschäftsleitung, zusammen mit den Verantwortlichen
-  von Shop, CRM und Altsystem.
-- Beschluss 6 legt eine Kennzahl für alle Berichte fest. Das ist Sache der
-  fachlich verantwortlichen Stelle, etwa der Leitung Finanzen, nicht eines
-  einzelnen Analysten. Wo eine solche Definition technisch festgehalten wird,
-  zeigt Teil 4.
+Beschluss 4 betrifft das ganze Unternehmen, entschieden hat die Projektleiterin
+des Webshops. Er gehört vor ein unternehmensweites Gremium, etwa das
+Architekturboard oder die Geschäftsleitung, zusammen mit den Verantwortlichen von
+Shop, CRM und Altsystem.
 
-Die übrigen Stellen passen: Die Geschäftsleitung entscheidet für das ganze
-Unternehmen, die Leiterin Datenplattform für ihre Domäne, das Datenteam für sein
-System.
+Beschluss 6 legt eine Kennzahl für alle Berichte fest. Das kann kein einzelner
+Analyst, das ist Sache der fachlich verantwortlichen Stelle, etwa der Leitung
+Finanzen. Wo eine solche Definition technisch festgehalten wird, zeigt Teil 4.
 
-#### 4. ADR 008, ergänzt
+Bei den übrigen passt die Stelle zur Reichweite: Die Geschäftsleitung entscheidet
+für das Unternehmen, die Leiterin Datenplattform für ihre Domäne, das Datenteam
+für sein System.
+
+### ADR 008, ergänzt
 
 ```text
 Optionen
@@ -98,15 +92,8 @@ Konsequenzen
   Dateien, der Jahresverlauf braucht 357 Zugriffe (Small Files).
 ```
 
-### Typische Denkfehler
-
-- Jeden wichtigen Beschluss für eine Architekturentscheidung halten. Beschluss 6
-  ist wichtig, aber eine fachliche Definition.
-- Die Reichweite nach der Person bestimmen, die entschieden hat. Entscheidend
-  ist, was der Beschluss betrifft. Erst danach zeigt sich, ob die Stelle passt.
-- Nur die gewählte Option aufschreiben. Ein ADR ohne verworfene Optionen zeigt
-  nicht, was abgewogen wurde.
-- Konsequenzen nur positiv formulieren. Die Nachteile braucht eine Nachfolgerin
-  am dringendsten.
+Zu den Konsequenzen gehören auch die Nachteile der gewählten Option. Wer die
+Ablage später übernimmt, will wissen, was damals abgewogen wurde und weshalb B
+gewählt wurde.
 
 </details>

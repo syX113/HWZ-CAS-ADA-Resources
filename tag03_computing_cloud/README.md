@@ -14,17 +14,16 @@ Stoff bis dahin voraussetzt. Jede Aufgabe lässt sich für sich lösen.
 | Nr. | Aufgabe | Worum es geht | Zeit | nach Teil |
 |---:|---|---|---|---|
 | 1 | [Monatsbericht beschleunigen](uebung-1_monatsbericht-beschleunigen.md) | Den Antrag auf einen Rechencluster anhand des Laufprotokolls beurteilen | 15 Minuten | 1 Architektur & Grundlagen |
-| 2 | [Beschlüsse einordnen](uebung-1_beschluesse-einordnen.md) | Architekturentscheidungen erkennen, ihre Reichweite bestimmen und einen ADR ergänzen | 15 Minuten | 1 Architektur & Grundlagen |
-| 3 | [Dashboard vorberechnen](uebung-2_dashboard-vorberechnen.md) | Abwägen, ob sich die Vorberechnung lohnt, und die Jahreszeile prüfen | 15 Minuten | 2 Cloud als Betriebsmodell |
-| 4 | [Vorfälle zuordnen](uebung-2_vorfaelle-zuordnen.md) | Für sechs Vorfälle klären, wer verantwortlich war und was die Landing Zone hätte verhindern können | 15 Minuten | 2 Cloud als Betriebsmodell |
-| 5 | [Löschbegehren umsetzen](uebung-3_loeschbegehren.md) | Eine Löschung im Object Storage und im Table Format planen | 15 Minuten | 3 Speicherform |
+| 2 | [Beschlüsse einordnen](uebung-1_beschluesse-einordnen.md) | Architekturentscheidungen erkennen, ihre Reichweite bestimmen und einen ADR ergänzen | 10 Minuten, danach 5 Minuten im Plenum | 1 Architektur & Grundlagen |
+| 3 | [Dashboard vorberechnen](uebung-2_dashboard-vorberechnen.md) | Abwägen, ob sich die Vorberechnung lohnt, und die Jahreszeile prüfen | 10 Minuten, danach 5 Minuten im Plenum | 2 Cloud als Betriebsmodell |
+| 4 | [Vorfälle zuordnen](uebung-2_vorfaelle-zuordnen.md) | Für sechs Vorfälle klären, wer verantwortlich war und was die Landing Zone hätte verhindern können | 10 Minuten, danach 5 Minuten im Plenum | 2 Cloud als Betriebsmodell |
+| 5 | [Löschbegehren umsetzen](uebung-3_loeschbegehren.md) | Eine Löschung im Object Storage und im Table Format planen | 10 Minuten, danach 5 Minuten im Plenum | 3 Speicherform |
 | 6 | [Lagerbestand sortieren](uebung-3_lagerbestand-sortieren.md) | Die Sortierung einer Parquet-Datei für zwei tägliche Abfragen wählen | 15 Minuten | 3 Speicherform |
-| 7 | [Zonenplan prüfen](uebung-4_zonenplan-pruefen.md) | Den Plan eines Kollegen gegen die Regeln von Bronze, Silver und Gold prüfen | 10 Minuten | 4 Architekturmuster |
-| 8 | [Zielarchitektur skizzieren](uebung-4_zielarchitektur-skizzieren.md) | Eine analytische Zielarchitektur für vier Anforderungen auf A3 entwerfen | 40 Minuten | 4 Architekturmuster |
+| 7 | [Zonenplan prüfen](uebung-4_zonenplan-pruefen.md) | Den Plan eines Kollegen gegen die Regeln von Bronze, Silver und Gold prüfen | 7 Minuten, danach 3 Minuten im Plenum | 4 Architekturmuster |
+| 8 | [Zielarchitektur skizzieren](uebung-4_zielarchitektur-skizzieren.md) | Eine analytische Zielarchitektur für vier Anforderungen auf A3 entwerfen | 30 Minuten, danach 10 Minuten im Plenum | 4 Architekturmuster |
 | 9 | [ADR-Entwürfe vergleichen](uebung-4_adr-entwuerfe-vergleichen.md) | Zwei Entwürfe zum Format von Silver beurteilen und einen verbessern | 10 Minuten | 4 Architekturmuster |
 
-Die Zielarchitektur umfasst 30 Minuten Arbeit in der Gruppe und 10 Minuten
-Vergleich im Plenum. Bewahren Sie die Skizze auf: An Tag 8 bauen Sie in Teams
+Bewahren Sie die Skizze der Zielarchitektur auf. An Tag 8 bauen Sie in Teams
 eine Datenplattform für denselben Händler und können sie mit Ihrem Entwurf
 vergleichen.
 

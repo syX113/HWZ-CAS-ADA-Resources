@@ -40,7 +40,7 @@ den Entwürfen der anderen Gruppen.
 | Kurs-API GBP/CHF | API-Abruf, JSON | 255 Kurse |
 | Produkt- und Garantiedokumente | Dateien in der Ablage des Produktmanagements | nicht im Datenbestand |
 
-- Shop: 83 bis 304 Bestellungen je Tag.
+- Shop: 83 bis 304 Bestellungen je Tag; nur die Datei vom 12.2. ist leer.
 - CRM: Abzüge vom 15.3., 15.7. und 15.11.
 - Web-Events: 73 Micro-Batches zu je 5 Tagen, dazu 3 Nachlieferungen mit 11'550
   Events.
