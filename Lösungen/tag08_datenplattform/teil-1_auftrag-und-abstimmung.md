@@ -87,7 +87,7 @@ Type 2 lohnt sich nur für Attribute, nach denen ausgewertet wird und deren neue
 | `artikel_id` | ja | Business Key | Format A und fünf Ziffern |
 | `bezeichnung`, `marke`, `kategorie`, `abteilung` | ja | 1 | eine Korrektur gilt rückwirkend; 60 Artikel ohne Kategorie |
 | `listenpreis` | ja | 2 | 16'014 Artikel haben mehr als einen Preisstand; eine Ansicht soll den Preis ihres Tages tragen |
-| `einstandspreis` | nein | | Einkaufskonditionen; die Spalte höbe die Einstufung der ganzen Dimension auf vertraulich |
+| `einstandspreis` | nein | | Einkaufskonditionen; mit dieser Spalte wäre die ganze Dimension als vertraulich einzustufen |
 | `sku` | nein | | zweite Nummer für die Logistik |
 | `lager_id` | nein | | gehört zum Prozess Lagerbestand |
 

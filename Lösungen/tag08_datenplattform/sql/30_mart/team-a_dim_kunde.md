@@ -33,7 +33,7 @@ Lösungs-SQL: [team-a_dim_kunde_loesung.sql](team-a_dim_kunde_loesung.sql)
 
 ### Beginn der ersten Version (Lücke 3)
 
-Die erste Version beginnt bei `erfasst_am`, obwohl der erste Abzug vom 15.3.2025 stammt. Begänne sie erst am Abzugstag, fänden alle Bestellungen davor keine Version und landeten bei `-1`.
+Die erste Version beginnt bei `erfasst_am`, obwohl der erste Abzug vom 15.3.2025 stammt. Würde sie erst am Abzugstag beginnen, hätten alle Bestellungen davor keine Version und kämen zu `-1`.
 
 ### Beide Spalten im MERGE (Lücke 5)
 

@@ -50,7 +50,7 @@ Ersetzt jemand `raw_web.event` mit `CREATE OR REPLACE`, geht die Historie der Ta
 
 ### Prüfen an der Testtabelle
 
-Die Testtabelle ist neu und leer, weil ein Clone von `raw_shop.bestellung` andere Zahlen ergäbe: Er übernimmt die Zeilen, aber nicht die Load-Metadaten, und schon Schritt 1 lüde jede Datei ein zweites Mal (116'220).
+Die Testtabelle ist neu und leer, weil ein Clone von `raw_shop.bestellung` andere Zahlen ergäbe: Er übernimmt die Zeilen, aber nicht die Load-Metadaten. Schon Schritt 1 würde deshalb jede Datei ein zweites Mal laden (116'220).
 
 Hat jemand trotzdem `raw_shop.bestellung` selbst verändert, legt Team A die Tabelle mit `CREATE OR REPLACE` neu an und lädt einmal (58'110). Bei `raw_web.event` legt Team B nach der Tabelle auch den Stream neu an, noch vor dem ersten `COPY`; der `MERGE` auf `event_id` übernimmt danach nichts doppelt.
 

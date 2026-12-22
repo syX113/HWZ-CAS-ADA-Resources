@@ -37,7 +37,7 @@ Die neue Spalte `ist_inferred` ist ein Non-breaking Change (1.0 wird 1.1): Jede 
 
 A99001 und A99002 kommen im Event Stream vor, im PIM aber nicht. Ohne eigene Sätze fielen ihre 640 Ansichten auf den Platzhalter `-1` und liessen sich später nicht mehr dem richtigen Artikel zuordnen.
 
-Auch die Reihenfolge in der Datei ist wichtig. Entstünden die beiden Sätze erst nach dem `MERGE`, schriebe der erste Lauf ihre Ansichten auf `artikel_sid` `-1`. Der zweite Lauf fände die neuen Keys, erkennte die Zeilen mit `-1` nicht als dieselben Kombinationen und fügte die Ansichten ein zweites Mal ein.
+Auch die Reihenfolge in der Datei ist wichtig. Werden die beiden Sätze erst nach dem `MERGE` angelegt, schreibt der erste Lauf ihre Ansichten auf `artikel_sid` `-1`. Der zweite Lauf findet dann die neuen Keys, hält sie für neue Kombinationen und fügt die Ansichten ein zweites Mal ein.
 
 ### `kunde_sid` und der Grain (Lücke 4)
 

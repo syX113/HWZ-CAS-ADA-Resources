@@ -39,11 +39,11 @@ Der zweite Durchlauf ist nötig, weil ein MERGE denselben Kunden nicht zugleich 
 
 94'043 erste Versionen plus 10'665 und 11'974 neue Versionen plus 1 Unknown Member ergeben 116'683 Sätze. Aktuell sind 94'044, jeder Kunde einmal und der Unknown Member. Abgeschlossen sind 22'639. Kunden mal Abzüge wäre zu hoch gegriffen, denn eine Version entsteht nur bei einer Änderung.
 
-K000325 hat drei Versionen: «neu» ab der Erfassung am 31.8.2024, «privat» ab 15.7.2025 und «geschaeft» ab 15.11.2025. Die erste beginnt mit `erfasst_am` und nicht mit dem ersten Abzug, sonst fänden Bestellungen vor dem 15.3.2025 keine Version.
+K000325 hat drei Versionen: «neu» ab der Erfassung am 31.8.2024, «privat» ab 15.7.2025 und «geschaeft» ab 15.11.2025. Die erste beginnt mit `erfasst_am` und nicht mit dem ersten Abzug, sonst hätten Bestellungen vor dem 15.3.2025 keine Version.
 
 ### Assertions (Schritt 4)
 
-Alle vier ergeben 0, für DIM_KUNDE wie für DIM_ARTIKEL. Voraussetzung ist eine Quelle ohne Dubletten. Ein neuer Kunde mit zwei Zeilen im Abzug erhielte zwei aktuelle Versionen, und wenn zwei Quellzeilen dieselbe Zielzeile ändern, bricht Snowflake den MERGE mit einem Fehler ab. Der Core Layer entfernt die Dubletten deshalb vorher.
+Alle vier ergeben 0, für DIM_KUNDE wie für DIM_ARTIKEL. Voraussetzung ist eine Quelle ohne Dubletten. Ein neuer Kunde mit zwei Zeilen im Abzug bekommt zwei aktuelle Versionen, und wenn zwei Quellzeilen dieselbe Zielzeile ändern, bricht Snowflake den MERGE mit einem Fehler ab. Der Core Layer entfernt die Dubletten deshalb vorher.
 
 ### `ort` als Type 2 (Schritt 5)
 

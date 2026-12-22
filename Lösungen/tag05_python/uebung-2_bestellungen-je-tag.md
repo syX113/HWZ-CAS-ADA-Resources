@@ -33,7 +33,7 @@ Lösungs-Notebook: [uebung-2_bestellungen-je-tag_loesung.ipynb](uebung-2_bestell
 
 ### Abruf der Feiertage (Schritt 1)
 
-Ohne `timeout` wartet `requests` unbegrenzt, und das Notebook hängt, statt auf die Datei auszuweichen. Abgefangen wird nur `requests.RequestException`, also Netz- und HTTP-Fehler. Würde der Code jeden Fehler abfangen, bliebe auch ein Tippfehler im Namen verborgen, und das Notebook läse still die gesicherte Datei.
+Ohne `timeout` wartet `requests` unbegrenzt, und das Notebook hängt, statt auf die Datei auszuweichen. Abgefangen wird nur `requests.RequestException`, also Netz- und HTTP-Fehler. Würde der Code jeden Fehler abfangen, bliebe auch ein Tippfehler im Namen verborgen, und das Notebook würde immer die gesicherte Datei lesen.
 
 Die Response hat 33 Einträge. Landesweit gelten 4: Neujahr (1.1.), Auffahrt (29.5.), Bundesfeier (1.8.) und Weihnachten (25.12.).
 
@@ -47,7 +47,7 @@ Vertretbar ist auch, 92 als Schätzung einzutragen und in der Abbildung zu kennz
 
 ### Abbildung (Schritt 3)
 
-Ein Titel wie «Bestellungen je Tag 2025, kein Rückgang an landesweiten Feiertagen» sagt, was zu sehen ist; «Bestellungen» allein täte das nicht. Dazu kommen die Einheit an der Achse sowie Quelle und Stand. Die Musterlösung beschriftet auch die Lücke am 12.2. Die Datei liegt danach unter `tag05_python/ausgabe/bestellungen_je_tag_2025.png`.
+Ein Titel wie «Bestellungen je Tag 2025, kein Rückgang an landesweiten Feiertagen» sagt, was zu sehen ist; «Bestellungen» allein sagt das nicht. Dazu kommen die Einheit an der Achse sowie Quelle und Stand. Die Musterlösung beschriftet auch die Lücke am 12.2. Die Datei liegt danach unter `tag05_python/ausgabe/bestellungen_je_tag_2025.png`.
 
 ### Vergleich und Antwort (Schritt 4)
 

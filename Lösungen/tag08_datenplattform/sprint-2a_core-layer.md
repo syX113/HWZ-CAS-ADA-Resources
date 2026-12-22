@@ -44,7 +44,7 @@ Korrigiert werden die zwölf Preise, verworfen nur die doppelten Kundenzeilen. A
 | Kundendubletten 37, 38, 39 | verwerfen | Die zweite Zeile unterscheidet sich nur in der Schreibweise des Namens. Behalten wird die normale Schreibweise; 114 Zeilen fallen weg, aus 262'878 werden 262'764. |
 | 53 Retouren ohne Bestellung | kennzeichnen (`ist_ohne_bestellbezug`), behalten | Die Retoure ist geschehen, der Retourwert von 5'836.40 CHF ist echt. Nur der Bezug fehlt. |
 
-Jede Entscheidung steht im Kopfkommentar der Datei, zusammen mit der Zahl der betroffenen Zeilen. Löschte Team A die Positionen ohne Bestellung, verschwände auch der Hinweis auf die leere Datei vom 12.2. Mit dem Kennzeichen lässt sich nach einer Nachlieferung prüfen, ob sie nun eine Bestellung finden.
+Jede Entscheidung steht im Kopfkommentar der Datei, zusammen mit der Zahl der betroffenen Zeilen. Wenn Team A die Positionen ohne Bestellung löscht, verschwindet auch der Hinweis auf die leere Datei vom 12.2. Mit dem Kennzeichen lässt sich nach einer Nachlieferung prüfen, ob sie nun eine Bestellung finden.
 
 ### Zwölf Preise mit Komma (Frage 2)
 

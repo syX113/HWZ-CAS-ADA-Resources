@@ -83,8 +83,8 @@ VALUES (-1, 'UNBEKANNT', NULL, NULL, 'UNBEKANNT',
 -- Je Abzug zwei Durchläufe, immer in dieser Reihenfolge:
 --   1. MERGE: geänderte aktuelle Versionen abschliessen, neue Kunden aufnehmen
 --   2. INSERT: für die eben abgeschlossenen Kunden die neue Version anlegen
--- Die Quelle ist je Abzug dedupliziert. Mit Dubletten erhielte ein neuer
--- Kunde zwei aktuelle Versionen, oder der MERGE bräche ab.
+-- Die Quelle ist je Abzug dedupliziert. Mit Dubletten bekommt ein neuer Kunde
+-- zwei aktuelle Versionen, oder der MERGE bricht ab.
 
 -- Abzug 15.3.2025 (erster Abzug: alle Kunden sind neu)
 MERGE INTO ARBEIT.MART.DIM_KUNDE AS d

@@ -54,7 +54,7 @@ Der Core Layer sollte diese Positionen behalten und einem Platzhalter «unbekann
 
 ### Zwei Annahmen in dieser Historie
 
-Neue Kunden erhalten ihre erste Version ab dem Erfassungsdatum, obwohl niemand weiss, was vor dem ersten Abzug galt. Begänne die Version erst am Tag des Abzugs, fänden alle Bestellungen vor dem 15. März 2025 keine. Die Annahme gehört in die Dokumentation.
+Neue Kunden erhalten ihre erste Version ab dem Erfassungsdatum, obwohl niemand weiss, was vor dem ersten Abzug galt. Würde die Version erst am Tag des Abzugs beginnen, hätten alle Bestellungen vor dem 15. März 2025 keine. Die Annahme gehört in die Dokumentation.
 
 Im Ort steht in 2'510 Abzugszeilen der Text `nan`, ein Überbleibsel eines Exports. Die Historie behandelt ihn hier als Wert. Die Tage 7 und 8 machen daraus `NULL`. Dann zählen fünf Wechsel zwischen leerem Ort und `nan` nicht mehr als Änderung, und es entstehen 116'917 Versionen.
 

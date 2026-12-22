@@ -58,7 +58,7 @@ Dass Kunden bestellt haben, zeigen die 124 Positionen des Tages. Sie stehen in `
 2. Team B prüft mit `SHOW STREAMS`, ob der Stream noch gültig ist (Spalte `stale`), startet den Task mit `ALTER TASK raw_web.t_laden RESUME` und führt den Core Layer und `fakt_ansicht` nach; es lädt nicht mit `FORCE = TRUE` und legt die Raw-Tabelle nicht neu an.
 3. Team B entscheidet als Owner von `raw_web.event`, `core.event` und `fakt_ansicht`; informiert werden die Nutzer von `fakt_ansicht`, weil die Ansichten seit Tag 8 fehlen und sich beim Nachtragen auch die Zahlen vergangener Monate ändern.
 
-Die Load-Metadaten sorgen dafür, dass der Task nur die neuen Dateien lädt. `FORCE = TRUE` übergeht sie und lädt alles ein zweites Mal; eine neue Tabelle hätte keine mehr und verlöre den Beleg, wann was geladen wurde.
+Die Load-Metadaten sorgen dafür, dass der Task nur die neuen Dateien lädt. `FORCE = TRUE` übergeht sie und lädt alles ein zweites Mal; eine neue Tabelle hätte keine mehr, und damit fehlte auch der Beleg, wann was geladen wurde.
 
 ### Meldung 4 nach drei Monaten
 
