@@ -1,7 +1,7 @@
 -- Lösung: Die Fact Table laden
 -- Zuerst allein, dann zu zweit, 20 Minuten
 -- Aufgabe: tag07_sql/uebung-4_fact-table-laden.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-4_fact-table-laden.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-4_fact-table-laden.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

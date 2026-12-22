@@ -3,14 +3,14 @@
 Aufgabe: [tag07_sql/uebung-3_grain-der-fact-table.sql](../../tag07_sql/uebung-3_grain-der-fact-table.sql)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
 Ein Grain ist eine Behauptung: «Jede Kombination kommt höchstens einmal vor.» Sie gilt erst, wenn die Zahl der Zeilen gleich der Zahl der verschiedenen Kombinationen ist. Prüfen Sie ausserdem, ob sich mit dem Grain alle drei Kennzahlen bestimmen lassen.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
 Additiv heisst: Die Summe über jede Dimension ergibt Sinn. Einen Einzelpreis kann man nicht summieren, und eine Spalte des Bestellkopfs wiederholt sich auf jeder Position. Um Bestellungen zu zählen, braucht die Fact Table ein Merkmal, das die Bestellung erkennt.
 
@@ -21,27 +21,29 @@ Additiv heisst: Die Summe über jede Dimension ergibt Sinn. Einen Einzelpreis ka
 
 Lösungs-SQL: [uebung-3_grain-der-fact-table_loesung.sql](uebung-3_grain-der-fact-table_loesung.sql)
 
-### Ergebnis
+Der Grain ist eine Zeile je Position einer nicht stornierten Bestellung, 71'633 Zeilen. Mit dem Vorschlag des Leiters Verkauf liesse sich die Zahl der Bestellungen nicht mehr bestimmen.
 
-- Geschäftsprozess: Bestellungen im Webshop.
-- Grain: eine Zeile je Position einer nicht stornierten Bestellung, 71'633 Zeilen.
-- Dimensionen: Datum, Kunde und Artikel. Dazu `bestell_id` als Degenerate Dimension, also ein Merkmal ohne eigene Dimension Table, und `kanal` als Text.
-- Kennzahlen: `menge` und `umsatz`, beide additiv. `einzelpreis` ist nicht additiv; ein Durchschnittspreis entsteht als `SUM(umsatz) / SUM(menge)`. `anzahl_artikel` gehört zum Bestellkopf und würde sich auf jeder Position wiederholen.
+### Entwurf (Schritt 1)
 
-Der Status gehört zur Bestellung. Die Fact Table lädt nur nicht stornierte Bestellungen und führt den Status nicht als Spalte.
+- Geschäftsprozess: Bestellungen im Webshop
+- Grain: eine Zeile je Position einer nicht stornierten Bestellung
+- Dimensionen: Datum, Kunde und Artikel, dazu `bestell_id` als Degenerate Dimension, also ein Merkmal ohne eigene Dimension Table, und `kanal` als Text
+- Kennzahlen: `menge` und `umsatz`, beide additiv
 
-### Begründung
+`einzelpreis` ist nicht additiv; ein Durchschnittspreis entsteht als `SUM(umsatz) / SUM(menge)`. `anzahl_artikel` gehört zum Bestellkopf und würde sich auf jeder Position wiederholen, jede Summe darüber wäre ein Fan-out.
 
-Es gibt 71'633 Positionen, aber nur 71'632 Kombinationen aus Tag, Kunde und Artikel. Der vorgeschlagene Grain ist also nicht eindeutig. Die Abweichung ist Bestellung B0011820 vom 20.5.2025 (Kunde K009476): Sie enthält den Artikel A21845 in Position 1 und in Position 2. Das ist zulässig, ein Shop darf denselben Artikel zweimal in eine Bestellung aufnehmen.
+### Der vorgeschlagene Grain (Schritte 2 und 3)
 
-Schwerer wiegt die Zahl der Bestellungen. In 68 Fällen hat ein Kunde am selben Tag mehr als eine nicht stornierte Bestellung aufgegeben. Bei einem Grain aus Tag, Kunde und Artikel lassen sich diese Bestellungen nicht mehr unterscheiden, die Zahl der Bestellungen ist nicht mehr bestimmbar. Mit dem Grain «Position» und `bestell_id` in der Fact Table ergibt `COUNT(DISTINCT bestell_id)` 49'446. Wer auf Tag, Kunde und Artikel verdichten will, summiert `menge` und `umsatz`, ergänzt eine Kennzahl `positionen` und verliert die Zahl der Bestellungen, die der Verkauf ausdrücklich sehen will.
+71'633 Positionen ergeben nur 71'632 Kombinationen aus Tag, Kunde und Artikel, der Vorschlag ist also nicht eindeutig. Die Abweichung ist Bestellung B0011820 vom 20.5.2025 (Kunde K009476) mit dem Artikel A21845 in Position 1 und in Position 2. Ein Shop darf denselben Artikel zweimal in eine Bestellung aufnehmen, ein Datenfehler ist das nicht.
 
-31 Positionen haben einen anderen Status als ihre Bestellung; alle gehören zu den 25 Bestellungen ohne Status. Derselbe Sachverhalt steht an zwei Stellen und läuft auseinander, eine Änderungsanomalie, wie sie die Normalisierung vermeiden will. Wer den Status für Auswertungen braucht, nimmt ihn als Merkmal der Bestellung auf, nicht aus der Position.
+### Zahl der Bestellungen (Schritt 4)
 
-### Typische Denkfehler
+Schwerer wiegt, dass 68 Mal ein Kunde am selben Tag mehrere nicht stornierte Bestellungen aufgegeben hat. Bei einem Grain aus Tag, Kunde und Artikel lassen sie sich nicht mehr unterscheiden. Mit `bestell_id` in der Fact Table ergibt `COUNT(DISTINCT bestell_id)` 49'446.
 
-- Den Grain aus der Anforderung übernehmen, ohne ihn mit einer Zählung zu prüfen.
-- `einzelpreis` als Kennzahl summieren.
-- `anzahl_artikel` auf den Positionen führen; jede Summe darüber ist ein Fan-out.
+Wer trotzdem auf Tag, Kunde und Artikel verdichtet, summiert `menge` und `umsatz`, ergänzt die Zahl der Positionen und verzichtet auf eine der drei Kennzahlen, die der Verkauf sehen will.
+
+### Status (Schritt 5)
+
+31 Positionen haben einen anderen Status als ihre Bestellung, alle gehören zu den 25 Bestellungen ohne Status. Derselbe Sachverhalt steht an zwei Stellen und läuft auseinander, eine Änderungsanomalie aus Tag 4. Der Status gehört zur Bestellung. Die Fact Table lädt nur nicht stornierte Bestellungen und braucht ihn nicht als Spalte; soll er für Auswertungen dazukommen, dann aus der Bestellung und nicht aus der Position.
 
 </details>

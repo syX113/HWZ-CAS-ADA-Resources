@@ -30,19 +30,14 @@ In Übung 1, 3 und 4 arbeiten Sie zuerst allein und vergleichen dann zu zweit, e
 der Kurzübung «Sechs Aussagen zu NULL». Übung 2, Übung 5 und die Kurzübung «Ein
 abgeschlossenes Quartal» lösen Sie zu zweit, «Retourenquote je Monat» in Gruppen zu dritt.
 
-Übung 1 dauert 30 Minuten, Übung 2 und Übung 3 je 15 Minuten, danach folgen jeweils
-5 Minuten im Plenum. Übung 4 dauert 43 Minuten, danach 12 Minuten im Plenum; Übung 5
-dauert 6 Minuten, danach 4 Minuten im Plenum. Jede Aufgabe ist einzeln lösbar. «Die Fact
-Table laden» erzeugt `ARBEIT.MART.FAKT_BESTELLUNG`; «Zwei Fassungen, ein Ergebnis» legt
-die Tabelle selbst an, falls sie fehlt.
+Auf Übung 1, 2 und 3 folgen je 5 Minuten im Plenum, auf Übung 4 folgen 12 Minuten. Bei
+«Retourenquote je Monat» und «Ein abgeschlossenes Quartal» ist mehr als eine Antwort
+vertretbar. Fragen für die Besprechung im Plenum stehen bei den Kurzübungen am Ende der
+Lösung.
 
-Die drei Kurzübungen prüfen das Verständnis, nicht die Syntax, und enden mit einer
-Besprechung im Plenum; die Leitfragen stehen am Ende der Lösung. Bei «Retourenquote je
-Monat» und «Ein abgeschlossenes Quartal» ist mehr als eine Antwort vertretbar.
-«Retourenquote je Monat» gehört zum Zeitplan von Teil 3 (25 Minuten einschliesslich
-Plenum). Die beiden anderen sind im Zeitplan nicht enthalten: Zusammen brauchen sie 40
-Minuten einschliesslich Plenum (15 und 25). Die Kursleitung entscheidet, ob sie eine davon
-einsetzt.
+Jede Aufgabe ist einzeln lösbar. «Die Fact Table laden» erzeugt
+`ARBEIT.MART.FAKT_BESTELLUNG`; «Zwei Fassungen, ein Ergebnis» legt die Tabelle selbst an,
+falls sie fehlt.
 
 Das Diagramm zeigt, wo die Tabellen des Tages entstehen. Übung 1 bis 3 lesen auch aus dem
 Raw Layer, weil manche Fehler nur dort sichtbar sind, etwa die Dubletten im CRM. Übung 4
@@ -143,7 +138,7 @@ bleiben:
 |---|---|---|
 | Query Profile, Result Cache, Warehouse | vorhanden | fehlt; `EXPLAIN` vor einer Query zeigt den Plan |
 | `GENERATOR`, `SEQ4`, `NEXTVAL`, Pfade wie `satz:date::DATE` | Snowflake-Syntax | übersetzt `local_duckdb.py` vor dem Ausführen |
-| `COUNT_IF` für eine Gruppe ohne Treffer | 0 | NULL, wenn alle Bedingungen der Gruppe NULL sind |
+| `COUNT_IF` für eine Gruppe ohne Treffer | laut Dokumentation NULL | 0; NULL nur, wenn alle Bedingungen der Gruppe NULL sind |
 | `AVG` von Beträgen | Dezimalzahl, `ROUND(..., 2)` zeigt 60.30 | Float, angezeigt als 60.3 |
 | Surrogate Keys aus einer Sequence | Lücken möglich | andere Werte und Lücken |
 | Fehlermeldungen | eigener Wortlaut | anderer Wortlaut, gleiche Ursache |
@@ -282,11 +277,9 @@ Nachfolgerin.
 ## Arbeiten mit den Lösungen
 
 > [!TIP]
-> Tipps und Lösungen mit gleichem Dateinamen liegen in
-> `Lösungen/tag07_sql/`, dazu je das Lösungs-SQL, etwa
-> `uebung-1_wie-viele-kunden_loesung.sql`; jede Aufgabe verlinkt ihre Lösung.
-> Wie die Hilfen aufgebaut sind, steht unter
-> [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
+> Tipps und Lösungen liegen unter `Lösungen/tag07_sql/`, je Aufgabe eine Datei mit
+> demselben Namen und ein Lösungs-SQL, etwa `uebung-1_wie-viele-kunden_loesung.sql`. Wie die
+> Hilfen gestuft sind, steht im [Haupt-README](../README.md#arbeiten-mit-lösungen).
 
 `check_solutions.py` führt alle Lösungen lokal in DuckDB aus, vergleicht die Ergebnisse
 mit den Werten in den Lösungen und prüft, dass in den Aufgabendateien nur die

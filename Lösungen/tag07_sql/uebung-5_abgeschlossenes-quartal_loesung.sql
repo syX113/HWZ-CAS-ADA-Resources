@@ -1,7 +1,7 @@
 -- Lösung: Ein abgeschlossenes Quartal
 -- Zu zweit, 15 Minuten, danach 10 Minuten im Plenum
 -- Aufgabe: tag07_sql/uebung-5_abgeschlossenes-quartal.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-5_abgeschlossenes-quartal.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-5_abgeschlossenes-quartal.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

@@ -1,7 +1,7 @@
 -- Lösung: Grain der Fact Table
 -- Zuerst allein, dann zu zweit, 8 Minuten
 -- Aufgabe: tag07_sql/uebung-3_grain-der-fact-table.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-3_grain-der-fact-table.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-3_grain-der-fact-table.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

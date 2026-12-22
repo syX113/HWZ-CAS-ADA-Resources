@@ -1,7 +1,7 @@
 -- Lösung: Retourenquote je Monat
 -- In Gruppen zu dritt, 15 Minuten, danach 10 Minuten im Plenum
 -- Aufgabe: tag07_sql/uebung-3_retourenquote.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-3_retourenquote.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-3_retourenquote.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -113,7 +113,7 @@ WHERE  r.retourdatum < DATE '2026-01-01'
 
 
 -- ---------------------------------------------------------------
--- Typischer Denkfehler: Fan-out
+-- Zum Vergleich: Retouren nur über bestell_id (Fan-out)
 -- Retouren nur über bestell_id an die Positionen
 -- erwartet: 15'879 Zeilen mit 967'185.50 statt 8'318 mit 504'734.94
 SELECT 'nur bestell_id' AS join_keys, COUNT(*) AS row_count, SUM(r.retourwert) AS returned

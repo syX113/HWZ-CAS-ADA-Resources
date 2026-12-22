@@ -1,7 +1,7 @@
 -- Lösung: Zwei Fassungen, ein Ergebnis
 -- Zu zweit, 6 Minuten, danach 4 Minuten im Plenum
 -- Aufgabe: tag07_sql/uebung-5_zwei-fassungen.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-5_zwei-fassungen.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-5_zwei-fassungen.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

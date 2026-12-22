@@ -1,7 +1,7 @@
 -- Lösung: Generiertes SQL prüfen
 -- Zu zweit, 9 Minuten
 -- Aufgabe: tag07_sql/uebung-2_generiertes-sql-pruefen.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-2_generiertes-sql-pruefen.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-2_generiertes-sql-pruefen.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

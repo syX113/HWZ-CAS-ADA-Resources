@@ -1,7 +1,7 @@
 -- Lösung: Die Kundendimension nachvollziehen
 -- Zuerst allein, dann zu zweit, 13 Minuten
 -- Aufgabe: tag07_sql/uebung-4_dim-kunde-nachvollziehen.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-4_dim-kunde-nachvollziehen.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-4_dim-kunde-nachvollziehen.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

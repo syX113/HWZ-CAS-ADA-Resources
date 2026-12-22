@@ -1,7 +1,7 @@
 -- Lösung: Die drei stärksten Kategorien je Monat
 -- Zuerst allein, dann zu zweit, 7 Minuten
 -- Aufgabe: tag07_sql/uebung-1_reihenfolge-der-auswertung.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-1_reihenfolge-der-auswertung.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-1_reihenfolge-der-auswertung.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

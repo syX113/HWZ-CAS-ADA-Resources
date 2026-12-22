@@ -80,7 +80,7 @@ LIMIT  12;
 
 
 -- ---------------------------------------------------------------
--- Für Schnelle: Dubletten mit einer Window Function entfernen
+-- Zusatzaufgabe: Dubletten mit einer Window Function entfernen
 -- Ergänzen Sie die Sortierung so, dass je Abzug und Kunde die Zeile mit der
 -- normalen Schreibweise des Namens die Nummer 1 erhält. Es sollen so viele
 -- Zeilen herauskommen, wie snapshot_customer_count in Schritt 2 zeigt.

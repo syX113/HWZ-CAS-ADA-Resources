@@ -1,7 +1,7 @@
 -- Lösung: Wie viele Kunden haben wir?
 -- Zuerst allein, dann zu zweit, 8 Minuten
 -- Aufgabe: tag07_sql/uebung-1_wie-viele-kunden.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-1_wie-viele-kunden.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-1_wie-viele-kunden.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
@@ -48,7 +48,7 @@ WHERE  name = UPPER(name);
 
 
 -- ---------------------------------------------------------------
--- Für Schnelle: Dubletten entfernen
+-- Zusatzaufgabe: Dubletten entfernen
 -- erwartet: 262'764 Zeilen, eine je Abzug und Kunde
 SELECT COUNT(*) AS row_count
 FROM  (SELECT quelldatei, kunde_id, name

@@ -1,7 +1,7 @@
 -- Lösung: Sechs Aussagen zu NULL
 -- Zuerst allein, dann zu zweit, 10 Minuten, danach 5 Minuten im Plenum
 -- Aufgabe: tag07_sql/uebung-2_aussagen-zu-null.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-2_aussagen-zu-null.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-2_aussagen-zu-null.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

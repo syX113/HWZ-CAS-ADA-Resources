@@ -1,7 +1,7 @@
 -- Lösung: Bestellte Artikel
 -- Zuerst allein, dann zu zweit, 8 Minuten
 -- Aufgabe: tag07_sql/uebung-1_bestellte-artikel.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-1_bestellte-artikel.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-1_bestellte-artikel.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

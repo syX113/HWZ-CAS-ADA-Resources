@@ -8,8 +8,9 @@
 -- jede Nacht automatisch laufen, auf einer Fact Table, die mit jedem Monat
 -- wächst. Zwei Kolleginnen haben je eine Fassung geschrieben, Fassung A und
 -- Fassung B. Das Datenteam muss entscheiden, welche in den nächtlichen Lauf
--- kommt; was Snowflake dabei liest, kostet jede Nacht Credits. Sie arbeiten
--- mit ARBEIT.MART.FAKT_BESTELLUNG, ARBEIT.MART.DIM_DATUM,
+-- kommt. Je mehr Snowflake liest, desto länger läuft das Warehouse, und
+-- diese Laufzeit kostet Credits. Sie arbeiten mit
+-- ARBEIT.MART.FAKT_BESTELLUNG, ARBEIT.MART.DIM_DATUM,
 -- ARBEIT.MART.DIM_KUNDE und ARBEIT.MART.DIM_ARTIKEL.
 
 -- ---------------------------------------------------------------

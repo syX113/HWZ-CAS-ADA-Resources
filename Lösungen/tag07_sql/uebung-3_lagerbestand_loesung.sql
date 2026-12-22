@@ -1,7 +1,7 @@
 -- Lösung: Lagerbestand plausibilisieren
 -- Zuerst allein, dann zu zweit, 7 Minuten
 -- Aufgabe: tag07_sql/uebung-3_lagerbestand.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-3_lagerbestand.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-3_lagerbestand.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

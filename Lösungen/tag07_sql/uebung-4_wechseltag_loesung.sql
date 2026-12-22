@@ -1,7 +1,7 @@
 -- Lösung: Mehr Zeilen als Positionen
 -- Zuerst allein, dann zu zweit, 10 Minuten
 -- Aufgabe: tag07_sql/uebung-4_wechseltag.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-4_wechseltag.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-4_wechseltag.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung

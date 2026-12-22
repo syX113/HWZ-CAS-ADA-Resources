@@ -1,7 +1,7 @@
 -- Lösung: Nie oder nicht
 -- Zu zweit, 6 Minuten
 -- Aufgabe: tag07_sql/uebung-2_nie-oder-nicht.sql
--- Tipps und Begründung: Lösungen/tag07_sql/uebung-2_nie-oder-nicht.md
+-- Tipps und Erläuterungen: Lösungen/tag07_sql/uebung-2_nie-oder-nicht.md
 
 -- ---------------------------------------------------------------
 -- Kurzfassung
