@@ -3,89 +3,48 @@
 Aufgabe: [tag06_data_engineering/uebung-1_regel-aendert-sich.ipynb](../../tag06_data_engineering/uebung-1_regel-aendert-sich.ipynb)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Überlegen Sie, was nach einem Lauf jedes Wegs noch vorhanden ist. Die neue Regel
-braucht den Status jeder Bestellung. Wo steht dieser Status nach dem ETL-Job noch, wo
-nach der ELT-Pipeline?
+Überlegen Sie, was nach einem Lauf jedes Wegs noch vorhanden ist. Die neue Regel braucht den Status jeder Bestellung. Wo steht er nach dem ETL-Job noch, wo nach der ELT-Pipeline?
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-Die neue Regel lautet `NEW_RULE = {"storniert", "retourniert"}`. Die ELT-Pipeline ruft
-damit nur `transform` erneut auf. Für den ETL-Job zeigt `files_still_in_source`, welche
-Tagesdateien das Shopsystem am 15.1.2026 noch aufbewahrt.
+Die neue Regel lautet `NEW_RULE = {"storniert", "retourniert"}`. Die ELT-Pipeline ruft damit nur `transform` erneut auf. Für den ETL-Job zeigt `files_still_in_source`, welche Tagesdateien das Shopsystem am 15.1.2026 noch aufbewahrt.
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+Lösungs-Notebook: [uebung-1_regel-aendert-sich_loesung.ipynb](uebung-1_regel-aendert-sich_loesung.ipynb)
 
-Die ELT-Pipeline liefert die korrigierte Jahressumme mit einem einzigen Schritt. Der
-ETL-Job kann sie für Januar bis Mitte Oktober nicht mehr liefern.
+Die korrigierte Jahressumme beträgt 3'777'295.91 CHF, 12.1 % weniger als bisher. Liefern kann sie nur die ELT-Pipeline.
 
-| Grösse | Wert |
+| Jahresumsatz 2025 | CHF |
 |---|---:|
-| Zeilen im Ergebnis, beide Wege | 8'873 |
-| Jahresumsatz vor der Regeländerung, CHF | 4'299'423.38 |
-| Zeilen im Raw Layer der ELT-Pipeline | 142'420 |
-| Jahresumsatz nach der Regeländerung, CHF | 3'777'295.91 |
-| Veränderung | -12.1 % |
-| ETL-Job, alte Regel bis 16.10. und neue danach, CHF | 4'138'675.81 |
+| alte Regel, beide Wege | 4'299'423.38 |
+| neue Regel, ELT-Pipeline | 3'777'295.91 |
+| ETL-Job, alte Regel bis 16.10. und neue danach | 4'138'675.81 |
 
-### Begründung
+### Die ELT-Pipeline (Frage 1)
 
-#### Vor der Regeländerung
+Sie braucht einen einzigen Schritt, `transform` mit der neuen Regel auf dem vorhandenen Raw Layer. Dort liegen alle 58'110 Bestellungen mit ihrem Status und alle 84'310 Positionen, zusammen 142'420 Zeilen. Das Shopsystem wird nicht gebraucht, und die Zahl ist lange vor dem Jahresbericht Mitte Februar bereit.
 
-Beide Wege liefern dasselbe Ergebnis, 8'873 Zeilen (Tag und Kategorie) und einen
-Jahresumsatz von 4'299'423.38 CHF. Der Raw Layer der ELT-Pipeline enthält 142'420
-Zeilen, nämlich 58'110 Bestellungen und 84'310 Positionen, mit Herkunftsangaben. Das
-Load Log führt alle 730 Dateien auf, auch die leere Datei `bestellung_2025-02-12.csv`
-mit 0 Zeilen.
+### Der ETL-Job (Frage 2)
 
-#### Die ELT-Pipeline
+Im Ziel des ETL-Jobs liegen nur die 8'873 Summen je Tag und Kategorie. Der Status fehlt darin, die Retouren lassen sich also nicht nachträglich abziehen. Das Datenteam muss die Tagesdateien neu holen und bekommt vom Shopsystem am 15.1.2026 noch 76 Tage, ab dem 17.10.2025.
 
-Die ELT-Pipeline liefert die korrigierte Zahl mit einem einzigen Schritt, `transform`
-mit der neuen Regel auf dem vorhandenen Raw Layer. Der Jahresumsatz sinkt auf
-3'777'295.91 CHF, also um 12.1 %. Die Quelle wird nicht gebraucht, und die Zahl ist
-lange vor dem Jahresbericht Mitte Februar bereit.
+Wer die alte Regel bis zum 16.10. mit der neuen ab dem 17.10. kombiniert, erhält eine Zahl, die um 361'379.90 CHF zu hoch liegt und keiner der beiden Regeln folgt. Das Datenteam kann mit diesem Weg nur melden, dass die Korrektur für Januar bis Mitte Oktober nicht möglich ist.
 
-#### Der ETL-Job
+Damit der ETL-Job solche Änderungen künftig umsetzen kann, müsste er die Tagesdateien selbst aufbewahren. Dann hat auch er einen Raw Layer. Bewahrt eine Quelle ihre Daten dauerhaft auf, ist ETL ohne Raw Layer vertretbar.
 
-Der ETL-Job hat im Ziel nur Summen je Tag und Kategorie. Der Status ist dort nicht mehr
-vorhanden, die Retouren lassen sich nicht herausrechnen. Das Datenteam muss die Daten
-neu beschaffen. Das Shopsystem hat am 15.1.2026 aber nur noch die 76 Tagesdateien ab
-dem 17.10.2025. Kombiniert man die alte Regel bis zum 16.10. mit der neuen danach,
-ergeben sich 4'138'675.81 CHF, also 361'379.90 CHF zu viel. Diese Zahl folgt keiner
-Regel und ist für keinen Zweck brauchbar. Mit dem ETL-Job allein kann das Datenteam nur
-melden, dass die Korrektur für Januar bis Mitte Oktober nicht möglich ist.
+Der Raw Layer belegt hier 2.24 MB, das Ergebnis 0.06 MB. Bei grossen Beständen und bei Personendaten kommen Kosten und Pflichten dazu, die man vorher abwägt.
 
-#### Was der Raw Layer kostet
+### Das Load Log (Frage 3)
 
-Der Raw Layer belegt 2.24 MB, das Ergebnis 0.06 MB. Bei diesem Bestand ist das
-vernachlässigbar. Bei grossen Beständen und bei Personendaten ist der Raw Layer eine
-Entscheidung mit Kosten und Pflichten.
-
-#### Load Log
-
-Die Checksum `_checksum` je Datei zusammen mit `_run_id` zeigt, auf welchem Stand der
-Dateien eine Zahl beruht. Liefert die Quelle eine Datei später neu, verrät eine andere
-Checksum die Änderung.
-
-### Typische Denkfehler
-
-- «Der ETL-Job zieht die Retouren einfach von den Summen ab.» Dafür bräuchte es den
-  Status je Bestellung, und der ist im Ergebnis verschwunden.
-- «Die Quelle hat die Daten ja noch.» Nur 90 Tage lang. Wer sich auf die Quelle
-  verlässt, ist von deren Aufbewahrungsregeln abhängig.
-- «ELT ist immer besser.» ELT verschiebt Kosten in Storage und Verwaltung der Rohdaten.
-  Bei einer Quelle, die alles dauerhaft aufbewahrt, ist ETL vertretbar.
-
-Vollständiger Lösungsweg mit Ausgaben:
-[uebung-1_regel-aendert-sich_loesung.ipynb](uebung-1_regel-aendert-sich_loesung.ipynb)
+Die Checksum je Datei (`_checksum`) zeigt zusammen mit `_run_id`, auf welchem Stand der Dateien eine Zahl beruht. Liefert die Quelle eine Datei später neu, verrät eine andere Checksum die Änderung. Das Log führt alle 730 Dateien auf, auch die leere Datei `bestellung_2025-02-12.csv` mit 0 Zeilen. Sie wurde also geliefert und ging nicht unterwegs verloren.
 
 </details>

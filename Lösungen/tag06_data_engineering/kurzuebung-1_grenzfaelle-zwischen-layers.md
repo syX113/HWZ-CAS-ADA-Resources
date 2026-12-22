@@ -3,49 +3,44 @@
 Aufgabe: [tag06_data_engineering/kurzuebung-1_grenzfaelle-zwischen-layers.ipynb](../../tag06_data_engineering/kurzuebung-1_grenzfaelle-zwischen-layers.ipynb)
 
 <details>
-<summary><strong>Tipp 1</strong>: Denkanstoss</summary>
+<summary><strong>Tipp 1</strong></summary>
 
-Stellen Sie je Fall zwei Fragen. Wird etwas verändert, entfernt oder neu berechnet? Und
-gilt die Regel für alle Auswertungen oder nur für eine? Die zweite Frage trennt CORE von
-MART. RAW hält fest, was geliefert wurde.
+Stellen Sie je Fall zwei Fragen. Wird etwas verändert, entfernt oder neu berechnet? Gilt die Regel für alle Auswertungen oder nur für eine? Die zweite Frage trennt CORE von MART. RAW hält fest, was geliefert wurde.
 
 </details>
 
 <details>
-<summary><strong>Tipp 2</strong>: konkreter Hinweis</summary>
+<summary><strong>Tipp 2</strong></summary>
 
-Fall 1: Ist eine fehlende Kundennummer in einem Kassensystem ohne Kundenstamm ein Fehler
-oder eine Eigenschaft? Fall 3: Wenden Sie die Prüffrage der verlustfreien Typisierung auf
-die Ortszeit an. Lässt sich der gelieferte Wert aus ihr wiederherstellen? Fall 4: Ist der
-Betrag einer Position schon eine Kennzahl, oder entsteht die Kennzahl erst mit der Summe?
-Fälle 2 und 5: Welche der drei Begründungen für den unveränderlichen Raw Layer gilt hier,
-und welche Pflicht geht ihr vor?
+- Fall 1: Das Altsystem ist ein Kassensystem ohne Kundenstamm. Ist eine fehlende Kundennummer dort ein Fehler?
+- Fälle 2 und 5: Wozu soll der Raw Layer unverändert bleiben, und welche Pflicht geht vor?
+- Fall 3: Lässt sich der gelieferte Zeitpunkt aus der Ortszeit wiederherstellen?
+- Fall 4: Ist der Betrag einer Position schon eine Kennzahl, oder entsteht sie erst mit der Summe?
 
 </details>
 
 <details>
 <summary><strong>Lösung</strong></summary>
 
-### Ergebnis
+Lösungs-Notebook: [kurzuebung-1_grenzfaelle-zwischen-layers_loesung.ipynb](kurzuebung-1_grenzfaelle-zwischen-layers_loesung.ipynb)
 
 | Fall | vertretbar | nicht vertretbar |
 |---|---|---|
-| 1 Zeilen ohne Kundennummer | CORE behält sie und kennzeichnet die fehlende Nummer, MART entscheidet je Auswertung | in CORE oder RAW entfernen |
-| 2 korrigierte Nachlieferung | RAW behält beide Fassungen mit Checksum und Lauf, CORE verwendet die neueste | die erste Fassung überschreiben |
-| 3 Schweizer Kalendertag | CORE ergänzt den Tag in Europe/Zurich und behält `zeitpunkt_utc`; MART, wenn nur ein Dashboard ihn braucht | in RAW umrechnen; UTC durch eine Ortszeit ohne Zeitzone ersetzen |
-| 4 Umsatz für Controlling und CRM-Team | CORE rechnet den Betrag je Position, MART bildet die Summe je Tag und Kategorie und die Summe je Kunde | den Betrag in RAW berechnen; die Summen schon in CORE bilden |
-| 5 Löschbegehren | RAW, CORE und MART löschen, als dokumentierte Ausnahme; oder Personendaten von Anfang an getrennt und verschlüsselt ablegen | nur in MART löschen; RAW unverändert lassen |
+| 1 Zeilen ohne Kundennummer | CORE behält und kennzeichnet sie, MART entscheidet je Auswertung | in RAW oder CORE entfernen |
+| 2 korrigierte Nachlieferung | RAW behält beide Fassungen, CORE verwendet die neueste | die erste Fassung überschreiben |
+| 3 Schweizer Kalendertag | CORE ergänzt den Tag und behält `zeitpunkt_utc`; MART, solange nur ein Dashboard ihn braucht | in RAW umrechnen oder UTC durch eine Ortszeit ersetzen |
+| 4 Umsatz für Controlling und CRM-Team | CORE rechnet den Betrag je Position, MART bildet die beiden Summen | den Betrag in RAW rechnen oder die Summen in CORE bilden |
+| 5 Löschbegehren | in RAW, CORE und MART löschen und die Löschung festhalten | nur in MART löschen, RAW unverändert lassen |
 
-Die Prüfzellen liefern dazu:
+### Fall 1: Zeilen ohne Kundennummer
 
-- Die 127'216 Zeilen ohne Kundennummer machen 16.1 % des Umsatzes ohne Gutschriften aus.
-  Porto, Gebühren und manuelle Buchungen gibt es auf beiden Seiten, siehe Tabelle.
-- 38'042 der 828'407 Events, 4.6 %, fallen in Schweizer Zeit auf einen anderen Tag; 92
-  gehören in Schweizer Zeit schon ins Jahr 2026. 326 Events vom 26. Oktober liegen in der
-  Stunde von 2 bis 3 Uhr, die es an diesem Tag zweimal gibt. Ohne Angabe der Zeitzone
-  lassen sie sich nicht eindeutig in UTC zurückrechnen.
+Die Zeilen bleiben. Auf sie entfallen 16.1 % des Umsatzes ohne Gutschriften; wer sie im Core Layer entfernt, verliert diesen Betrag ohne Meldung. In einem Kassensystem ohne Kundenstamm ist eine fehlende Nummer der Normalfall eines Verkaufs ohne Kundenkonto.
 
-| Code | Bedeutung | Zeilen ohne Kundennummer | Zeilen mit Kundennummer |
+CORE kennzeichnet die Zeilen oder ordnet sie einem Platzhalter «unbekannt» zu, wie es Tag 7 in der Kundendimension macht. Umsatzberichte zählen sie mit, Kundenauswertungen weisen sie getrennt aus.
+
+Die Behauptung aus dem Team stimmt nicht. Nur 1'053 der 127'216 Zeilen tragen einen Code für Porto, Gebühren oder Ähnliches, und die meisten dieser Codes gibt es auch mit Kundennummer:
+
+| Code | Bedeutung | ohne Kundennummer | mit Kundennummer |
 |---|---|---:|---:|
 | `DOT` | Porto für Webbestellungen | 678 | 15 |
 | `M` | manuelle Buchung | 106 | 451 |
@@ -54,97 +49,41 @@ Die Prüfzellen liefern dazu:
 | `AMAZONFEE` | Gebühr | 32 | 0 |
 | `BANK CHARGES` | Bankspesen | 25 | 11 |
 
-### Mögliche Lösungen
+Soll etwas wegfallen, weil es kein Verkauf ist, gehört eine Regel dafür in CORE. Sie stützt sich dann auf den Artikelcode, denn die fehlende Kundennummer sagt darüber nichts aus.
 
-#### Fall 1: Zeilen ohne Kundennummer
+### Fall 2: Korrigierte Nachlieferung
 
-Variante A: CORE behält alle Zeilen, ordnet die fehlende Kundennummer einem Platzhalter
-«unbekannt» zu und kennzeichnet sie. Umsatzberichte zählen sie mit, Kundenauswertungen
-weisen sie getrennt aus. Variante B: CORE lässt die Kundennummer leer und kennzeichnet nur;
-der Platzhalter entsteht erst in der Dimension an Tag 7. In beiden Varianten geht kein
-Umsatz verloren, und jede Auswertung sieht, was ihr fehlt.
+RAW legt die zweite Fassung als eigene Lieferung mit eigener Checksum und eigenem Lauf ab, die erste bleibt liegen. CORE verwendet je Datei die neueste Fassung, MART rechnet den 5. März neu. So lässt sich ein Bericht aus dem März, der auf der ersten Fassung beruht, auch später noch erklären. Eine Versionierung im Object Storage leistet dasselbe, solange die erste Fassung abrufbar bleibt.
 
-Anders wäre es, wenn feststünde, dass Zeilen ohne Kundennummer keine Verkäufe sind. Dann
-gehörte eine Regel dafür in CORE, aber auf dem Artikelcode, nicht auf der Kundennummer.
+Welcher Stand gilt, bestimmt also CORE. RAW zeigt nur, was wann geliefert wurde.
 
-#### Fall 2: Korrigierte Nachlieferung
+### Fall 3: Schweizer Kalendertag
 
-RAW legt die zweite Fassung als eigene Lieferung mit eigener Checksum und eigenem Lauf
-ab; die erste bleibt. CORE verwendet je Datei die neueste Fassung, MART rechnet die
-betroffenen Tage neu. Gleichwertig ist eine Versionierung im Object Storage, solange die
-erste Fassung abrufbar bleibt. Ein Bericht aus dem März beruht auf der ersten Fassung und
-bleibt so erklärbar.
+CORE ergänzt eine Spalte mit dem Tag in Europe/Zurich und behält `zeitpunkt_utc`. Das Marketing stellt Events und Bestellungen einander gegenüber, beide Seiten brauchen deshalb dieselbe Tagesgrenze. Tag 8 legt sie ebenso fest. Braucht nur ein einzelnes Dashboard den Schweizer Tag und verbindet ihn mit nichts anderem, genügt MART.
 
-Anders wäre es, wenn die erste Fassung Personendaten enthielte, die gelöscht werden
-müssen. Dann gilt dasselbe wie in Fall 5.
+Auch die zweite Behauptung aus dem Team stimmt nicht. 38'042 der 828'407 Events, das sind 4.6 %, fallen in Schweizer Zeit auf einen anderen Kalendertag, 92 davon schon ins Jahr 2026. Und am 26. Oktober gibt es die Stunde von 2 bis 3 Uhr zweimal; 326 Events dieser Stunde lassen sich ohne Angabe der Zeitzone nicht eindeutig in UTC zurückrechnen.
 
-#### Fall 3: Schweizer Kalendertag
+### Fall 4: Umsatz für Controlling und CRM-Team
 
-Variante A: CORE ergänzt eine Spalte mit dem Tag in Europe/Zurich und behält
-`zeitpunkt_utc`. Shop und Event Stream verwenden dieselbe Tagesgrenze; Tag 8 legt es so
-fest. Variante B: MART leitet den Tag ab, wenn nur ein einzelnes Dashboard ihn braucht.
+Der Betrag je Position entsteht in CORE, aus typisierter Menge und umgewandeltem Preis. Er ist ein Attribut der Position, und beide Auswertungen brauchen ihn gleich. Rechnet ihn jeder Mart selbst, steht dieselbe Regel zweimal im Code und kann auseinanderlaufen. Eine Kennzahl entsteht erst durch die Verdichtung, deshalb liegen die Summe je Tag und Kategorie und die Summe je Kunde in MART.
 
-Sobald Events und Bestellungen zusammen ausgewertet werden, wie es das Marketing hier
-tut, gehört der Tag in CORE.
+Definieren Controlling und CRM-Team den Betrag verschieden, etwa brutto und netto, gehört der abweichende Teil in MART. Der gemeinsame Teil bleibt in CORE.
 
-#### Fall 4: Umsatz für Controlling und CRM-Team
+### Fall 5: Löschbegehren
 
-Der Betrag je Position entsteht in CORE, aus typisierter Menge und umgewandeltem Preis.
-Er ist ein Attribut der Position, und beide Auswertungen brauchen ihn gleich; so steht
-die Regel an einer Stelle, und Tag 8 macht es ebenso. Die Summe je Tag und Kategorie und
-die Summe je Kunde entstehen in MART, je eine für das Controlling und für das CRM-Team.
-Rechnet jeder Mart den Betrag selbst, steht dieselbe Regel zweimal im Code und kann
-auseinanderlaufen. Das ist nur vertretbar, solange eine einzige Auswertung den Betrag
-braucht.
+Die Unveränderlichkeit von RAW ist eine Designregel, die Löschung eine gesetzliche Pflicht, und die geht vor. Zwei Wege sind üblich:
 
-Anders wäre es, wenn Controlling und CRM-Team den Betrag verschieden definieren, etwa
-brutto und netto. Dann gehört der abweichende Teil in MART; der gemeinsame Teil bleibt in
-CORE.
+- Die Zeilen des Kunden werden in RAW, CORE und MART gelöscht, betroffene Dateien neu geschrieben und die Löschung ohne Personendaten im Log festgehalten.
+- Personendaten liegen von Anfang an getrennt und verschlüsselt. Gelöscht wird dann der Schlüssel. Das muss vor dem ersten Laden entschieden sein.
 
-#### Fall 5: Löschbegehren
+Verlangen Aufbewahrungspflichten für Buchungsbelege, dass Bestelldaten erhalten bleiben, bleiben sie ohne Bezug zur Person.
 
-Die Unveränderlichkeit ist eine Designregel, die Löschpflicht eine gesetzliche Pflicht;
-die Pflicht geht vor. Variante A: Die Zeilen des Kunden werden in RAW, CORE und MART
-gelöscht, betroffene Dateien neu geschrieben und die Löschung ohne Personendaten im Log
-festgehalten. Variante B: Personendaten werden schon beim Laden getrennt und
-verschlüsselt abgelegt; gelöscht wird der Schlüssel. B muss vor dem ersten Laden
-entschieden sein.
+### Fürs Plenum (8 Minuten)
 
-Anders wäre es, wenn Aufbewahrungspflichten für Buchungsbelege verlangen, Bestelldaten
-zu behalten. Dann bleiben sie, aber ohne Bezug zur Person.
+Zuerst je Fall Handzeichen für RAW, CORE oder MART, danach die Fälle mit der grössten Uneinigkeit besprechen.
 
-### Kriterien einer guten Antwort
-
-- Sie nennt die Regel der Designtabelle, die den Ausschlag gibt.
-- Sie trennt «für alle Auswertungen gleich» (CORE) von «für eine Auswertung» (MART).
-- Sie verliert nichts ohne Meldung. Was nicht zählt, wird gekennzeichnet und beziffert.
-- Sie nennt eine Bedingung für eine andere Entscheidung, die sich überprüfen lässt.
-
-### Typische Denkfehler
-
-- «Unvollständig heisst fehlerhaft.» Im Kassensystem ohne Kundenstamm ist die fehlende
-  Kundennummer der Normalfall eines Verkaufs ohne Kundenkonto.
-- «Ein Betrag ist eine Kennzahl, also MART.» Eine Kennzahl entsteht durch Verdichtung;
-  der Betrag einer Position ist ein Attribut dieser Zeile. Erst die Summen gehören in MART.
-- «Ortszeit ist verlustfrei.» Am Ende der Sommerzeit gibt es eine Stunde zweimal.
-- «RAW zeigt den aktuellen Stand.» RAW zeigt, was geliefert wurde; den geltenden Stand
-  bestimmt CORE.
-- «Unveränderlich heisst ausnahmslos.» Eine gesetzliche Pflicht geht einer Designregel
-  vor; die Ausnahme wird dokumentiert.
-
-### Leitfragen für die Besprechung
-
-Im Plenum zuerst je Fall Handzeichen für RAW, CORE oder MART, dann die Fälle mit der
-grössten Uneinigkeit besprechen.
-
-1. Bei welchem Fall lagen die Antworten am weitesten auseinander, und welche Begründung
-   hat überzeugt?
-2. Welche eine Frage trennt CORE von MART?
-3. Wann darf RAW verändert werden, und was muss dann zusätzlich geschehen?
-4. Welche Entscheidung muss vor dem ersten Laden fallen, weil sie sich später nicht
-   nachholen lässt?
-
-Vollständiger Lösungsweg mit Ausgaben:
-[kurzuebung-1_grenzfaelle-zwischen-layers_loesung.ipynb](kurzuebung-1_grenzfaelle-zwischen-layers_loesung.ipynb)
+1. Mit welcher Frage lässt sich CORE von MART trennen?
+2. Wann darf RAW verändert werden, und was muss dann zusätzlich geschehen?
+3. Welche Entscheidung lässt sich nach dem ersten Laden nicht mehr nachholen?
 
 </details>

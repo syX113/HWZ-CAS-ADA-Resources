@@ -20,13 +20,10 @@ braucht eine Aufgabe einen Zwischenstand, stellt das Notebook ihn bereit.
 | 10 | Zusatzaufgabe: [Lagerbestand in Chunks](zusatz_lagerbestand-in-chunks.ipynb) | Jahresendbestand und Durchschnitt aus Dateien lesen, die nicht ganz in den Arbeitsspeicher passen sollen | 15 Minuten, freiwillig | 5 Grosse Datenmengen & Betrieb |
 | 11 | Kurzübung 3: [Neu rechnen oder korrigieren](kurzuebung-3_neu-rechnen-oder-korrigieren.ipynb) | Entscheiden, was nach zwei Fehlern mit Datenbestand und Berichten geschieht | 15 Minuten, danach 8 Minuten im Plenum | 5 Grosse Datenmengen & Betrieb |
 
-Übung 1 bearbeiten Sie in Gruppen zu dritt. Die drei Notebooks brauchen zusammen
-42 Minuten, danach vergleichen die Gruppen ihre Ergebnisse 13 Minuten lang im Plenum;
-die Vergleichstabelle dafür steht am Ende des Notebooks zum Dashboard. Übung 2
-bearbeiten Sie zu zweit, die vier Notebooks in 40 Minuten, danach folgen 10 Minuten
-Auflösung. Die Zusatzaufgabe ist für alle, die in Übung 2 früher fertig sind, oder zur
-Nacharbeit. Die drei Kurzübungen brauchen zusammen rund 63 Minuten und kommen zum
-Zeitplan des Tages hinzu; welche stattfinden, legt die Kursleitung fest.
+Übung 1 bearbeiten Sie zu dritt. Danach vergleichen die Gruppen ihre Ergebnisse 13 Minuten
+im Plenum, mit der Tabelle am Ende des Notebooks zum Dashboard. Übung 2 bearbeiten Sie zu
+zweit, danach folgen 10 Minuten Auflösung. Die Zusatzaufgabe ist für alle, die mit Übung 2
+früher fertig sind, oder zur Nacharbeit.
 
 Das Diagramm zeigt, an welcher Stelle der Pipeline die Aufgaben ansetzen.
 
@@ -47,7 +44,6 @@ nächste Zelle ausführen. Notebooks, die Dateien schreiben, legen sie im Ordner
 werden.
 
 > [!TIP]
-> Tipps und Lösungen mit gleichem Dateinamen liegen in
-> `Lösungen/tag06_data_engineering/`, dazu je ein ausgeführtes Lösungs-Notebook;
-> jede Aufgabe verlinkt ihre Lösung. Wie die Hilfen aufgebaut sind, steht unter
-> [Arbeiten mit Lösungen](../README.md#arbeiten-mit-lösungen).
+> Tipps und Lösungen liegen unter `Lösungen/tag06_data_engineering/`, je Aufgabe eine Datei
+> mit demselben Namen und ein ausgeführtes Lösungs-Notebook, verlinkt in der Aufgabe. Wie die
+> Hilfen gestuft sind, steht im [Haupt-README](../README.md#arbeiten-mit-lösungen).
